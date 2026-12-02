@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Moon, Plus, Search, Sun } from 'lucide-react';
+import { Moon, Package, Plus, Search, Sun, UserRound } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { can } from '@erp/shared';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,8 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 import { MODULE_GROUPS } from '@/lib/modules';
+import { searchParties } from '@/features/parties/actions';
+import { searchProducts, type ProductSearchResult } from '@/features/products/actions';
 import { MODULE_ICONS } from './icons';
 import { useOrg } from './org-context';
 
@@ -24,6 +26,36 @@ export function CommandPalette() {
   const router = useRouter();
   const { org, orgs } = useOrg();
   const { resolvedTheme, setTheme } = useTheme();
+  const [query, setQuery] = React.useState('');
+  const [products, setProducts] = React.useState<ProductSearchResult[]>([]);
+  const [parties, setParties] = React.useState<
+    { id: string; name: string; code: string | null; is_customer: boolean }[]
+  >([]);
+
+  // Record search (debounced, server-side, RLS-scoped).
+  React.useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 2) {
+      setProducts([]);
+      setParties([]);
+      return;
+    }
+    let cancelled = false;
+    const t = setTimeout(() => {
+      void Promise.all([
+        searchProducts({ organizationId: org.id, q }),
+        searchParties({ organizationId: org.id, q }),
+      ]).then(([p, c]) => {
+        if (cancelled) return;
+        setProducts(p.ok ? p.data.slice(0, 6) : []);
+        setParties(c.ok ? c.data.slice(0, 6) : []);
+      });
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [query, open, org.id]);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -40,6 +72,7 @@ export function CommandPalette() {
 
   const go = (href: string) => {
     setOpen(false);
+    setQuery('');
     router.push(href);
   };
 
@@ -60,9 +93,49 @@ export function CommandPalette() {
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Type a command or search…" />
+        <CommandInput
+          placeholder="Search products, customers, pages…"
+          value={query}
+          onValueChange={setQuery}
+        />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
+          {products.length > 0 && (
+            <CommandGroup heading="Products">
+              {products.map((p) => (
+                <CommandItem
+                  key={p.id}
+                  value={`product ${p.id} ${p.name} ${p.sku} ${query}`}
+                  onSelect={() => {
+                    go(`/${org.slug}/products/${p.id}`);
+                  }}
+                >
+                  <Package /> {p.name}
+                  <CommandShortcut className="font-mono tracking-normal">{p.sku}</CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
+          {parties.length > 0 && (
+            <CommandGroup heading="Customers & suppliers">
+              {parties.map((p) => (
+                <CommandItem
+                  key={p.id}
+                  value={`party ${p.id} ${p.name} ${p.code ?? ''} ${query}`}
+                  onSelect={() => {
+                    go(`/${org.slug}/${p.is_customer ? 'customers' : 'suppliers'}/${p.id}`);
+                  }}
+                >
+                  <UserRound /> {p.name}
+                  {p.code && (
+                    <CommandShortcut className="font-mono tracking-normal">
+                      {p.code}
+                    </CommandShortcut>
+                  )}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
           {MODULE_GROUPS.map((g) => {
             const items = g.items.filter((m) => !m.capability || can(org.role, m.capability));
             if (items.length === 0) return null;

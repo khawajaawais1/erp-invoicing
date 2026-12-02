@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-02 · **Current phase:** 1 — Foundation ✅ (awaiting approval for Phase 2)
+**Last updated:** 2026-12-02 · **Current phase:** 2 — Master data ✅ (awaiting approval for Phase 3)
 
 ---
 
@@ -156,6 +156,47 @@ RPCs (all `SECURITY DEFINER`, `search_path=''`, own authorization):
 - Storage: bucket `org-assets` (private, 1 MB, png/jpeg/webp). Object paths **must** start with
   `<organization_id>/`; read = member, write = admin+.
 
+### Phase 2 (built) — master data & stock ledger
+
+```mermaid
+erDiagram
+    organizations ||--o{ units : "15 seeded per org"
+    organizations ||--o{ categories : ""
+    categories ||--o{ categories : parent
+    organizations ||--o{ brands : ""
+    organizations ||--o{ hs_codes : ""
+    organizations ||--o{ warehouses : "MAIN seeded"
+    products }o--|| units : "base unit"
+    products }o--o| categories : ""
+    products }o--o| brands : ""
+    products }o--o| hs_codes : ""
+    products ||--|{ product_units : "base row auto + packaging"
+    products ||--o{ stock_movements : "insert-only ledger"
+    warehouses ||--o{ stock_movements : ""
+    products ||--o{ stock_levels : "qty per warehouse (trigger)"
+    products ||--|| product_costs : "WAC (trigger)"
+    organizations ||--o{ parties : "customers + suppliers"
+```
+
+| Table                                  | Notes                                                                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `units`                                | code, name, dimension (count/mass/volume/length/area), factor to reference unit. 15 standard units seeded per org (`is_system`, not deletable).                                       |
+| `categories` / `brands` / `warehouses` | Lookups; deletable while unused (FK `restrict`), otherwise archived. One default warehouse per org.                                                                                   |
+| `hs_codes`                             | code, description, default tax category + rate, FBR UoM label. Never seeded with rates in production.                                                                                 |
+| `products`                             | SKU (unique, case-insensitive), barcode, base unit, tax_category, sale/purchase/retail **per base unit**, reorder level, track_inventory, image. Archive only (no delete).            |
+| `product_units`                        | Packaging: factor = base units per unit (drum = 200 L). Base row is created and maintained by trigger and protected. Optional per-unit price override.                                |
+| `parties`                              | One table for customers and suppliers (`is_customer` / `is_supplier`), tax status, NTN/STRN/CNIC, credit limit, opening balance (+ direction/date). Registered ⇒ NTN or STRN (CHECK). |
+| `stock_movements`                      | Insert-only (UPDATE/DELETE raise). Signed qty in base units; sign checked per type. Writes only through RPCs.                                                                         |
+| `stock_levels`, `product_costs`        | Caches maintained by the `BEFORE INSERT` trigger on `stock_movements` (row lock on `product_costs` serialises a product).                                                             |
+| Views (`security_invoker`)             | `product_list`, `stock_overview`, `stock_movement_list` — run with the caller's rights, so RLS applies.                                                                               |
+
+RPCs: `record_opening_stock`, `adjust_stock`, `transfer_stock`, `import_products` (atomic, ≤5,000 rows, names the failing row).
+Triggers: `seed_organization_defaults` on org insert; `products_plan_limit` (max_products); `tg_lock_organization_id` on every tenant table.
+
+**Tenant-table pattern (mandatory for every new table):** `organization_id` + `UNIQUE (organization_id, id)`; composite FKs
+`(organization_id, x_id) → x(organization_id, id)`; `select public.attach_tenant_triggers('public.<t>')` (audit columns, audit log,
+org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')`; pgTAP isolation test.
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -188,6 +229,10 @@ Planned for Phase 3 (pure TS engine in `packages/shared` + identical Postgres fu
 - Per line: `value_excl_tax = qty × rate − discount`; `sales_tax = value × rate%` or `fixed × qty`;
   further tax only where a rule applies (e.g. unregistered buyer); tax-inclusive and exclusive pricing.
 - Rates are **snapshotted** onto each invoice line; old invoices never change.
+- **Inventory costing (in force now):** weighted average cost per product across all warehouses
+  (`public.weighted_average_cost` ≡ `weightedAverageCost` in `packages/shared/src/inventory.ts`, parity-tested, 6 dp).
+  Inflows with a cost (opening, purchase, sale return, positive adjustment with cost) move the average; outflows and
+  transfers are valued at the current average, stored on the movement as its COGS basis.
 - **Rounding policy (in force now):** storage `numeric(18,4)` money / `numeric(18,6)` quantities;
   compute at full precision; round **per line, HALF-UP, to 2 decimals** (`roundMoney()` in
   `packages/shared/src/money.ts`). Totals are sums of rounded lines. Display via `Intl` after
@@ -197,16 +242,23 @@ Planned for Phase 3 (pure TS engine in `packages/shared` + identical Postgres fu
 
 ## 7. Modules and status
 
-| #   | Module                                                                                | Status |
-| --- | ------------------------------------------------------------------------------------- | ------ |
-| 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                      | ✅     |
-| 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, import/export  | ⏳     |
-| 3   | Tax engine: shared package + DB functions + rules + tests                             | ⏳     |
-| 4   | Sales & purchases: invoices, numbering, posting, stock ledger, returns, payments, PDF | ⏳     |
-| 5   | Vehicles: master, trips/deliveries, per-liter tax                                     | ⏳     |
-| 6   | Reports & dashboard                                                                   | ⏳     |
-| 7   | Monthly closing, audit UI, settings, super-admin panel                                | ⏳     |
-| 8   | Hardening: e2e, performance, security review, seed, docs                              | ⏳     |
+| #   | Module                                                                                             | Status |
+| --- | -------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                                   | ✅     |
+| 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export | ✅     |
+| 3   | Tax engine: shared package + DB functions + rules + tests                                          | ⏳     |
+| 4   | Sales & purchases: invoices, numbering, posting, stock ledger, returns, payments, PDF              | ⏳     |
+| 5   | Vehicles: master, trips/deliveries, per-liter tax                                                  | ⏳     |
+| 6   | Reports & dashboard                                                                                | ⏳     |
+| 7   | Monthly closing, audit UI, settings, super-admin panel                                             | ⏳     |
+| 8   | Hardening: e2e, performance, security review, seed, docs                                           | ⏳     |
+
+Phase 2 features: products (list with server-side search/sort/filter/paging, column visibility, CSV/XLSX export; form;
+packaging units with conversion preview and derived prices; image; archive/restore; per-product stock, movements and audit
+history), master data tabs (categories, brands, HS codes, units, warehouses), customers and suppliers (list, form, archive,
+export), stock page (levels per warehouse, valuation, low-stock count, opening/adjust/transfer dialogs accepting any unit),
+stock ledger with type/warehouse/date filters, product import from CSV/XLSX (header aliases, row-level preview, all-or-nothing
+commit, optional packaging + opening stock), ⌘K search over products and parties.
 
 Phase 1 features in detail: email+password sign-up with confirmation, sign-in, magic link,
 password reset, invite acceptance, onboarding wizard (business → tax/address → preferences → logo),
@@ -223,12 +275,19 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   `Result<T, AppError>`. Throw `ActionError` for expected failures; anything else is logged and
   returned as `INTERNAL`. Use `unwrap()` on supabase-js responses.
 - **Errors:** Postgres functions raise SQLSTATEs (`42501` forbidden, `P0002` not found, `22023`
-  invalid, `23505` conflict, `P0010` period closed, `P0011` plan limit) mapped by `fromPostgresError`.
+  invalid, `23505` conflict, `23503` referenced, `23514` check failed, `P0010` period closed, `P0011` plan limit,
+  `P0013` insufficient stock) mapped by `fromPostgresError`.
 - **Migrations:** `backend/supabase/migrations/YYYYMMDDHHMMSS_name.sql`; every function sets
   `search_path = ''` and schema-qualifies; new tables get `tg_set_audit_columns` and `tg_audit` triggers
   and RLS in the same migration, plus a pgTAP test.
 - **Roles:** `packages/shared/src/roles.ts` mirrors the `org_role` enum and `org_role_rank()`
   (pgTAP checks the ranks). UI uses `can(role, capability)` / `<Can>`; DB is authoritative.
+- **Lists:** Server Component parses URL state with `parseListQuery` (sort allow-list), fetches one page via PostgREST
+  `.range()` with `count: 'exact'`, and renders `<DataTable>` (client). Free text goes through `ilikeTerm()`. The same query
+  function backs `/api/export/<entity>` (CSV/XLSX, ≤10k rows, formula-injection safe).
+- **Decimals:** money/quantities are sent to PostgREST as decimal strings (`decimalRow()` / Zod `decimalString`), never floats.
+- **Client modules:** Server Components must not import _values_ from `'use client'` files (they arrive as client references);
+  shared constants live in plain modules (e.g. `features/master-data/tabs.ts`).
 - **Commits:** Conventional Commits, enforced by commitlint (`feat(sales): …`, `fix(db): …`).
 - **Accessibility:** label every control (`FormField` + `fieldAria`), visible focus, skip link,
   `aria-current` in nav, WCAG AA token contrast.
@@ -279,27 +338,49 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | System font stack (no `next/font/google`)                                                                              | Builds don't depend on Google Fonts; zero external requests                                   |
 | 2026-12-02 | In-memory rate limiter on auth actions + Supabase Auth rate limits                                                     | Free tier has no shared store; Supabase limits are authoritative                              |
 | 2026-12-02 | Max 5 owned orgs per user (`create_organization`)                                                                      | Abuse guard on a free multi-tenant deployment                                                 |
+| 2026-12-02 | Weighted average cost per product (not per warehouse); transfers move quantity only                                    | Common practice; simple, consistent valuation                                                 |
+| 2026-12-02 | Negative stock blocked by default (`organizations.allow_negative_stock`)                                               | Prevents silent data errors; opt-in for businesses that invoice before receipt                |
+| 2026-12-02 | Prices stored per base unit; packaging price = base × factor unless overridden                                         | One source of truth; drum/bag prices stay consistent                                          |
+| 2026-12-02 | Stock caches maintained in a BEFORE INSERT trigger with a row lock on `product_costs`                                  | Atomic; concurrent movements can't corrupt averages                                           |
+| 2026-12-02 | List views use `security_invoker = true`                                                                               | Views would otherwise bypass RLS (they run as owner by default)                               |
+| 2026-12-02 | citext comparisons in `search_path=''` functions use `operator(extensions.=)`                                          | A bare `=` silently resolves to the case-sensitive text operator (found by pgTAP)             |
+| 2026-12-02 | Import validated twice: TS preview (UX) and `import_products` (authoritative, all-or-nothing)                          | Fast feedback without trusting the client                                                     |
+| 2026-12-02 | Sign-in soft limit raised to 20/min/IP                                                                                 | Supabase Auth enforces its own limits; 10 was hit by legitimate test bursts                   |
+| 2026-12-02 | Default PKCE `?code=` links are forwarded to `/auth/callback` by middleware                                            | Auth emails work before custom templates are configured                                       |
 
 ## 12. Known issues / TODO / next steps
 
-- **Verification environment (Phase 1):** no Docker was available, so `supabase start` was not used.
-  Instead: migrations, seed and the 75 pgTAP assertions ran on Postgres 16 — both with the Docker-less
-  stub and on top of the **real Supabase Auth (GoTrue v2.199) schema**; the 6 Playwright specs ran
-  against the production build talking to real GoTrue + PostgREST 13 through a minimal gateway.
-  Not exercised end-to-end: Supabase Storage (logo upload) and real email delivery. Run
-  `pnpm db:start && pnpm db:test && pnpm test:e2e` locally once; CI runs the same on the real stack.
-- `frontend/src/types/database.ts` was generated from that plain Postgres; regenerate with
-  `pnpm db:types` after `pnpm db:start` (CI warns on drift).
-- **Hosted email:** Supabase's built-in SMTP only delivers to project team members and is heavily
-  rate-limited. Configure free custom SMTP (e.g. Resend or Brevo free tier) before inviting real users.
-- CSP still allows `'unsafe-inline'` scripts (Next bootstrap). Move to nonce-based CSP in Phase 8.
-- The rate limiter is per serverless instance (documented above).
-- Plan limits: only `max_users` is enforced so far; products/invoices/storage limits arrive with those modules.
-- Command palette searches modules only; record search (products, customers, invoices) lands in Phase 2+.
-- Not yet built: org deletion UI, platform-admin panel (Phase 7), notifications content.
-- **Next:** Phase 2 — master data.
+- **Deploying Phase 2:** run `pnpm --filter backend db:push` (adds migrations 0009–0010) **before** the new frontend goes live;
+  the Phase 1 frontend keeps working against the new schema.
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **120 pgTAP
+  assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
+  **12 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
+- `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
+- PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
+  SQL or decimal.js from strings; reads are for display. Revisit with `::text` view columns if very large values appear.
+- Local test Postgres uses C collation (e.g. "n-Hexane" sorts after "Xylene"); Supabase uses a UTF-8 locale.
+- Supabase's built-in SMTP only reaches project team members → set up Resend on `mail.darsbrothers.com`, paste the 5
+  templates, then add `SUPABASE_SERVICE_ROLE_KEY` on Vercel for invitation emails.
+- CSP still allows `'unsafe-inline'` scripts (Next bootstrap) → nonce-based CSP in Phase 8.
+- Rate limiter is per serverless instance (Supabase Auth limits are authoritative).
+- Plan limits enforced: users, products. Invoice/storage limits arrive with those modules.
+- Party statement (ledger) and invoice-driven stock movements arrive in Phase 4; per-liter levies in Phase 3.
+- **Next:** Phase 3 — tax engine (shared TS engine + identical SQL functions + configurable `tax_types` / `tax_rules`).
 
 ## 13. Changelog
+
+### Phase 2 — Master data & stock ledger (2026-12-02)
+
+- Database: migrations 0009 (units, categories, brands, HS codes, warehouses, products, packaging, parties, RLS, tenant
+  trigger helper) and 0010 (insert-only stock ledger, WAC + level caches, per-org defaults with backfill, product plan
+  limit, stock RPCs, `security_invoker` list views, atomic bulk import). 45 new pgTAP assertions.
+- Shared: master-data Zod schemas, unit conversion, weighted-average cost (SQL parity cases), import header aliases and row
+  validation, CSV writer with formula-injection guard; capabilities for master data, HS codes, cost visibility.
+- Frontend: reusable URL-driven `DataTable`, products (list, form, packaging editor, stock tab, history, image), master
+  data, customers/suppliers, stock page + ledger, opening/adjust/transfer dialogs with unit-conversion preview, CSV/XLSX
+  import wizard, `/api/export/*`, ⌘K record search, mobile table fixes. 5 new unit tests, 6 new Playwright specs.
+- Fixes: default-template auth links (`?code=`) now sign in; server/client module-boundary bug on master data caught by e2e.
 
 ### Phase 1 — Foundation (2026-12-02)
 

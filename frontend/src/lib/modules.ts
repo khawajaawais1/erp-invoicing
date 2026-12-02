@@ -21,7 +21,9 @@ export type ModuleIcon =
   | 'periods'
   | 'activity'
   | 'settings'
-  | 'members';
+  | 'members'
+  | 'masterData'
+  | 'movements';
 
 export interface ModuleDef {
   key: string;
@@ -39,7 +41,7 @@ export interface ModuleGroup {
   items: ModuleDef[];
 }
 
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;
 
 export const MODULE_GROUPS: ModuleGroup[] = [
   {
@@ -72,15 +74,45 @@ export const MODULE_GROUPS: ModuleGroup[] = [
         label: 'Stock',
         icon: 'inventory',
         phase: 2,
-        keywords: ['warehouse', 'stock'],
+        keywords: ['warehouse', 'stock', 'adjust', 'transfer'],
+      },
+      {
+        key: 'movements',
+        path: 'inventory/movements',
+        label: 'Stock ledger',
+        icon: 'movements',
+        phase: 2,
+        keywords: ['movements', 'history'],
+      },
+      {
+        key: 'master-data',
+        path: 'master-data',
+        label: 'Master data',
+        icon: 'masterData',
+        phase: 2,
+        keywords: ['categories', 'brands', 'hs codes', 'units', 'warehouses'],
       },
     ],
   },
   {
     label: 'Parties',
     items: [
-      { key: 'customers', path: 'customers', label: 'Customers', icon: 'customers', phase: 2 },
-      { key: 'suppliers', path: 'suppliers', label: 'Suppliers', icon: 'suppliers', phase: 2 },
+      {
+        key: 'customers',
+        path: 'customers',
+        label: 'Customers',
+        icon: 'customers',
+        phase: 2,
+        keywords: ['clients', 'buyers'],
+      },
+      {
+        key: 'suppliers',
+        path: 'suppliers',
+        label: 'Suppliers',
+        icon: 'suppliers',
+        phase: 2,
+        keywords: ['vendors'],
+      },
     ],
   },
   {

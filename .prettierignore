@@ -3,7 +3,6 @@ node_modules
 dist
 coverage
 pnpm-lock.yaml
-frontend/src/types/database.ts
 backend/supabase/.temp
 playwright-report
 test-results

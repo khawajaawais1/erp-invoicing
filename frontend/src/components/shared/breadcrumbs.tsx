@@ -9,7 +9,9 @@ const SEGMENT_LABELS: Record<string, string> = {
   profile: 'Profile',
   members: 'Users & roles',
   new: 'New',
+  import: 'Import',
 };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Breadcrumbs derived from the URL + module registry. */
 export function Breadcrumbs() {
@@ -24,7 +26,9 @@ export function Breadcrumbs() {
     const label =
       mod?.path === path
         ? mod.label
-        : (SEGMENT_LABELS[segments[i] ?? ''] ?? decodeURIComponent(segments[i] ?? ''));
+        : UUID.test(segments[i] ?? '')
+          ? 'Details'
+          : (SEGMENT_LABELS[segments[i] ?? ''] ?? decodeURIComponent(segments[i] ?? ''));
     crumbs.push({ href: `/${org.slug}/${path}`, label });
   });
 

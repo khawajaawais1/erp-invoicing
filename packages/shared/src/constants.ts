@@ -46,3 +46,64 @@ export const RESERVED_SLUGS = [
   'support',
   'billing',
 ] as const;
+
+/** MUST match the `public.tax_category` enum. */
+export const TAX_CATEGORIES = [
+  'standard',
+  'reduced',
+  'exempt',
+  'zero_rated',
+  'fixed_per_unit',
+] as const;
+export type TaxCategory = (typeof TAX_CATEGORIES)[number];
+export const TAX_CATEGORY_LABELS: Readonly<Record<TaxCategory, string>> = {
+  standard: 'Standard rate',
+  reduced: 'Reduced rate',
+  exempt: 'Exempt',
+  zero_rated: 'Zero-rated',
+  fixed_per_unit: 'Fixed per unit (e.g. per liter)',
+};
+
+/** MUST match the `public.unit_dimension` enum. */
+export const UNIT_DIMENSIONS = ['count', 'mass', 'volume', 'length', 'area'] as const;
+export type UnitDimension = (typeof UNIT_DIMENSIONS)[number];
+export const UNIT_DIMENSION_LABELS: Readonly<Record<UnitDimension, string>> = {
+  count: 'Count / packaging',
+  mass: 'Mass (kg)',
+  volume: 'Volume (L)',
+  length: 'Length (m)',
+  area: 'Area (m²)',
+};
+
+/** MUST match the `public.stock_movement_type` enum. */
+export const MOVEMENT_TYPES = [
+  'opening',
+  'adjustment',
+  'transfer_in',
+  'transfer_out',
+  'purchase',
+  'purchase_return',
+  'sale',
+  'sale_return',
+] as const;
+export type MovementType = (typeof MOVEMENT_TYPES)[number];
+export const MOVEMENT_LABELS: Readonly<Record<MovementType, string>> = {
+  opening: 'Opening',
+  adjustment: 'Adjustment',
+  transfer_in: 'Transfer in',
+  transfer_out: 'Transfer out',
+  purchase: 'Purchase',
+  purchase_return: 'Purchase return',
+  sale: 'Sale',
+  sale_return: 'Sale return',
+};
+
+export const PARTY_TAX_STATUSES = ['registered', 'unregistered'] as const;
+export type PartyTaxStatus = (typeof PARTY_TAX_STATUSES)[number];
+
+/** Bulk import limits (mirrored in public.import_products). */
+export const IMPORT_MAX_ROWS = 5000;
+export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Page sizes offered by data tables. */
+export const PAGE_SIZES = [10, 25, 50, 100] as const;

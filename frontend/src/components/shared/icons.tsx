@@ -1,10 +1,12 @@
 import {
   Activity,
   BarChart3,
+  BookOpenCheck,
   Boxes,
   Building2,
   CalendarCheck,
   CreditCard,
+  Database,
   FileText,
   Fuel,
   LayoutDashboard,
@@ -38,4 +40,6 @@ export const MODULE_ICONS: Record<ModuleIcon, LucideIcon> = {
   activity: Activity,
   settings: Building2,
   members: Users,
+  masterData: Database,
+  movements: BookOpenCheck,
 };

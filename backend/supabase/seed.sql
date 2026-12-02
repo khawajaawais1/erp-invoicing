@@ -85,3 +85,105 @@ where id in (
 );
 update public.profiles set last_active_org_id = '10000000-0000-4000-a000-000000000002'
 where id = '00000000-0000-4000-a000-000000000007';
+
+-- =============================================================================
+-- Phase 2 demo master data for "Al-Noor Petroleum" (local only).
+-- HS codes and rates are ILLUSTRATIVE — verify against the current Pakistan
+-- Customs Tariff / FBR schedules before using real data.
+-- =============================================================================
+do $$
+declare
+  v_org uuid := '10000000-0000-4000-a000-000000000001';
+  v_l uuid; v_kg uuid; v_drum uuid; v_bag uuid; v_ibc uuid; v_main uuid; v_yard uuid;
+  v_solv uuid; v_fuel uuid; v_alk uuid; v_acid uuid;
+  r record;
+  v_pid uuid;
+begin
+  select id into v_l from public.units where organization_id = v_org and code = 'L';
+  select id into v_kg from public.units where organization_id = v_org and code = 'kg';
+  select id into v_drum from public.units where organization_id = v_org and code = 'drum';
+  select id into v_bag from public.units where organization_id = v_org and code = 'bag';
+  select id into v_ibc from public.units where organization_id = v_org and code = 'ibc';
+  select id into v_main from public.warehouses where organization_id = v_org and is_default;
+  insert into public.warehouses (organization_id, code, name, address)
+  values (v_org, 'KHI', 'Karachi depot', 'West Wharf, Karachi') returning id into v_yard;
+
+  insert into public.categories (organization_id, name) values (v_org, 'Solvents') returning id into v_solv;
+  insert into public.categories (organization_id, name) values (v_org, 'Fuels') returning id into v_fuel;
+  insert into public.categories (organization_id, name) values (v_org, 'Alkalis') returning id into v_alk;
+  insert into public.categories (organization_id, name) values (v_org, 'Acids') returning id into v_acid;
+  insert into public.brands (organization_id, name) values (v_org, 'Shell'), (v_org, 'ExxonMobil'), (v_org, 'Sitara'), (v_org, 'Engro');
+
+  insert into public.hs_codes (organization_id, code, description, default_tax_rate, default_tax_category, uom_code) values
+    (v_org, '2902.3000', 'Toluene', 18, 'standard', 'Liter'),
+    (v_org, '2902.4400', 'Mixed xylene isomers', 18, 'standard', 'Liter'),
+    (v_org, '2914.1100', 'Acetone', 18, 'standard', 'Liter'),
+    (v_org, '2905.1100', 'Methanol (methyl alcohol)', 18, 'standard', 'Liter'),
+    (v_org, '2905.1200', 'Propan-1-ol / propan-2-ol (IPA)', 18, 'standard', 'Liter'),
+    (v_org, '2710.1921', 'Kerosene', 0, 'fixed_per_unit', 'Liter'),
+    (v_org, '2710.1931', 'High speed diesel', 0, 'fixed_per_unit', 'Liter'),
+    (v_org, '2815.1100', 'Sodium hydroxide, solid', 18, 'standard', 'KG'),
+    (v_org, '2807.0000', 'Sulphuric acid', 18, 'standard', 'KG'),
+    (v_org, '2806.1000', 'Hydrochloric acid', 18, 'standard', 'KG');
+
+  for r in select * from (values
+    ('TOL-001', 'Toluene', 'L', v_solv, '2902.3000', 'standard', 350, 310, 'drum', 200, 2400, 'Shell'),
+    ('XYL-001', 'Xylene', 'L', v_solv, '2902.4400', 'standard', 365, 325, 'drum', 200, 1600, 'Shell'),
+    ('ACE-001', 'Acetone', 'L', v_solv, '2914.1100', 'standard', 420, 370, 'drum', 160, 960, 'ExxonMobil'),
+    ('MET-001', 'Methanol', 'L', v_solv, '2905.1100', 'standard', 180, 150, 'drum', 200, 3000, null),
+    ('IPA-001', 'Isopropyl alcohol (IPA)', 'L', v_solv, '2905.1200', 'standard', 520, 460, 'drum', 160, 640, 'ExxonMobil'),
+    ('MTO-001', 'Mineral turpentine oil', 'L', v_solv, null, 'standard', 290, 255, 'drum', 200, 1200, null),
+    ('THN-001', 'Lacquer thinner', 'L', v_solv, null, 'standard', 260, 215, 'drum', 200, 800, null),
+    ('HEX-001', 'n-Hexane', 'L', v_solv, null, 'standard', 410, 360, 'drum', 200, 400, null),
+    ('KER-001', 'Kerosene oil', 'L', v_fuel, '2710.1921', 'fixed_per_unit', 255, 238, 'ibc', 1000, 12000, null),
+    ('HSD-001', 'High speed diesel', 'L', v_fuel, '2710.1931', 'fixed_per_unit', 272, 258, 'ibc', 1000, 18000, null),
+    ('LDO-001', 'Light diesel oil', 'L', v_fuel, null, 'fixed_per_unit', 248, 232, 'ibc', 1000, 5000, null),
+    ('CSF-001', 'Caustic soda flakes', 'kg', v_alk, '2815.1100', 'standard', 165, 140, 'bag', 25, 5000, 'Sitara'),
+    ('SDA-001', 'Soda ash (light)', 'kg', v_alk, null, 'standard', 95, 80, 'bag', 50, 4000, 'Engro'),
+    ('SLE-001', 'Sodium lauryl ether sulphate', 'kg', v_alk, null, 'standard', 410, 355, 'drum', 170, 680, null),
+    ('SUL-001', 'Sulphuric acid 98%', 'kg', v_acid, '2807.0000', 'standard', 70, 58, 'drum', 250, 3000, null),
+    ('HCL-001', 'Hydrochloric acid 33%', 'kg', v_acid, '2806.1000', 'standard', 48, 38, 'drum', 250, 1500, null),
+    ('NIT-001', 'Nitric acid 68%', 'kg', v_acid, null, 'standard', 190, 165, 'drum', 250, 0, null),
+    ('ACA-001', 'Acetic acid glacial', 'kg', v_acid, null, 'standard', 330, 290, 'drum', 210, 420, null),
+    ('GLY-001', 'Glycerine', 'kg', v_solv, null, 'standard', 380, 330, 'drum', 250, 250, null),
+    ('MEG-001', 'Mono ethylene glycol', 'kg', v_solv, null, 'standard', 300, 262, 'drum', 230, 90, null)
+  ) as t(sku, name, unit, cat, hs, taxcat, sale, cost, pack, factor, opening, brand)
+  loop
+    insert into public.products (organization_id, sku, name, category_id, hs_code_id, base_unit_id, tax_category,
+      sale_rate, purchase_rate, reorder_level, brand_id)
+    values (v_org, r.sku, r.name, r.cat,
+      (select id from public.hs_codes where organization_id = v_org and code = r.hs),
+      case r.unit when 'L' then v_l else v_kg end, r.taxcat::public.tax_category, r.sale, r.cost,
+      r.factor * 2,
+      (select id from public.brands where organization_id = v_org and name::text = r.brand))
+    returning id into v_pid;
+    insert into public.product_units (organization_id, product_id, unit_id, factor, is_default_sale)
+    values (v_org, v_pid, case r.pack when 'drum' then v_drum when 'bag' then v_bag else v_ibc end, r.factor, false);
+    if r.opening > 0 then
+      insert into public.stock_movements (organization_id, product_id, warehouse_id, movement_type, qty, unit_cost, movement_date, reason)
+      values (v_org, v_pid, v_main, 'opening', r.opening, r.cost, date '2026-07-01', 'Opening stock');
+    end if;
+  end loop;
+
+  insert into public.parties (organization_id, code, name, legal_name, is_customer, is_supplier, tax_status, ntn, strn, cnic,
+    contact_person, phone, email, address, credit_limit, opening_balance, opening_balance_direction, opening_balance_date) values
+    (v_org, 'C-001', 'Paktex Paints', 'Paktex Paints (Pvt) Ltd', true, false, 'registered', '2345678-1', '3277876100011', null,
+      'Imran Ali', '+92 300 1111111', 'accounts@paktex.test', '{"city":"Lahore"}', 2000000, 350000, 'receivable', '2026-07-01'),
+    (v_org, 'C-002', 'Crescent Textiles', null, true, false, 'registered', '3456789-2', null, null,
+      'Sana Malik', '+92 300 2222222', null, '{"city":"Faisalabad"}', 5000000, 0, 'receivable', null),
+    (v_org, 'C-003', 'Rehman Hardware Store', null, true, false, 'unregistered', null, null, '35202-1234567-1',
+      'Abdul Rehman', '+92 321 3333333', null, '{"city":"Gujranwala"}', 300000, 42000, 'receivable', '2026-07-01'),
+    (v_org, 'C-004', 'Lahore Transport Co.', null, true, false, 'unregistered', null, null, null,
+      'Farhan', '+92 333 4444444', null, '{"city":"Lahore"}', null, 0, 'receivable', null),
+    (v_org, 'S-001', 'Karachi Chemical Importers', null, false, true, 'registered', '4567890-3', '3277876100022', null,
+      'Danish', '+92 21 5555555', 'sales@kci.test', '{"city":"Karachi"}', null, 900000, 'payable', '2026-07-01'),
+    (v_org, 'S-002', 'Pak Petroleum Distributors', null, false, true, 'registered', '5678901-4', null, null,
+      null, '+92 21 6666666', null, '{"city":"Karachi"}', null, 0, 'payable', null),
+    (v_org, 'P-001', 'Ittehad Chemicals', null, true, true, 'registered', '6789012-5', '3277876100033', null,
+      'Kamran', '+92 42 7777777', null, '{"city":"Kala Shah Kaku"}', 1000000, 0, 'receivable', null);
+end $$;
+
+-- A product in the second tenant (for isolation demos)
+insert into public.products (organization_id, sku, name, base_unit_id, sale_rate)
+select '10000000-0000-4000-a000-000000000002', 'RT-001', 'Rival secret product', id, 999
+from public.units where organization_id = '10000000-0000-4000-a000-000000000002' and code = 'pcs';

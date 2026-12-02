@@ -12,8 +12,8 @@
     "db:push:dry": "supabase db push --remote --dry-run",
     "db:test": "supabase test db",
     "db:test:local": "bash ../scripts/db-test-local.sh",
-    "db:types": "supabase gen types --lang typescript --schema public > ../frontend/src/types/database.ts",
-    "db:types:remote": "supabase gen types --lang typescript --remote --schema public > ../frontend/src/types/database.ts",
+    "db:types": "supabase gen types --lang typescript --schema public > ../frontend/src/types/database.ts && pnpm -w exec prettier --write ../frontend/src/types/database.ts",
+    "db:types:remote": "supabase gen types --lang typescript --remote --schema public > ../frontend/src/types/database.ts && pnpm -w exec prettier --write ../frontend/src/types/database.ts",
     "db:advisors": "supabase db advisors",
     "functions:deploy": "supabase functions deploy"
   },

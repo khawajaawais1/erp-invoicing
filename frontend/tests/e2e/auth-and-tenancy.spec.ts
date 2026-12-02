@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Requires local Supabase with a FRESH seed (`pnpm db:reset`) — the invitation test adds
  * other@demo.test to the demo org, so a second run without a reset will fail that test.
  * Seeded users share the password Password123!. Auth actions are rate-limited
- * (10 sign-ins/min per IP): wait a minute between back-to-back runs.
+ * (20 sign-ins/min per IP): wait a minute between back-to-back runs.
  */
 const PASSWORD = 'Password123!';
 

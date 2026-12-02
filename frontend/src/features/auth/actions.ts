@@ -12,7 +12,7 @@ import {
   updatePasswordSchema,
 } from './schemas';
 
-const AUTH_LIMIT: [number, number] = [10, 60_000]; // 10 attempts / minute / IP
+const AUTH_LIMIT: [number, number] = [20, 60_000]; // 20 attempts / minute / IP (Supabase also limits)
 const EMAIL_LIMIT: [number, number] = [3, 60_000]; // 3 emails / minute / IP
 
 /** Optional post-auth destination; sanitised with safeNextPath before use. */

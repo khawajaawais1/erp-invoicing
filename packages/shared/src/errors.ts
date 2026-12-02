@@ -8,6 +8,7 @@ export const ERROR_CODES = [
   'RATE_LIMITED',
   'PLAN_LIMIT',
   'PERIOD_CLOSED',
+  'INSUFFICIENT_STOCK',
   'INTERNAL',
 ] as const;
 
@@ -57,6 +58,8 @@ export function fromPostgresError(
       return appError('PERIOD_CLOSED', e?.message ?? 'The accounting period is closed.');
     case 'P0011':
       return appError('PLAN_LIMIT', e?.message ?? 'Your plan limit has been reached.');
+    case 'P0013':
+      return appError('INSUFFICIENT_STOCK', e?.message ?? 'Not enough stock.');
     default:
       return appError('INTERNAL', 'Something went wrong. Please try again.');
   }

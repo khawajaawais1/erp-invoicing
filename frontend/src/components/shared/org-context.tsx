@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { can, type Capability, type OrgRole } from '@erp/shared';
+import { orgFormat, type OrgFormat } from '@/lib/format';
 
 export interface ClientOrg {
   id: string;
@@ -42,4 +43,10 @@ export function useOrg(): Ctx {
 /** UI permission check (RLS remains the real guard). */
 export function useCan(capability: Capability): boolean {
   return can(useOrg().org.role, capability);
+}
+
+/** Money / quantity / date formatting in the active organization's locale and currency. */
+export function useOrgFormat(): OrgFormat {
+  const { org } = useOrg();
+  return React.useMemo(() => orgFormat(org), [org]);
 }

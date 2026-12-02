@@ -63,8 +63,15 @@ pnpm dev            # http://localhost:3000
 | `other@demo.test`      | owner of "Rival Traders" (`/rival`)    |
 | `superadmin@demo.test` | platform admin (`/admin`)              |
 
+The demo org also has ~20 chemicals (toluene, kerosene, caustic soda…) with drum/bag/IBC packaging, opening stock, HS
+codes, customers and suppliers. **HS codes and rates in the seed are illustrative** — verify against current tariffs.
+
 Emails sent locally (confirmations, magic links, invites) appear in **Mailpit** at the URL shown
 by `pnpm --filter backend db:status` (usually http://127.0.0.1:54324).
+
+**Importing your product list:** Products → Import → download the Excel template (or use your own file; common headers
+such as "Item Code", "Product Name", "UOM", "Cost Price", "Opening Stock" are recognised). Add your HS codes in Master data
+first.
 
 Useful commands:
 
@@ -144,7 +151,9 @@ CI (`.github/workflows/ci.yml`) runs **quality** (format, lint, typecheck, unit 
 4. Deploy. Set `NEXT_PUBLIC_SITE_URL` to the final domain and make sure it's listed in the
    Supabase Redirect URLs.
 
-### 3. After each schema change
+### 3. After each schema change (e.g. deploying a new phase)
+
+Push migrations **before** (or together with) the frontend deploy:
 
 ```bash
 pnpm --filter backend db:push       # supabase db push --remote

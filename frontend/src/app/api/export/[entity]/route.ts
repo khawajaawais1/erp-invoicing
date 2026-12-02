@@ -1,0 +1,188 @@
+import type { NextRequest } from 'next/server';
+import { IMPORT_TEMPLATE, MOVEMENT_LABELS, TAX_CATEGORY_LABELS, can } from '@erp/shared';
+import { fileResponse, type Cell } from '@/lib/export';
+import { logger } from '@/lib/logger';
+import type { SearchParams } from '@/lib/list';
+import { createClient } from '@/lib/supabase/server';
+import { productListQuery } from '@/features/products/queries';
+import { partyListQuery } from '@/features/parties/queries';
+import { movementListQuery, stockListQuery } from '@/features/inventory/queries';
+
+const ENTITIES = ['products', 'customers', 'suppliers', 'stock', 'movements', 'template'] as const;
+type Entity = (typeof ENTITIES)[number];
+const LIMIT = 10_000;
+
+/**
+ * GET /api/export/:entity?org=<uuid>&format=csv|xlsx&<same filters as the list page>
+ * Runs as the signed-in user, so RLS limits rows to that user's organization.
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ entity: string }> },
+) {
+  const { entity } = await params;
+  const sp = Object.fromEntries(request.nextUrl.searchParams.entries()) as SearchParams;
+  const org = typeof sp.org === 'string' ? sp.org : '';
+  const format = sp.format === 'csv' ? 'csv' : 'xlsx';
+  if (!(ENTITIES as readonly string[]).includes(entity) || !/^[0-9a-f-]{36}$/i.test(org)) {
+    return new Response('Not found', { status: 404 });
+  }
+
+  const supabase = await createClient();
+  const { data: role } = await supabase.rpc('current_org_role', { p_org_id: org });
+  if (!role) return new Response('Not found', { status: 404 });
+  const cost = can(role, 'stock.viewCost');
+
+  try {
+    switch (entity as Entity) {
+      case 'template':
+        return await fileResponse(
+          format,
+          'product-import-template',
+          IMPORT_TEMPLATE.headers,
+          IMPORT_TEMPLATE.examples,
+        );
+
+      case 'products': {
+        const { rows } = await productListQuery(org, sp, { paged: false, limit: LIMIT });
+        const headers = [
+          'SKU',
+          'Name',
+          'Category',
+          'Brand',
+          'HS code',
+          'Base unit',
+          'Tax category',
+          'Sale rate',
+          'Retail price',
+          ...(cost ? ['Purchase rate', 'Average cost'] : []),
+          'On hand',
+          ...(cost ? ['Stock value'] : []),
+          'Reorder level',
+          'Barcode',
+          'Status',
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.sku,
+          r.name,
+          r.category_name,
+          r.brand_name,
+          r.hs_code,
+          r.base_unit_code,
+          TAX_CATEGORY_LABELS[r.tax_category],
+          r.sale_rate,
+          r.retail_price,
+          ...(cost ? [r.purchase_rate, r.avg_cost] : []),
+          r.qty_on_hand,
+          ...(cost ? [r.stock_value] : []),
+          r.reorder_level,
+          r.barcode,
+          r.archived_at ? 'Archived' : 'Active',
+        ]);
+        return await fileResponse(format, 'products', headers, data);
+      }
+
+      case 'customers':
+      case 'suppliers': {
+        const { rows } = await partyListQuery(org, entity as 'customers' | 'suppliers', sp, {
+          paged: false,
+          limit: LIMIT,
+        });
+        const headers = [
+          'Code',
+          'Name',
+          'Legal name',
+          'Tax status',
+          'NTN',
+          'STRN',
+          'CNIC',
+          'Contact',
+          'Phone',
+          'Email',
+          'City',
+          'Credit limit',
+          'Opening balance',
+          'Balance type',
+          'Status',
+        ];
+        const data: Cell[][] = rows.map((r) => {
+          const addr = r.address as Record<string, string | undefined>;
+          return [
+            r.code,
+            r.name,
+            r.legal_name,
+            r.tax_status,
+            r.ntn,
+            r.strn,
+            r.cnic,
+            r.contact_person,
+            r.phone,
+            r.email,
+            addr.city,
+            r.credit_limit,
+            r.opening_balance,
+            r.opening_balance_direction,
+            r.archived_at ? 'Archived' : 'Active',
+          ];
+        });
+        return await fileResponse(format, entity, headers, data);
+      }
+
+      case 'stock': {
+        const { rows } = await stockListQuery(org, sp, { paged: false, limit: LIMIT });
+        const headers = [
+          'SKU',
+          'Product',
+          'Warehouse',
+          'Quantity',
+          'Unit',
+          ...(cost ? ['Average cost', 'Value'] : []),
+          'Reorder level',
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.sku,
+          r.product_name,
+          r.warehouse_name,
+          r.qty,
+          r.base_unit_code,
+          ...(cost ? [r.avg_cost, r.value] : []),
+          r.reorder_level,
+        ]);
+        return await fileResponse(format, 'stock', headers, data);
+      }
+
+      case 'movements': {
+        const { rows } = await movementListQuery(org, sp, { paged: false, limit: LIMIT });
+        const headers = [
+          'Date',
+          'Type',
+          'SKU',
+          'Product',
+          'Warehouse',
+          'Quantity',
+          'Unit',
+          ...(cost ? ['Unit cost', 'Value'] : []),
+          'Reason',
+          'By',
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.movement_date,
+          MOVEMENT_LABELS[r.movement_type],
+          r.sku,
+          r.product_name,
+          r.warehouse_name,
+          r.qty,
+          r.base_unit_code,
+          ...(cost ? [r.unit_cost, r.value] : []),
+          r.reason,
+          r.created_by_name,
+        ]);
+        return await fileResponse(format, 'stock-ledger', headers, data);
+      }
+    }
+  } catch (e) {
+    logger.error('export.failed', { entity, error: e instanceof Error ? e.message : String(e) });
+    return new Response('Export failed', { status: 500 });
+  }
+  return new Response('Not found', { status: 404 });
+}
