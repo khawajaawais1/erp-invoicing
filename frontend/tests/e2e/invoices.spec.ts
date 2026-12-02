@@ -92,7 +92,7 @@ test('unregistered buyer pays further tax; cancel posts a full credit note', asy
   await page.getByLabel('Reason').fill('Wrong customer');
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel invoice' }).click();
   await expect(page.getByText('Cancelled', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Wrong customer')).toBeVisible();
+  await expect(page.locator('#main').getByText('Wrong customer')).toBeVisible();
   await expect(page.getByRole('link', { name: /Credit note CN-/ })).toBeVisible();
 });
 

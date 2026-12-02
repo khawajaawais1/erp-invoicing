@@ -10,6 +10,15 @@ const SEGMENT_LABELS: Record<string, string> = {
   members: 'Users & roles',
   new: 'New',
   import: 'Import',
+  edit: 'Edit',
+  aging: 'Aging',
+  movements: 'Movements',
+  fbr: 'FBR e-invoicing',
+  sales: 'Sales',
+  purchases: 'Purchases',
+  'sales-tax': 'Sales tax',
+  stock: 'Stock',
+  withholding: 'Tax withheld',
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

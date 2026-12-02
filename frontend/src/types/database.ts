@@ -2666,6 +2666,19 @@ export type Database = {
         Args: { p_org_id: string };
         Returns: Database['public']['Enums']['org_role'];
       };
+      dashboard_summary: {
+        Args: { p_from: string; p_org_id: string; p_to: string };
+        Returns: Json;
+      };
+      dashboard_trend: {
+        Args: { p_months?: number; p_org_id: string };
+        Returns: {
+          month: string;
+          purchases: number;
+          received: number;
+          sales: number;
+        }[];
+      };
       delete_invoice_draft: { Args: { p_invoice_id: string }; Returns: undefined };
       einvoice_token_status: {
         Args: { p_org_id: string };
@@ -3007,6 +3020,150 @@ export type Database = {
       };
       refresh_invoice_totals: { Args: { p_invoice_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
+      report_assert_member: { Args: { p_org_id: string }; Returns: undefined };
+      report_can_view_cost: { Args: { p_org_id: string }; Returns: boolean };
+      report_sales_tax_detail: {
+        Args: { p_from: string; p_org_id: string; p_side: string; p_to: string };
+        Returns: {
+          doc_date: string;
+          fbr_invoice_number: string;
+          further_tax: number;
+          hs_code: string;
+          kind: string;
+          number: string;
+          other_tax: number;
+          party_cnic: string;
+          party_name: string;
+          party_ntn: string;
+          product_name: string;
+          qty: number;
+          registered: boolean;
+          sales_tax: number;
+          st_rate: number;
+          total: number;
+          unit: string;
+          value: number;
+          withheld: number;
+        }[];
+      };
+      report_sales_tax_summary: {
+        Args: { p_from: string; p_org_id: string; p_to: string };
+        Returns: {
+          amount_per_unit: number;
+          code: string;
+          doc_count: number;
+          name: string;
+          rate: number;
+          side: string;
+          tax: number;
+          taxable_value: number;
+          treatment: string;
+        }[];
+      };
+      report_slow_moving: {
+        Args: { p_days?: number; p_org_id: string };
+        Returns: {
+          days_since: number;
+          last_sale: string;
+          name: string;
+          product_id: string;
+          qty: number;
+          sku: string;
+          unit: string;
+          value: number;
+        }[];
+      };
+      report_stock_movement: {
+        Args: { p_from: string; p_org_id: string; p_to: string; p_warehouse_id?: string };
+        Returns: {
+          closing: number;
+          closing_value: number;
+          name: string;
+          opening: number;
+          product_id: string;
+          qty_in: number;
+          qty_out: number;
+          sku: string;
+          unit: string;
+        }[];
+      };
+      report_stock_valuation: {
+        Args: { p_as_of?: string; p_org_id: string; p_warehouse_id?: string };
+        Returns: {
+          avg_cost: number;
+          category: string;
+          name: string;
+          product_id: string;
+          qty: number;
+          reorder_level: number;
+          sku: string;
+          unit: string;
+          value: number;
+        }[];
+      };
+      report_trade: {
+        Args: { p_from: string; p_group: string; p_org_id: string; p_side: string; p_to: string };
+        Returns: {
+          cost: number;
+          doc_count: number;
+          key: string;
+          label: string;
+          margin: number;
+          profit: number;
+          qty: number;
+          sub: string;
+          tax: number;
+          total: number;
+          unit: string;
+          value: number;
+        }[];
+      };
+      report_trade_lines: {
+        Args: { p_from: string; p_org_id: string; p_side: string; p_to: string };
+        Returns: {
+          category_id: string;
+          cost: number;
+          doc_date: string;
+          hs_code: string;
+          invoice_id: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          line_id: string;
+          number: string;
+          party_cnic: string;
+          party_id: string;
+          party_name: string;
+          party_ntn: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          qty_base: number;
+          tax: number;
+          total: number;
+          unit_code: string;
+          value: number;
+          withheld: number;
+        }[];
+      };
+      report_withholding: {
+        Args: {
+          p_direction?: Database['public']['Enums']['payment_direction'];
+          p_from: string;
+          p_org_id: string;
+          p_to: string;
+        };
+        Returns: {
+          amount: number;
+          method: string;
+          number: string;
+          party_id: string;
+          party_name: string;
+          party_ntn: string;
+          payment_date: string;
+          payment_id: string;
+          reference: string;
+          withheld: number;
+        }[];
+      };
       resolve_tax_rules: {
         Args: {
           p_buyer_status: Database['public']['Enums']['party_tax_status'];

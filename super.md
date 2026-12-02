@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-02 · **Current phase:** 4B — Payments, statements, PDF, email, FBR ✅ · Phase 5 deferred · Phase 6 next
+**Last updated:** 2026-12-02 · **Current phase:** 6 — Reports & dashboard ✅ (awaiting confirmation) · Phase 5 deferred · Phase 7 next
 
 ---
 
@@ -227,6 +227,18 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
   `record_einvoice_result` is **service-role only** and re-checks the user's role, so clients can't forge an FBR number.
   `invoice_emails` log. `org_today(org)` gives dates in the org time zone.
 
+### Phase 6 (built) — reports & dashboard (0015)
+
+- SECURITY DEFINER report functions, each checking membership (42501 otherwise): `report_trade` (sales or purchases by
+  party / product / category / HS code / invoice, with cost, profit, margin), `report_sales_tax_summary` (output vs
+  input by tax and rate), `report_sales_tax_detail` (line-wise annexure data), `report_stock_valuation` (as of a date,
+  per warehouse), `report_stock_movement`, `report_slow_moving`, `report_withholding`, `dashboard_summary`,
+  `dashboard_trend`.
+- Rules: posted documents only; credit/debit notes count negative in the period they're dated; profit = value excl. tax −
+  qty × `invoice_lines.unit_cost` (cost frozen at posting; returns at the original cost). Valuation = Σ qty × unit_cost
+  from the ledger (moving average). **Cost/profit/stock value come back NULL unless the role can see cost**
+  (owner/admin/accountant/inventory) — enforced in SQL, not just the UI.
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -309,6 +321,14 @@ with the fixtures or the generated test is stale.
 | 6   | Reports & dashboard                                                                                    | ⏳     |
 | 7   | Monthly closing, audit UI, settings, super-admin panel                                                 | ⏳     |
 | 8   | Hardening: e2e, performance, security review, seed, docs                                               | ⏳     |
+
+Phase 6 features: dashboard (period presets; KPIs: sales, gross profit*, purchases, cash received, receivables with
+overdue, payables, stock value*, low stock; 12-month sales vs purchases chart with hover tooltip and table view; recent
+invoices; top customers/products). Reports hub → Sales (customers, products, categories, HS codes, invoices; cost,
+profit, margin*), Purchases, Sales tax (output/input/net cards, summary by rate, sales and purchases detail), Stock
+(valuation as of date and warehouse, movement, slow-moving 30–365 days), Tax withheld. Every report: period presets or
+custom dates, Excel/CSV export (`/api/export/report`), print layout (sidebar/header hidden, org + period header).
+(* hidden from sales/viewer roles.)
 
 Phase 4B features: Payments (receipts | supplier payments | aging tabs; list with status/method filters and export),
 record receipt/payment with open-invoice grid, "oldest first" auto-allocation, tax withheld at source, on-account amounts
@@ -444,6 +464,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | FBR: sales credit note → FBR "Debit Note" with the original FBR number; purchases not reported                         | DI API v1.12 has only Sale Invoice / Debit Note; buyers don't report purchases                |
 | 2026-12-02 | FBR token readable only with the service role; results recorded only by the server                                     | Tokens never reach the browser; FBR stamps can't be forged                                    |
 | 2026-12-02 | Levies (e.g. petroleum levy) not sent to FBR; ST/FT/FED/ET mapped by tax code                                          | DI payload covers sales tax fields only                                                       |
+| 2026-12-03 | Report SQL hides cost/profit for sales & viewer roles                                                                  | Owner-approved default; enforced in the database, not only the UI                             |
+| 2026-12-03 | Report filters navigate with a full page load                                                                          | Soft navigation occasionally dropped a filter change under load; reports are server-rendered  |
+| 2026-12-03 | Chart colours = validated categorical slots 1–2 (`--series-1/2`), table view always available                          | CVD-safe in light and dark; orange is <3:1 in light, so a table view is required              |
 | 2026-12-03 | FBR e-invoicing left disabled; Phase 5 (vehicles/trips) deferred                                                       | Owner's call; revisit when needed                                                             |
 | 2026-12-02 | Enum-scoped exclusion constraint uses an IMMUTABLE `tax_scope_key()` wrapper                                           | Enum→text casts are only STABLE; labels are never renamed                                     |
 
@@ -461,9 +484,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **334 pgTAP
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **358 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **28 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **34 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -487,9 +510,19 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 - Seeded rates are the onboarding defaults: **enter real HS-code/product-specific rates and current per-liter levies** in
   Tax rules before invoicing. Demo-seed levies are illustrative.
 - Further tax is seeded for `standard` items only; add rules if other categories attract it.
-- **Next:** Phase 6 — reports & dashboard (Phase 5 deferred).
+- Sign-in limiter: `AUTH_RATE_LIMIT_MULTIPLIER` (server env, default 1) relaxes it for e2e runs; never set it in production.
+- Watch: `use-url-state` (data-table filters) still uses soft navigation; report filters were switched to full loads after
+  an intermittent dropped navigation. If a list filter ever "doesn't apply", apply the same change there.
+- **Next:** Phase 7 — monthly closing (period lock + snapshot), audit-log UI, settings, super-admin panel.
 
 ## 13. Changelog
+
+### Phase 6 — Reports & dashboard (2026-12-03)
+
+- Database: 0015 report and dashboard functions with SQL-level cost hiding. 24 new assertions.
+- Frontend: live dashboard, `/reports` hub + sales, purchases, sales tax, stock, tax withheld pages; generic report
+  table/filters, report export endpoint, print layout, breadcrumb labels. 6 new Playwright specs.
+- Tooling: `AUTH_RATE_LIMIT_MULTIPLIER` for e2e; CI sets it.
 
 ### Phase 4B — Payments, statements, PDF, email, FBR (2026-12-02)
 

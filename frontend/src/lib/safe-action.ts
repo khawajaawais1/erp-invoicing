@@ -1,4 +1,5 @@
 import 'server-only';
+import { env } from '@/lib/env';
 import { headers } from 'next/headers';
 import type { z } from 'zod';
 import {
@@ -100,7 +101,10 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
 
 async function limit(opts: Options) {
   if (!opts.rateLimit) return;
-  const [max, windowMs] = opts.rateLimit;
+  const [base, windowMs] = opts.rateLimit;
+  // AUTH_RATE_LIMIT_MULTIPLIER (server env) relaxes limits for e2e runs that sign in many
+  // times from one IP. Unset in production.
+  const max = base * env.AUTH_RATE_LIMIT_MULTIPLIER;
   const res = rateLimit(`${opts.name}:${await clientIp()}`, max, windowMs);
   if (!res.ok) {
     throw new ActionError(

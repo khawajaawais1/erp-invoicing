@@ -96,6 +96,8 @@ jobs:
             echo "EMAIL_FROM=Invoices <inv@example.test>"
             echo "RESEND_API_URL=http://127.0.0.1:4010"
             echo "FBR_API_BASE_URL=http://127.0.0.1:4010"
+            # many sign-ins from one IP during the suite
+            echo "AUTH_RATE_LIMIT_MULTIPLIER=5"
           } > ../frontend/.env.local
       - name: Start mock FBR / email services
         run: node frontend/tests/e2e/mock-services.mjs &
