@@ -15,6 +15,16 @@ export async function updateSession(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
 
+  // Supabase's DEFAULT email templates (PKCE) redirect to `<redirect_to>?code=…`.
+  // Forward any such code to the exchange route so those links sign the user in.
+  const code = request.nextUrl.searchParams.get('code');
+  if (code && !request.nextUrl.pathname.startsWith('/auth/')) {
+    const callback = new URL('/auth/callback', request.url);
+    callback.searchParams.set('code', code);
+    callback.searchParams.set('next', request.nextUrl.pathname);
+    return NextResponse.redirect(callback);
+  }
+
   const supabase = createServerClient<Database>(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
