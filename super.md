@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-02 · **Current phase:** 4B — Payments, statements, PDF, email, FBR ✅ (awaiting confirmation; Phase 5 next)
+**Last updated:** 2026-12-02 · **Current phase:** 4B — Payments, statements, PDF, email, FBR ✅ · Phase 5 deferred · Phase 6 next
 
 ---
 
@@ -298,17 +298,17 @@ with the fixtures or the generated test is stale.
 
 ## 7. Modules and status
 
-| #   | Module                                                                                             | Status |
-| --- | -------------------------------------------------------------------------------------------------- | ------ |
-| 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                                   | ✅     |
-| 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export | ✅     |
-| 3   | Tax engine: shared package + DB functions + configurable rules + parity tests                      | ✅     |
-| 4A  | Sales & purchases: invoices, quotations, numbering, posting, stock, credit/debit notes, cancel     | ✅     |
-| 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                        | ✅     |
-| 5   | Vehicles: master, trips/deliveries, per-liter tax                                                  | ⏳     |
-| 6   | Reports & dashboard                                                                                | ⏳     |
-| 7   | Monthly closing, audit UI, settings, super-admin panel                                             | ⏳     |
-| 8   | Hardening: e2e, performance, security review, seed, docs                                           | ⏳     |
+| #   | Module                                                                                                 | Status |
+| --- | ------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                                       | ✅     |
+| 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export     | ✅     |
+| 3   | Tax engine: shared package + DB functions + configurable rules + parity tests                          | ✅     |
+| 4A  | Sales & purchases: invoices, quotations, numbering, posting, stock, credit/debit notes, cancel         | ✅     |
+| 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                            | ✅     |
+| 5   | Vehicles: master, trips/deliveries, per-liter tax — **deferred by owner (2026-12-03), only if needed** | ⏸️     |
+| 6   | Reports & dashboard                                                                                    | ⏳     |
+| 7   | Monthly closing, audit UI, settings, super-admin panel                                                 | ⏳     |
+| 8   | Hardening: e2e, performance, security review, seed, docs                                               | ⏳     |
 
 Phase 4B features: Payments (receipts | supplier payments | aging tabs; list with status/method filters and export),
 record receipt/payment with open-invoice grid, "oldest first" auto-allocation, tax withheld at source, on-account amounts
@@ -444,9 +444,20 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | FBR: sales credit note → FBR "Debit Note" with the original FBR number; purchases not reported                         | DI API v1.12 has only Sale Invoice / Debit Note; buyers don't report purchases                |
 | 2026-12-02 | FBR token readable only with the service role; results recorded only by the server                                     | Tokens never reach the browser; FBR stamps can't be forged                                    |
 | 2026-12-02 | Levies (e.g. petroleum levy) not sent to FBR; ST/FT/FED/ET mapped by tax code                                          | DI payload covers sales tax fields only                                                       |
+| 2026-12-03 | FBR e-invoicing left disabled; Phase 5 (vehicles/trips) deferred                                                       | Owner's call; revisit when needed                                                             |
 | 2026-12-02 | Enum-scoped exclusion constraint uses an IMMUTABLE `tax_scope_key()` wrapper                                           | Enum→text casts are only STABLE; labels are never renamed                                     |
 
 ## 12. Known issues / TODO / next steps
+
+> **Owner decisions (2026-12-03) — read before planning:**
+>
+> - **FBR e-invoicing stays OFF for now.** The code is built and tested (Phase 4B) but the owner will enable it later.
+>   Do not enable it, prompt for tokens, or make FBR a dependency of other work. When asked: follow the FBR go-live
+>   checklist below (Settings → FBR e-invoicing).
+> - **Phase 5 (vehicles, trips & deliveries) is skipped** until the owner asks for it. It was removed from the sidebar
+>   (`lib/modules.ts`); `vehicles.write` stays in the role matrix. Next phase is 6 (reports & dashboard).
+> - Resend is set up on `mail.darsbrothers.com` (RESEND_API_KEY / EMAIL_FROM on Vercel). Supabase Auth SMTP via Resend
+>   and the auth email templates are still to do.
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
@@ -476,7 +487,7 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 - Seeded rates are the onboarding defaults: **enter real HS-code/product-specific rates and current per-liter levies** in
   Tax rules before invoicing. Demo-seed levies are illustrative.
 - Further tax is seeded for `standard` items only; add rules if other categories attract it.
-- **Next:** Phase 5 — vehicles: master data, trips/deliveries linked to invoices, per-liter tax on deliveries.
+- **Next:** Phase 6 — reports & dashboard (Phase 5 deferred).
 
 ## 13. Changelog
 

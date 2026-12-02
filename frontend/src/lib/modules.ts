@@ -145,27 +145,8 @@ export const MODULE_GROUPS: ModuleGroup[] = [
       },
     ],
   },
-  {
-    label: 'Logistics',
-    items: [
-      {
-        key: 'vehicles',
-        path: 'vehicles',
-        label: 'Vehicles',
-        icon: 'vehicles',
-        phase: 5,
-        keywords: ['tanker', 'truck'],
-      },
-      {
-        key: 'trips',
-        path: 'trips',
-        label: 'Trips & deliveries',
-        icon: 'trips',
-        phase: 5,
-        keywords: ['liters', 'fuel'],
-      },
-    ],
-  },
+  // Logistics (vehicles, trips & deliveries) was Phase 5 — deferred by the owner on 2026-12-03.
+  // Re-add the group here when it is scheduled (see super.md §7).
   {
     label: 'Compliance',
     items: [

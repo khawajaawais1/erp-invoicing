@@ -76,7 +76,7 @@ export default async function MembersPage({ params }: { params: Promise<{ orgSlu
               </div>
               <div>
                 <dt className="font-medium">Inventory</dt>
-                <dd className="text-muted-foreground">Products, stock, purchases and vehicles.</dd>
+                <dd className="text-muted-foreground">Products, stock and purchases.</dd>
               </div>
               <div>
                 <dt className="font-medium">Viewer</dt>
