@@ -41,7 +41,7 @@ export interface ModuleGroup {
   items: ModuleDef[];
 }
 
-export const CURRENT_PHASE = 2;
+export const CURRENT_PHASE = 3;
 
 export const MODULE_GROUPS: ModuleGroup[] = [
   {

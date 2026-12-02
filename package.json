@@ -21,7 +21,8 @@
     "db:reset": "pnpm --filter backend db:reset",
     "db:test": "pnpm --filter backend db:test",
     "db:types": "pnpm --filter backend db:types",
-    "prepare": "husky"
+    "prepare": "husky",
+    "gen:tax-parity": "node scripts/gen-tax-parity.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

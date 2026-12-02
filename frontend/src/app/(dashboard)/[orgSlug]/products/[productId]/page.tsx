@@ -47,6 +47,8 @@ export default async function ProductPage({
     id: p.id,
     sku: p.sku ?? '',
     name: p.name,
+    saleRate: p.sale_rate,
+    purchaseRate: p.purchase_rate,
     units: units
       .map((u) => ({
         unitId: u.unit_id,

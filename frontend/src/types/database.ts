@@ -972,6 +972,166 @@ export type Database = {
           },
         ];
       };
+      tax_rules: {
+        Row: {
+          amount_per_unit: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          created_at: string;
+          created_by: string | null;
+          effective_from: string;
+          effective_to: string | null;
+          hs_code_id: string | null;
+          id: string;
+          is_exempt: boolean;
+          notes: string | null;
+          organization_id: string;
+          product_id: string | null;
+          rate: number | null;
+          tax_category: Database['public']['Enums']['tax_category'] | null;
+          tax_type_id: string;
+          unit_id: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_per_unit?: number | null;
+          buyer_status?: Database['public']['Enums']['party_tax_status'] | null;
+          created_at?: string;
+          created_by?: string | null;
+          effective_from: string;
+          effective_to?: string | null;
+          hs_code_id?: string | null;
+          id?: string;
+          is_exempt?: boolean;
+          notes?: string | null;
+          organization_id: string;
+          product_id?: string | null;
+          rate?: number | null;
+          tax_category?: Database['public']['Enums']['tax_category'] | null;
+          tax_type_id: string;
+          unit_id?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          amount_per_unit?: number | null;
+          buyer_status?: Database['public']['Enums']['party_tax_status'] | null;
+          created_at?: string;
+          created_by?: string | null;
+          effective_from?: string;
+          effective_to?: string | null;
+          hs_code_id?: string | null;
+          id?: string;
+          is_exempt?: boolean;
+          notes?: string | null;
+          organization_id?: string;
+          product_id?: string | null;
+          rate?: number | null;
+          tax_category?: Database['public']['Enums']['tax_category'] | null;
+          tax_type_id?: string;
+          unit_id?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tax_rules_organization_id_hs_code_id_fkey';
+            columns: ['organization_id', 'hs_code_id'];
+            isOneToOne: false;
+            referencedRelation: 'hs_codes';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'tax_rules_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'tax_rules_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'tax_rules_organization_id_tax_type_id_fkey';
+            columns: ['organization_id', 'tax_type_id'];
+            isOneToOne: false;
+            referencedRelation: 'tax_types';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'tax_rules_organization_id_unit_id_fkey';
+            columns: ['organization_id', 'unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'units';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      tax_types: {
+        Row: {
+          applies_to: Database['public']['Enums']['tax_applies_to'];
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          is_active: boolean;
+          kind: Database['public']['Enums']['tax_kind'];
+          name: string;
+          organization_id: string;
+          sort_order: number;
+          treatment: Database['public']['Enums']['tax_treatment'];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          applies_to?: Database['public']['Enums']['tax_applies_to'];
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind: Database['public']['Enums']['tax_kind'];
+          name: string;
+          organization_id: string;
+          sort_order?: number;
+          treatment?: Database['public']['Enums']['tax_treatment'];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          applies_to?: Database['public']['Enums']['tax_applies_to'];
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: Database['public']['Enums']['tax_kind'];
+          name?: string;
+          organization_id?: string;
+          sort_order?: number;
+          treatment?: Database['public']['Enums']['tax_treatment'];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tax_types_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       units: {
         Row: {
           archived_at: string | null;
@@ -1336,6 +1496,43 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      change_tax_rate: {
+        Args: {
+          p_amount_per_unit?: number;
+          p_from: string;
+          p_is_exempt?: boolean;
+          p_notes?: string;
+          p_rate?: number;
+          p_rule_id: string;
+        };
+        Returns: {
+          amount_per_unit: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          created_at: string;
+          created_by: string | null;
+          effective_from: string;
+          effective_to: string | null;
+          hs_code_id: string | null;
+          id: string;
+          is_exempt: boolean;
+          notes: string | null;
+          organization_id: string;
+          product_id: string | null;
+          rate: number | null;
+          tax_category: Database['public']['Enums']['tax_category'] | null;
+          tax_type_id: string;
+          unit_id: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'tax_rules';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      compute_tax_line: { Args: { p_input: Json }; Returns: Json };
       create_invitation: {
         Args: {
           p_email: string;
@@ -1460,6 +1657,21 @@ export type Database = {
         }[];
       };
       org_role_rank: { Args: { p_role: Database['public']['Enums']['org_role'] }; Returns: number };
+      preview_line_tax: {
+        Args: {
+          p_buyer_status?: Database['public']['Enums']['party_tax_status'];
+          p_date?: string;
+          p_discount?: number;
+          p_doc_kind?: string;
+          p_inclusive?: boolean;
+          p_org_id: string;
+          p_product_id: string;
+          p_qty: number;
+          p_rate: number;
+          p_unit_id: string;
+        };
+        Returns: Json;
+      };
       record_opening_stock: {
         Args: {
           p_date?: string;
@@ -1494,11 +1706,45 @@ export type Database = {
         };
       };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
+      resolve_tax_rules: {
+        Args: {
+          p_buyer_status: Database['public']['Enums']['party_tax_status'];
+          p_date: string;
+          p_doc_kind: string;
+          p_org_id: string;
+          p_product_id: string;
+        };
+        Returns: {
+          amount_per_unit: number;
+          code: string;
+          is_exempt: boolean;
+          kind: Database['public']['Enums']['tax_kind'];
+          name: string;
+          rate: number;
+          rule_id: string;
+          rule_qty_factor: number;
+          sort_order: number;
+          tax_type_id: string;
+          treatment: Database['public']['Enums']['tax_treatment'];
+          unit_id: string;
+        }[];
+      };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      seed_default_taxes: {
+        Args: { p_further_rate: number; p_org_id: string; p_sales_rate: number };
+        Returns: undefined;
+      };
       seed_organization_defaults: { Args: { p_org_id: string }; Returns: undefined };
       set_active_organization: { Args: { p_org_id: string }; Returns: undefined };
       shares_org_with: { Args: { p_user_id: string }; Returns: boolean };
       storage_org_id: { Args: { p_name: string }; Returns: string };
+      tax_scope_key: {
+        Args: {
+          p_buyer: Database['public']['Enums']['party_tax_status'];
+          p_category: Database['public']['Enums']['tax_category'];
+        };
+        Returns: string;
+      };
       to_base_qty: {
         Args: { p_product_id: string; p_qty: number; p_unit_id: string };
         Returns: number;
@@ -1537,7 +1783,10 @@ export type Database = {
         | 'purchase_return'
         | 'sale'
         | 'sale_return';
+      tax_applies_to: 'sales' | 'purchases' | 'both';
       tax_category: 'standard' | 'reduced' | 'exempt' | 'zero_rated' | 'fixed_per_unit';
+      tax_kind: 'percentage' | 'per_unit';
+      tax_treatment: 'added' | 'withheld';
       unit_dimension: 'count' | 'mass' | 'volume' | 'length' | 'area';
     };
     CompositeTypes: {
@@ -1666,7 +1915,10 @@ export const Constants = {
         'sale',
         'sale_return',
       ],
+      tax_applies_to: ['sales', 'purchases', 'both'],
       tax_category: ['standard', 'reduced', 'exempt', 'zero_rated', 'fixed_per_unit'],
+      tax_kind: ['percentage', 'per_unit'],
+      tax_treatment: ['added', 'withheld'],
       unit_dimension: ['count', 'mass', 'volume', 'length', 'area'],
     },
   },

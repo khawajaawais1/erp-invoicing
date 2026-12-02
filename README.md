@@ -73,6 +73,10 @@ by `pnpm --filter backend db:status` (usually http://127.0.0.1:54324).
 such as "Item Code", "Product Name", "UOM", "Cost Price", "Opening Stock" are recognised). Add your HS codes in Master data
 first.
 
+**Tax rules:** each new organization starts with Sales Tax (your onboarding rate), 0% for zero-rated and exempt items,
+Further Tax for unregistered buyers, and a Petroleum Levy type without a rate. Open **Tax rules** to add your HS-code or
+product-specific rates and the current per-liter levies, and use the calculator to check a line before invoicing.
+
 Useful commands:
 
 ```bash

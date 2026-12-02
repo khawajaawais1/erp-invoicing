@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-02 · **Current phase:** 2 — Master data ✅ (awaiting approval for Phase 3)
+**Last updated:** 2026-12-02 · **Current phase:** 3 — Tax engine ✅ (awaiting approval for Phase 4)
 
 ---
 
@@ -224,21 +224,47 @@ From Phase 2 on, every child table carries `organization_id` and uses **composit
 
 ## 6. Tax engine rules, formulas and rounding policy
 
-Planned for Phase 3 (pure TS engine in `packages/shared` + identical Postgres functions, parity-tested).
+**Configuration (per org, `/tax`):** `tax_types` (code, name, kind `percentage`|`per_unit`, treatment `added`|`withheld`,
+applies to sales/purchases/both, order, active) and dated `tax_rules` (rate % — or amount per unit + unit — or _exempt_;
+scope: product, HS code, tax category, buyer status; `effective_from`/`effective_to`). An exclusion constraint forbids two
+rules of the same type and scope overlapping in time. Rate changes use `change_tax_rate()` (ends the old rule the day
+before, starts the new one; atomic), so history is kept and old documents never change.
 
-- Per line: `value_excl_tax = qty × rate − discount`; `sales_tax = value × rate%` or `fixed × qty`;
-  further tax only where a rule applies (e.g. unregistered buyer); tax-inclusive and exclusive pricing.
-- Rates are **snapshotted** onto each invoice line; old invoices never change.
-- **Inventory costing (in force now):** weighted average cost per product across all warehouses
-  (`public.weighted_average_cost` ≡ `weightedAverageCost` in `packages/shared/src/inventory.ts`, parity-tested, 6 dp).
-  Inflows with a cost (opening, purchase, sale return, positive adjustment with cost) move the average; outflows and
-  transfers are valued at the current average, stored on the movement as its COGS basis.
-- **Rounding policy (in force now):** storage `numeric(18,4)` money / `numeric(18,6)` quantities;
-  compute at full precision; round **per line, HALF-UP, to 2 decimals** (`roundMoney()` in
-  `packages/shared/src/money.ts`). Totals are sums of rounded lines. Display via `Intl` after
-  decimal rounding (`formatMoney()`).
-- Onboarding stores default rates in `organizations.settings` (`default_sales_tax_rate`,
-  `default_further_tax_rate`); Phase 3 converts them into the first `tax_rules`.
+**Seeded per org** (from onboarding rates; backfilled): ST default rate, ST 0% for `zero_rated`, ST exempt for `exempt`;
+FT for `standard` items sold to `unregistered` buyers (sales only); PL per-liter levy type with no rate (business enters it).
+
+**Resolution (`resolve_tax_rules`)**, per tax type, for a product, buyer status, document kind and date: among active types
+applicable to the document kind, rules in force on the date whose scope matches → highest specificity wins
+(product 8, HS code 4, category 2, buyer status 1), then the latest `effective_from`. An exempt/0% rule deliberately blocks
+less specific rules. Per-unit rules convert the product's base quantity into the rule's unit (same unit → 1; same dimension
+→ unit factors, e.g. L→gal; a packaging unit of the product → 1/factor); an unconvertible unit is an error, never a silent 0.
+
+**Line formula** — `computeTaxLine()` (`packages/shared/src/tax.ts`) ≡ `public.compute_tax_line(jsonb)`:
+
+```
+qtyBase  = qty × factor                                 (6 dp)
+target   = round2(qty × rate − discount)                 (rate per selling unit; discount = line amount)
+exclusive: value = target
+inclusive: value = round2((target − Σ fixed added) ÷ (1 + Σ% added / 100))
+% tax    = round2(value × rate / 100)
+per-unit = round2(round6(qtyBase × ruleQtyFactor) × amountPerUnit)
+inclusive: residual = target − (value + Σ added) is moved into value  ⇒ line total = price entered, exactly
+withheld taxes: computed on value, reported, NOT added to the line total
+lineTotal = value + Σ added;   document totals = Σ of rounded lines (`sumTaxLines`)
+```
+
+No compound taxes: every % tax is on the value excluding tax.
+
+**Parity:** `packages/shared/tests/fixtures/tax-cases.json` (hand-computed cases) is run by Vitest and, via
+`pnpm gen:tax-parity` → `backend/supabase/tests/110_tax_parity.test.sql`, by pgTAP. CI fails if either engine disagrees
+with the fixtures or the generated test is stale.
+
+- **Inventory costing (in force):** weighted average cost per product across all warehouses
+  (`public.weighted_average_cost` ≡ `weightedAverageCost`, parity-tested, 6 dp). Inflows with a cost move the average;
+  outflows and transfers are valued at the current average, stored on the movement as its COGS basis.
+- **Rounding policy (in force):** storage `numeric(18,4)` money / `numeric(18,6)` quantities; compute at full precision;
+  round **per line, per tax, HALF-UP (away from zero), to 2 decimals**. Totals are sums of rounded lines. Display via `Intl`
+  after decimal rounding (`formatMoney()`).
 
 ## 7. Modules and status
 
@@ -246,12 +272,16 @@ Planned for Phase 3 (pure TS engine in `packages/shared` + identical Postgres fu
 | --- | -------------------------------------------------------------------------------------------------- | ------ |
 | 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                                   | ✅     |
 | 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export | ✅     |
-| 3   | Tax engine: shared package + DB functions + rules + tests                                          | ⏳     |
+| 3   | Tax engine: shared package + DB functions + configurable rules + parity tests                      | ✅     |
 | 4   | Sales & purchases: invoices, numbering, posting, stock ledger, returns, payments, PDF              | ⏳     |
 | 5   | Vehicles: master, trips/deliveries, per-liter tax                                                  | ⏳     |
 | 6   | Reports & dashboard                                                                                | ⏳     |
 | 7   | Monthly closing, audit UI, settings, super-admin panel                                             | ⏳     |
 | 8   | Hardening: e2e, performance, security review, seed, docs                                           | ⏳     |
+
+Phase 3 features: tax rules screen (tax types, dated rules with scope chips and In force / Upcoming / Ended status,
+history toggle, add/edit, "New rate from…", end, delete), tax calculator (product, unit, qty, price auto-filled per unit,
+discount, inclusive, buyer status, sale/purchase, date → full breakdown) using the same database engine invoices will use.
 
 Phase 2 features: products (list with server-side search/sort/filter/paging, column visibility, CSV/XLSX export; form;
 packaging units with conversion preview and derived prices; image; archive/restore; per-product stock, movements and audit
@@ -315,6 +345,7 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | Reset DB (migrations + seed) | `pnpm db:reset`                                                             |
 | DB tests (pgTAP)             | `pnpm db:test` (Docker) · `pnpm --filter backend db:test:local` (no Docker) |
 | Generate types               | `pnpm db:types`                                                             |
+| Regenerate tax parity test   | `pnpm gen:tax-parity` (after editing `tax-cases.json`)                      |
 | Deploy migrations            | `pnpm --filter backend db:push` (`supabase db push --remote`)               |
 | Deploy Edge Functions        | `pnpm --filter backend functions:deploy`                                    |
 
@@ -347,14 +378,21 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | Import validated twice: TS preview (UX) and `import_products` (authoritative, all-or-nothing)                          | Fast feedback without trusting the client                                                     |
 | 2026-12-02 | Sign-in soft limit raised to 20/min/IP                                                                                 | Supabase Auth enforces its own limits; 10 was hit by legitimate test bursts                   |
 | 2026-12-02 | Default PKCE `?code=` links are forwarded to `/auth/callback` by middleware                                            | Auth emails work before custom templates are configured                                       |
+| 2026-12-02 | Tax rates are dated rules; changes create new rules (`change_tax_rate`), overlaps blocked by an exclusion constraint   | Historical correctness; no ambiguous "which rate applied?"                                    |
+| 2026-12-02 | Rule specificity product > HS > category > buyer status; exempt/0% rules block less specific ones                      | Predictable overrides that match how rates are scoped                                         |
+| 2026-12-02 | No compound taxes; % taxes on value excl. tax; per-unit levies on base quantity                                        | Confirmed requirement; keeps inclusive back-calculation exact                                 |
+| 2026-12-02 | Inclusive pricing: rounding residual absorbed into the value                                                           | The customer pays exactly the price entered; taxes stay rate-exact                            |
+| 2026-12-02 | Withheld taxes computed and shown but not added to totals                                                              | Deducted at payment time (Phase 4)                                                            |
+| 2026-12-02 | One fixture file drives both TS and SQL engine tests (generated pgTAP)                                                 | Proves the two engines agree, as the brief requires                                           |
+| 2026-12-02 | Enum-scoped exclusion constraint uses an IMMUTABLE `tax_scope_key()` wrapper                                           | Enum→text casts are only STABLE; labels are never renamed                                     |
 
 ## 12. Known issues / TODO / next steps
 
-- **Deploying Phase 2:** run `pnpm --filter backend db:push` (adds migrations 0009–0010) **before** the new frontend goes live;
-  the Phase 1 frontend keeps working against the new schema.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **120 pgTAP
+- **Deploying a phase:** run `pnpm --filter backend db:push` **before** the new frontend goes live (Phase 3 adds migration
+  0011, which also seeds tax types/rules for existing orgs from their onboarding rates). Older frontends keep working.
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **244 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **12 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **16 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -365,10 +403,24 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 - CSP still allows `'unsafe-inline'` scripts (Next bootstrap) → nonce-based CSP in Phase 8.
 - Rate limiter is per serverless instance (Supabase Auth limits are authoritative).
 - Plan limits enforced: users, products. Invoice/storage limits arrive with those modules.
-- Party statement (ledger) and invoice-driven stock movements arrive in Phase 4; per-liter levies in Phase 3.
-- **Next:** Phase 3 — tax engine (shared TS engine + identical SQL functions + configurable `tax_types` / `tax_rules`).
+- Party statement (ledger) and invoice-driven stock movements arrive in Phase 4.
+- Seeded rates are the onboarding defaults: **enter real HS-code/product-specific rates and current per-liter levies** in
+  Tax rules before invoicing. Demo-seed levies are illustrative.
+- Further tax is seeded for `standard` items only; add rules if other categories attract it.
+- **Next:** Phase 4 — sales & purchases (invoices with per-line tax snapshots, gap-free numbering, atomic posting, stock
+  ledger from invoices, returns/credit notes, payments, PDF).
 
 ## 13. Changelog
+
+### Phase 3 — Tax engine (2026-12-02)
+
+- Database: migration 0011 — `tax_types`, `tax_rules` (exclusion constraint on overlapping scope/dates, shape validated
+  against the type), RLS (accountant+ write), default taxes seeded per org and backfilled, `resolve_tax_rules`,
+  `compute_tax_line`, `preview_line_tax`, `change_tax_rate`. 27 rule/resolution assertions + 97 generated parity assertions.
+- Shared: `computeTaxLine` / `sumTaxLines`, tax schemas and enums, 19 hand-computed fixture cases (inclusive/exclusive,
+  exempt, zero-rated, per-liter in drums and per gallon, further tax, withholding, discounts, returns, rounding).
+- Frontend: `/tax` rules screen and calculator; product search returns rates. 4 new Playwright specs.
+- Tooling: `pnpm gen:tax-parity`; CI checks the generated parity test is current.
 
 ### Phase 2 — Master data & stock ledger (2026-12-02)
 

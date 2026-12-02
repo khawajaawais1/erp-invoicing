@@ -241,7 +241,7 @@ export const searchProducts = orgAction(
     let query = supabase
       .from('products')
       .select(
-        'id, sku, name, base_unit_id, track_inventory, product_units(unit_id, factor, is_base, units(code))',
+        'id, sku, name, base_unit_id, track_inventory, sale_rate, purchase_rate, product_units(unit_id, factor, is_base, units(code))',
       )
       .eq('organization_id', organizationId)
       .is('archived_at', null)
@@ -257,6 +257,8 @@ export const searchProducts = orgAction(
       id: r.id,
       sku: r.sku,
       name: r.name,
+      saleRate: r.sale_rate,
+      purchaseRate: r.purchase_rate,
       units: r.product_units
         .map((u) => ({
           unitId: u.unit_id,

@@ -76,6 +76,7 @@ test('sales sees products read-only but can add a customer', async ({ page }) =>
 test('CSV import previews errors and imports valid rows', async ({ page }) => {
   await signIn(page, 'admin@demo.test');
   await page.goto('/demo/products/import');
+  await page.waitForLoadState('networkidle'); // hydrated: the file input's change handler is attached
   const csv = [
     'Item Code,Product Name,UOM,Sale Price,Cost Price,Category,Packaging,Pack Size,Opening Stock',
     'BUT-001,Butanol,L,"1,250",1100,Solvents,drum,200,400',

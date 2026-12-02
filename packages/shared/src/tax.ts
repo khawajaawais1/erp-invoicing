@@ -1,0 +1,182 @@
+import { dec, D, type DecimalInput, type DecimalValue } from './money';
+import type { TaxKind, TaxTreatment } from './constants';
+
+/**
+ * Line tax calculator. MUST produce exactly the same result as
+ * `public.compute_tax_line(jsonb)` (backend/supabase/migrations/…_tax_engine.sql).
+ * Parity is proven by packages/shared/tests/fixtures/tax-cases.json, which both
+ * Vitest (tests/tax.test.ts) and pgTAP (generated 110_tax_parity.test.sql) run.
+ *
+ * Rules:
+ *  - target    = round2(qty × rate − discount)            (rate per selling unit)
+ *  - exclusive : value = target
+ *  - inclusive : value = round2((target − Σ fixed added) ÷ (1 + Σ% added / 100));
+ *                after computing taxes, the rounding residual is moved into value so
+ *                value + added taxes = target exactly.
+ *  - % tax     = round2(value × rate / 100)
+ *  - per-unit  = round2(qtyBase × ruleQtyFactor × amountPerUnit)
+ *  - withheld taxes are computed (on value) but not added to the line total.
+ *  - every rounding is HALF-UP (away from zero) to 2 dp.
+ */
+export interface TaxSpec {
+  code: string;
+  name: string;
+  kind: TaxKind;
+  treatment: TaxTreatment;
+  rate?: DecimalInput | null;
+  amountPerUnit?: DecimalInput | null;
+  /** Converts BASE units into the per-unit tax's unit (1 when the same unit). */
+  ruleQtyFactor?: DecimalInput | null;
+  isExempt?: boolean;
+}
+
+export interface TaxLineInput {
+  /** Quantity in the selling unit (negative for returns). */
+  qty: DecimalInput;
+  /** Base units per selling unit (drum → 200). */
+  factor?: DecimalInput;
+  /** Price per selling unit. */
+  rate: DecimalInput;
+  /** Discount amount for the whole line. */
+  discount?: DecimalInput;
+  /** Prices include the added taxes. */
+  inclusive?: boolean;
+  taxes: readonly TaxSpec[];
+}
+
+export interface TaxLineTax {
+  code: string;
+  name: string;
+  kind: TaxKind;
+  treatment: TaxTreatment;
+  rate: string | null;
+  amountPerUnit: string | null;
+  base: string;
+  amount: string;
+  isExempt: boolean;
+}
+
+export interface TaxLineResult {
+  qtyBase: string;
+  value: string;
+  taxes: TaxLineTax[];
+  totalAdded: string;
+  totalWithheld: string;
+  lineTotal: string;
+}
+
+const r2 = (v: DecimalValue) => v.toDecimalPlaces(2, D.ROUND_HALF_UP);
+const r6 = (v: DecimalValue) => v.toDecimalPlaces(6, D.ROUND_HALF_UP);
+const opt = (v: DecimalInput | null | undefined) =>
+  v === null || v === undefined || v === '' ? null : dec(v);
+
+/** Compute one invoice line's value and taxes. Amounts are returned as fixed-2dp strings. */
+export function computeTaxLine(input: TaxLineInput): TaxLineResult {
+  const qty = dec(input.qty);
+  const factor = opt(input.factor) ?? dec(1);
+  const qtyBase = r6(qty.times(factor));
+  const target = r2(qty.times(input.rate).minus(opt(input.discount) ?? 0));
+  const inclusive = input.inclusive ?? false;
+  const perUnitBase = (t: TaxSpec) => r6(qtyBase.times(opt(t.ruleQtyFactor) ?? 1));
+
+  let value = target;
+  if (inclusive) {
+    let fixed = dec(0);
+    let pct = dec(0);
+    for (const t of input.taxes) {
+      if (t.isExempt || t.treatment === 'withheld') continue;
+      if (t.kind === 'per_unit')
+        fixed = fixed.plus(
+          r2(qtyBase.times(opt(t.ruleQtyFactor) ?? 1).times(opt(t.amountPerUnit) ?? 0)),
+        );
+      else pct = pct.plus(opt(t.rate) ?? 0);
+    }
+    value = r2(target.minus(fixed).div(pct.div(100).plus(1)));
+  }
+
+  let added = dec(0);
+  let withheld = dec(0);
+  const taxes = input.taxes.map((t) => {
+    let base: DecimalValue;
+    let amount: DecimalValue;
+    if (t.isExempt) {
+      amount = dec(0);
+      base = t.kind === 'per_unit' ? dec(0) : value;
+    } else if (t.kind === 'per_unit') {
+      base = perUnitBase(t);
+      amount = r2(base.times(opt(t.amountPerUnit) ?? 0));
+    } else {
+      base = value;
+      amount = r2(value.times(opt(t.rate) ?? 0).div(100));
+    }
+    if (t.treatment === 'withheld') withheld = withheld.plus(amount);
+    else added = added.plus(amount);
+    return { t, base, amount };
+  });
+
+  if (inclusive) {
+    const residual = target.minus(value.plus(added));
+    if (!residual.isZero()) {
+      value = value.plus(residual);
+      for (const x of taxes) if (x.t.kind === 'percentage') x.base = value;
+    }
+  }
+
+  return {
+    qtyBase: qtyBase.toString(),
+    value: value.toFixed(2),
+    taxes: taxes.map(({ t, base, amount }) => ({
+      code: t.code,
+      name: t.name,
+      kind: t.kind,
+      treatment: t.treatment,
+      rate: opt(t.rate)?.toString() ?? null,
+      amountPerUnit: opt(t.amountPerUnit)?.toString() ?? null,
+      base: t.kind === 'per_unit' ? base.toString() : base.toFixed(2),
+      amount: amount.toFixed(2),
+      isExempt: t.isExempt ?? false,
+    })),
+    totalAdded: added.toFixed(2),
+    totalWithheld: withheld.toFixed(2),
+    lineTotal: value.plus(added).toFixed(2),
+  };
+}
+
+/** Sum line results into document totals (sums of rounded line amounts). */
+export function sumTaxLines(lines: readonly TaxLineResult[]) {
+  const byCode = new Map<
+    string,
+    { code: string; name: string; amount: DecimalValue; base: DecimalValue }
+  >();
+  let value = dec(0);
+  let added = dec(0);
+  let withheld = dec(0);
+  for (const l of lines) {
+    value = value.plus(l.value);
+    added = added.plus(l.totalAdded);
+    withheld = withheld.plus(l.totalWithheld);
+    for (const t of l.taxes) {
+      const cur = byCode.get(t.code) ?? {
+        code: t.code,
+        name: t.name,
+        amount: dec(0),
+        base: dec(0),
+      };
+      cur.amount = cur.amount.plus(t.amount);
+      if (t.kind === 'percentage' && !t.isExempt) cur.base = cur.base.plus(t.base);
+      byCode.set(t.code, cur);
+    }
+  }
+  return {
+    value: value.toFixed(2),
+    totalAdded: added.toFixed(2),
+    totalWithheld: withheld.toFixed(2),
+    grandTotal: value.plus(added).toFixed(2),
+    byTax: [...byCode.values()].map((t) => ({
+      code: t.code,
+      name: t.name,
+      base: t.base.toFixed(2),
+      amount: t.amount.toFixed(2),
+    })),
+  };
+}

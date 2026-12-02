@@ -26,6 +26,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - name: Tax parity test is generated from the current fixtures
+        run: pnpm gen:tax-parity && git diff --exit-code backend/supabase/tests/110_tax_parity.test.sql
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

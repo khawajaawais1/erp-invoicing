@@ -107,3 +107,11 @@ export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
 /** Page sizes offered by data tables. */
 export const PAGE_SIZES = [10, 25, 50, 100] as const;
+
+/** MUST match public.tax_kind / tax_treatment / tax_applies_to enums. */
+export const TAX_KINDS = ['percentage', 'per_unit'] as const;
+export type TaxKind = (typeof TAX_KINDS)[number];
+export const TAX_TREATMENTS = ['added', 'withheld'] as const;
+export type TaxTreatment = (typeof TAX_TREATMENTS)[number];
+export const TAX_APPLIES_TO = ['sales', 'purchases', 'both'] as const;
+export type TaxAppliesTo = (typeof TAX_APPLIES_TO)[number];

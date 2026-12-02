@@ -187,3 +187,19 @@ end $$;
 insert into public.products (organization_id, sku, name, base_unit_id, sale_rate)
 select '10000000-0000-4000-a000-000000000002', 'RT-001', 'Rival secret product', id, 999
 from public.units where organization_id = '10000000-0000-4000-a000-000000000002' and code = 'pcs';
+
+-- =============================================================================
+-- Phase 3 demo tax rules (local only). Sales Tax / Further Tax are seeded by the
+-- org trigger from settings (18% / 4%). The per-liter levy amounts below are
+-- ILLUSTRATIVE — enter the officially notified rates for real use.
+-- =============================================================================
+insert into public.tax_rules (organization_id, tax_type_id, tax_category, amount_per_unit, unit_id, effective_from, effective_to, notes)
+select o, t.id, 'fixed_per_unit', 60, u.id, date '2026-07-01', date '2026-10-31', 'Illustrative levy (Jul–Oct)'
+from (select '10000000-0000-4000-a000-000000000001'::uuid as o) x
+join public.tax_types t on t.organization_id = x.o and t.code = 'PL'
+join public.units u on u.organization_id = x.o and u.code = 'L';
+insert into public.tax_rules (organization_id, tax_type_id, tax_category, amount_per_unit, unit_id, effective_from, notes)
+select o, t.id, 'fixed_per_unit', 70, u.id, date '2026-11-01', 'Illustrative levy (from Nov)'
+from (select '10000000-0000-4000-a000-000000000001'::uuid as o) x
+join public.tax_types t on t.organization_id = x.o and t.code = 'PL'
+join public.units u on u.organization_id = x.o and u.code = 'L';
