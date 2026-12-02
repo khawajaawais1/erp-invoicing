@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Ban, CheckCircle2, Copy, Pencil, Trash2, Undo2 } from 'lucide-react';
+import { Ban, CheckCircle2, Copy, Pencil, Trash2, Undo2, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { INVOICE_KIND_LABELS, type InvoiceKind, type InvoiceStatus } from '@erp/shared';
 import {
@@ -56,7 +56,10 @@ export function DocumentActions({
   canWrite,
   lines,
   credited,
+  payHref,
 }: {
+  /** Link to record a payment against this invoice (when allowed and outstanding). */
+  payHref?: string;
   id: string;
   kind: InvoiceKind;
   status: InvoiceStatus;
@@ -78,7 +81,15 @@ export function DocumentActions({
   const isNote = kind === 'credit_note' || kind === 'debit_note';
   const label = INVOICE_KIND_LABELS[kind].toLowerCase();
 
-  if (!canWrite) return null;
+  if (!canWrite) {
+    return payHref ? (
+      <Button asChild>
+        <Link href={payHref}>
+          <Wallet /> Record payment
+        </Link>
+      </Button>
+    ) : null;
+  }
 
   const open = (d: Dlg) => {
     setError(null);
@@ -156,6 +167,13 @@ export function DocumentActions({
             <Copy /> Convert to invoice
           </Button>
         </>
+      )}
+      {payHref && (
+        <Button asChild>
+          <Link href={payHref}>
+            <Wallet /> {kind === 'sale' ? 'Record receipt' : 'Record payment'}
+          </Link>
+        </Button>
       )}
       {(kind === 'sale' || kind === 'purchase') && status !== 'draft' && status !== 'cancelled' && (
         <>

@@ -79,7 +79,7 @@ export async function getInvoice(organizationId: string, id: string) {
   if (error) throw new Error(error.message);
   if (!inv) return null;
 
-  const [lines, taxes, related] = await Promise.all([
+  const [lines, taxes, related, payments] = await Promise.all([
     supabase
       .from('invoice_lines')
       .select(
@@ -103,7 +103,13 @@ export async function getInvoice(organizationId: string, id: string) {
       )
       .neq('id', id)
       .order('created_at'),
+    supabase
+      .from('payment_allocations')
+      .select('id, amount, payments(id, number, payment_date, method, status, direction)')
+      .eq('invoice_id', id)
+      .order('created_at'),
   ]);
+  if (payments.error) throw new Error(payments.error.message);
   if (lines.error) throw new Error(lines.error.message);
   if (taxes.error) throw new Error(taxes.error.message);
   if (related.error) throw new Error(related.error.message);
@@ -135,6 +141,7 @@ export async function getInvoice(organizationId: string, id: string) {
       returned_qty: returned.get(l.id) ?? 0,
     })),
     related: related.data,
+    payments: payments.data,
   };
 }
 

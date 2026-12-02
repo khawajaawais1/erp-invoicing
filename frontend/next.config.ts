@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@erp/shared'],
+  serverExternalPackages: ['@react-pdf/renderer'],
   experimental: {
     serverActions: { bodySizeLimit: '2mb' },
   },

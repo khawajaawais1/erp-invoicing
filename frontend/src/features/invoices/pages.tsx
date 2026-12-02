@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import type { PartyOption } from '@/features/parties/components/party-picker';
 import { SECTIONS, sectionOf, type InvoiceSection } from './config';
 import { DocumentActions } from './components/document-actions';
+import { ShareActions } from './components/share-actions';
 import { InvoiceEditor, type EditorLine } from './components/invoice-editor';
 import { InvoicesTable } from './components/invoices-table';
 import { InvoiceStatusBadge } from './components/status-badge';
@@ -259,6 +260,40 @@ export async function InvoiceDetailPage({
     timezone: org.timezone,
   });
   const kind: InvoiceKind = inv.kind;
+  const supabase = await createClient();
+  const [settingsRes, subsRes, emailsRes] = await Promise.all([
+    supabase
+      .from('einvoice_settings')
+      .select('enabled, environment, default_scenario')
+      .eq('organization_id', org.id)
+      .maybeSingle(),
+    supabase
+      .from('einvoice_submissions')
+      .select(
+        'id, created_at, environment, action, scenario_id, status, fbr_invoice_number, errors',
+      )
+      .eq('invoice_id', inv.id)
+      .order('created_at', { ascending: false })
+      .limit(10),
+    supabase
+      .from('invoice_emails')
+      .select('id, created_at, to_addresses, status, error')
+      .eq('invoice_id', inv.id)
+      .order('created_at', { ascending: false })
+      .limit(10),
+  ]);
+  const einv = settingsRes.data;
+  const fbrTarget =
+    (kind === 'sale' || kind === 'credit_note') &&
+    inv.status !== 'draft' &&
+    !inv.fbr_invoice_number &&
+    einv?.enabled &&
+    can(role, 'sales.write')
+      ? {
+          environment: einv.environment as 'sandbox' | 'production',
+          defaultScenario: einv.default_scenario,
+        }
+      : null;
   const snap =
     (inv.status === 'draft'
       ? null
@@ -297,7 +332,15 @@ export async function InvoiceDetailPage({
         description={`${INVOICE_KIND_LABELS[kind]} · ${fmt.date(inv.doc_date)}`}
         actions={<InvoiceStatusBadge status={inv.status} kind={kind} />}
       />
-      <div className="mb-6">
+      <div className="mb-6 flex flex-wrap gap-2">
+        <ShareActions
+          id={inv.id}
+          isDraft={inv.status === 'draft'}
+          canSend={can(role, INVOICE_CAPABILITY[kind])}
+          defaultTo={inv.parties.email ?? ''}
+          defaultSubject={`${INVOICE_KIND_LABELS[kind]} ${inv.number ?? ''} from ${org.name}`}
+          {...(fbrTarget && { fbr: fbrTarget })}
+        />
         <DocumentActions
           id={inv.id}
           kind={kind}
@@ -305,6 +348,13 @@ export async function InvoiceDetailPage({
           number={inv.number}
           canWrite={can(role, INVOICE_CAPABILITY[kind])}
           credited={inv.credited_total}
+          {...((kind === 'sale' || kind === 'purchase') &&
+            (inv.status === 'posted' || inv.status === 'partially_paid') &&
+            inv.balance !== null &&
+            inv.balance > 0 &&
+            can(role, 'payments.write') && {
+              payHref: `/${org.slug}/payments/new?direction=${kind === 'sale' ? 'receipt' : 'payment'}&party=${inv.party_id}&invoice=${inv.id}`,
+            })}
           lines={d.lines.map((l) => ({
             id: l.id,
             line_no: l.line_no,
@@ -443,6 +493,105 @@ export async function InvoiceDetailPage({
                       <p className="whitespace-pre-wrap">{inv.terms}</p>
                     </div>
                   )}
+                </CardContent>
+              </Card>
+            )}
+            {(inv.fbr_invoice_number || (subsRes.data?.length ?? 0) > 0) && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>FBR Digital Invoicing</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-2 pt-0 text-sm">
+                  {inv.fbr_invoice_number && (
+                    <div>
+                      FBR invoice no.{' '}
+                      <span className="font-mono font-medium">{inv.fbr_invoice_number}</span>
+                      {inv.fbr_environment === 'sandbox' && (
+                        <span className="ml-2 text-xs text-warning">sandbox</span>
+                      )}
+                    </div>
+                  )}
+                  {subsRes.data?.map((x) => (
+                    <div key={x.id} className="rounded-md border px-3 py-2">
+                      <div className="flex justify-between gap-2">
+                        <span>
+                          {x.action === 'validate' ? 'Validation' : 'Submission'} · {x.environment}
+                          {x.scenario_id ? ` · ${x.scenario_id}` : ''}
+                        </span>
+                        <span
+                          className={
+                            x.status === 'accepted' || x.status === 'valid'
+                              ? 'text-success'
+                              : 'text-destructive'
+                          }
+                        >
+                          {x.status}
+                        </span>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {fmt.dateTime(x.created_at)}
+                      </div>
+                      {x.errors.length > 0 && (
+                        <ul className="mt-1 list-disc pl-4 text-xs text-destructive">
+                          {x.errors.map((e) => (
+                            <li key={e}>{e}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+            {(emailsRes.data?.length ?? 0) > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Emails</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-1 pt-0 text-sm">
+                  {emailsRes.data?.map((m) => (
+                    <div key={m.id} className="flex justify-between gap-2">
+                      <span className="truncate">{m.to_addresses.join(', ')}</span>
+                      <span
+                        className={
+                          m.status === 'sent' ? 'text-muted-foreground' : 'text-destructive'
+                        }
+                        title={m.error ?? undefined}
+                      >
+                        {m.status === 'sent' ? fmt.dateTime(m.created_at) : 'failed'}
+                      </span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+            {d.payments.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Payments</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-2 pt-0 text-sm">
+                  {d.payments.map((a) => (
+                    <Link
+                      key={a.id}
+                      href={`/${org.slug}/payments/${a.payments.id}`}
+                      className="flex items-center justify-between gap-2 rounded-md px-2 py-1 hover:bg-accent"
+                    >
+                      <span
+                        className={
+                          a.payments.status === 'void' ? 'text-muted-foreground line-through' : ''
+                        }
+                      >
+                        <span className="font-mono">{a.payments.number}</span>
+                        <span className="ml-2 text-muted-foreground">
+                          {fmt.date(a.payments.payment_date)}
+                        </span>
+                      </span>
+                      <span className="tabular-nums">
+                        {a.payments.status === 'void' ? 'void' : fmt.amount(a.amount)}
+                      </span>
+                    </Link>
+                  ))}
                 </CardContent>
               </Card>
             )}

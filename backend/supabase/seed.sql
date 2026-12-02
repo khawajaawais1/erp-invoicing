@@ -54,7 +54,7 @@ insert into public.organizations (
 ) values (
   '10000000-0000-4000-a000-000000000001', 'Al-Noor Petroleum', 'demo', 'Al-Noor Petroleum & Traders (Pvt) Ltd',
   '1234567-8', '3277876123456',
-  '{"line1":"Plot 12, Industrial Area","city":"Lahore","province":"Punjab","country":"PK","phone":"+92 42 1234567"}',
+  '{"line1":"Plot 12, Industrial Area","city":"Lahore","province":"PUNJAB","country":"PK","phone":"+92 42 1234567"}',
   'PKR', 'en-PK', 'Asia/Karachi', 7, 'INV',
   (select id from public.plans where code = 'standard'),
   '{"default_sales_tax_rate": 18, "default_further_tax_rate": 4}', true
@@ -168,19 +168,19 @@ begin
   insert into public.parties (organization_id, code, name, legal_name, is_customer, is_supplier, tax_status, ntn, strn, cnic,
     contact_person, phone, email, address, credit_limit, opening_balance, opening_balance_direction, opening_balance_date) values
     (v_org, 'C-001', 'Paktex Paints', 'Paktex Paints (Pvt) Ltd', true, false, 'registered', '2345678-1', '3277876100011', null,
-      'Imran Ali', '+92 300 1111111', 'accounts@paktex.test', '{"city":"Lahore"}', 2000000, 350000, 'receivable', '2026-07-01'),
+      'Imran Ali', '+92 300 1111111', 'accounts@paktex.test', '{"city":"Lahore","province":"PUNJAB","line1":"Main Road"}', 2000000, 350000, 'receivable', '2026-07-01'),
     (v_org, 'C-002', 'Crescent Textiles', null, true, false, 'registered', '3456789-2', null, null,
-      'Sana Malik', '+92 300 2222222', null, '{"city":"Faisalabad"}', 5000000, 0, 'receivable', null),
+      'Sana Malik', '+92 300 2222222', null, '{"city":"Faisalabad","province":"PUNJAB","line1":"Main Road"}', 5000000, 0, 'receivable', null),
     (v_org, 'C-003', 'Rehman Hardware Store', null, true, false, 'unregistered', null, null, '35202-1234567-1',
-      'Abdul Rehman', '+92 321 3333333', null, '{"city":"Gujranwala"}', 300000, 42000, 'receivable', '2026-07-01'),
+      'Abdul Rehman', '+92 321 3333333', null, '{"city":"Gujranwala","province":"PUNJAB","line1":"Main Road"}', 300000, 42000, 'receivable', '2026-07-01'),
     (v_org, 'C-004', 'Lahore Transport Co.', null, true, false, 'unregistered', null, null, null,
-      'Farhan', '+92 333 4444444', null, '{"city":"Lahore"}', null, 0, 'receivable', null),
+      'Farhan', '+92 333 4444444', null, '{"city":"Lahore","province":"PUNJAB","line1":"Main Road"}', null, 0, 'receivable', null),
     (v_org, 'S-001', 'Karachi Chemical Importers', null, false, true, 'registered', '4567890-3', '3277876100022', null,
-      'Danish', '+92 21 5555555', 'sales@kci.test', '{"city":"Karachi"}', null, 900000, 'payable', '2026-07-01'),
+      'Danish', '+92 21 5555555', 'sales@kci.test', '{"city":"Karachi","province":"SINDH","line1":"Main Road"}', null, 900000, 'payable', '2026-07-01'),
     (v_org, 'S-002', 'Pak Petroleum Distributors', null, false, true, 'registered', '5678901-4', null, null,
-      null, '+92 21 6666666', null, '{"city":"Karachi"}', null, 0, 'payable', null),
+      null, '+92 21 6666666', null, '{"city":"Karachi","province":"SINDH","line1":"Main Road"}', null, 0, 'payable', null),
     (v_org, 'P-001', 'Ittehad Chemicals', null, true, true, 'registered', '6789012-5', '3277876100033', null,
-      'Kamran', '+92 42 7777777', null, '{"city":"Kala Shah Kaku"}', 1000000, 0, 'receivable', null);
+      'Kamran', '+92 42 7777777', null, '{"city":"Kala Shah Kaku","province":"PUNJAB","line1":"Main Road"}', 1000000, 0, 'receivable', null);
 end $$;
 
 -- A product in the second tenant (for isolation demos)

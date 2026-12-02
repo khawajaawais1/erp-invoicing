@@ -173,6 +173,161 @@ export type Database = {
           },
         ];
       };
+      einvoice_credentials: {
+        Row: {
+          environment: string;
+          organization_id: string;
+          token: string;
+          token_hint: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          environment: string;
+          organization_id: string;
+          token: string;
+          token_hint: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          environment?: string;
+          organization_id?: string;
+          token?: string;
+          token_hint?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'einvoice_credentials_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      einvoice_settings: {
+        Row: {
+          auto_submit: boolean;
+          created_at: string;
+          default_scenario: string | null;
+          enabled: boolean;
+          environment: string;
+          organization_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          auto_submit?: boolean;
+          created_at?: string;
+          default_scenario?: string | null;
+          enabled?: boolean;
+          environment?: string;
+          organization_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          auto_submit?: boolean;
+          created_at?: string;
+          default_scenario?: string | null;
+          enabled?: boolean;
+          environment?: string;
+          organization_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'einvoice_settings_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: true;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      einvoice_submissions: {
+        Row: {
+          action: string;
+          created_at: string;
+          created_by: string | null;
+          duration_ms: number | null;
+          environment: string;
+          errors: string[];
+          fbr_invoice_number: string | null;
+          http_status: number | null;
+          id: string;
+          invoice_id: string;
+          organization_id: string;
+          request: NonNullable<Json>;
+          response: Json | null;
+          scenario_id: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_ms?: number | null;
+          environment: string;
+          errors?: string[];
+          fbr_invoice_number?: string | null;
+          http_status?: number | null;
+          id?: string;
+          invoice_id: string;
+          organization_id: string;
+          request: NonNullable<Json>;
+          response?: Json | null;
+          scenario_id?: string | null;
+          status: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_ms?: number | null;
+          environment?: string;
+          errors?: string[];
+          fbr_invoice_number?: string | null;
+          http_status?: number | null;
+          id?: string;
+          invoice_id?: string;
+          organization_id?: string;
+          request?: NonNullable<Json>;
+          response?: Json | null;
+          scenario_id?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'einvoice_submissions_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'einvoice_submissions_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'einvoice_submissions_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       hs_codes: {
         Row: {
           archived_at: string | null;
@@ -284,6 +439,71 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'organizations';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      invoice_emails: {
+        Row: {
+          cc_addresses: string[];
+          created_at: string;
+          created_by: string | null;
+          error: string | null;
+          id: string;
+          invoice_id: string;
+          organization_id: string;
+          provider_id: string | null;
+          status: string;
+          subject: string;
+          to_addresses: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          cc_addresses?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          id?: string;
+          invoice_id: string;
+          organization_id: string;
+          provider_id?: string | null;
+          status: string;
+          subject: string;
+          to_addresses: string[];
+        };
+        Update: {
+          cc_addresses?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          id?: string;
+          invoice_id?: string;
+          organization_id?: string;
+          provider_id?: string | null;
+          status?: string;
+          subject?: string;
+          to_addresses?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_emails_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoice_emails_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_emails_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
           },
         ];
       };
@@ -515,6 +735,9 @@ export type Database = {
           credited_total: number;
           doc_date: string;
           due_date: string | null;
+          fbr_environment: string | null;
+          fbr_invoice_number: string | null;
+          fbr_submitted_at: string | null;
           fiscal_year: number | null;
           grand_total: number;
           id: string;
@@ -553,6 +776,9 @@ export type Database = {
           credited_total?: number;
           doc_date?: string;
           due_date?: string | null;
+          fbr_environment?: string | null;
+          fbr_invoice_number?: string | null;
+          fbr_submitted_at?: string | null;
           fiscal_year?: number | null;
           grand_total?: number;
           id?: string;
@@ -589,6 +815,9 @@ export type Database = {
           credited_total?: number;
           doc_date?: string;
           due_date?: string | null;
+          fbr_environment?: string | null;
+          fbr_invoice_number?: string | null;
+          fbr_submitted_at?: string | null;
           fiscal_year?: number | null;
           grand_total?: number;
           id?: string;
@@ -889,6 +1118,167 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'organizations';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      payment_allocations: {
+        Row: {
+          amount: number;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invoice_id: string;
+          organization_id: string;
+          payment_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invoice_id: string;
+          organization_id: string;
+          payment_id: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invoice_id?: string;
+          organization_id?: string;
+          payment_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payment_allocations_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payment_allocations_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'payment_allocations_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'payment_allocations_organization_id_payment_id_fkey';
+            columns: ['organization_id', 'payment_id'];
+            isOneToOne: false;
+            referencedRelation: 'payment_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'payment_allocations_organization_id_payment_id_fkey';
+            columns: ['organization_id', 'payment_id'];
+            isOneToOne: false;
+            referencedRelation: 'payments';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          allocated_total: number;
+          amount: number;
+          bank_account: string | null;
+          created_at: string;
+          created_by: string | null;
+          direction: Database['public']['Enums']['payment_direction'];
+          fiscal_year: number;
+          id: string;
+          method: Database['public']['Enums']['payment_method'];
+          notes: string | null;
+          number: string;
+          organization_id: string;
+          party_id: string;
+          payment_date: string;
+          reference: string | null;
+          status: Database['public']['Enums']['payment_status'];
+          unallocated: number | null;
+          updated_at: string;
+          updated_by: string | null;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+          withheld_amount: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          allocated_total?: number;
+          amount?: number;
+          bank_account?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          direction: Database['public']['Enums']['payment_direction'];
+          fiscal_year: number;
+          id?: string;
+          method?: Database['public']['Enums']['payment_method'];
+          notes?: string | null;
+          number: string;
+          organization_id: string;
+          party_id: string;
+          payment_date: string;
+          reference?: string | null;
+          status?: Database['public']['Enums']['payment_status'];
+          unallocated?: never;
+          updated_at?: string;
+          updated_by?: string | null;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          withheld_amount?: number;
+        };
+        Update: {
+          allocated_total?: number;
+          amount?: number;
+          bank_account?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          direction?: Database['public']['Enums']['payment_direction'];
+          fiscal_year?: number;
+          id?: string;
+          method?: Database['public']['Enums']['payment_method'];
+          notes?: string | null;
+          number?: string;
+          organization_id?: string;
+          party_id?: string;
+          payment_date?: string;
+          reference?: string | null;
+          status?: Database['public']['Enums']['payment_status'];
+          unallocated?: never;
+          updated_at?: string;
+          updated_by?: string | null;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          withheld_amount?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payments_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_organization_id_party_id_fkey';
+            columns: ['organization_id', 'party_id'];
+            isOneToOne: false;
+            referencedRelation: 'parties';
+            referencedColumns: ['organization_id', 'id'];
           },
         ];
       };
@@ -1687,6 +2077,45 @@ export type Database = {
           },
         ];
       };
+      payment_list: {
+        Row: {
+          allocated_total: number;
+          amount: number;
+          created_at: string;
+          direction: Database['public']['Enums']['payment_direction'];
+          id: string;
+          invoice_numbers: string | null;
+          method: Database['public']['Enums']['payment_method'];
+          number: string;
+          organization_id: string;
+          party_code: string | null;
+          party_id: string;
+          party_name: string;
+          payment_date: string;
+          reference: string | null;
+          status: Database['public']['Enums']['payment_status'];
+          unallocated: number | null;
+          void_reason: string | null;
+          withheld_amount: number;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'payments_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_organization_id_party_id_fkey';
+            columns: ['organization_id', 'party_id'];
+            isOneToOne: false;
+            referencedRelation: 'parties';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       product_list: {
         Row: {
           archived_at: string | null;
@@ -1919,6 +2348,50 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      allocate_payment: {
+        Args: { p_allocations: Json; p_payment_id: string };
+        Returns: {
+          allocated_total: number;
+          amount: number;
+          bank_account: string | null;
+          created_at: string;
+          created_by: string | null;
+          direction: Database['public']['Enums']['payment_direction'];
+          fiscal_year: number;
+          id: string;
+          method: Database['public']['Enums']['payment_method'];
+          notes: string | null;
+          number: string;
+          organization_id: string;
+          party_id: string;
+          payment_date: string;
+          reference: string | null;
+          status: Database['public']['Enums']['payment_status'];
+          unallocated: number | null;
+          updated_at: string;
+          updated_by: string | null;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+          withheld_amount: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'payments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      apply_payment_allocations: {
+        Args: {
+          p_allocations: Json;
+          p_payment: Omit<
+            Database['public']['Tables']['payments']['Row'],
+            Database['public']['Tables']['payments']['ComputedFields']
+          >;
+        };
+        Returns: number;
+      };
       assert_invoice_role: {
         Args: { p_kind: Database['public']['Enums']['invoice_kind']; p_org_id: string };
         Returns: undefined;
@@ -1943,6 +2416,9 @@ export type Database = {
           credited_total: number;
           doc_date: string;
           due_date: string | null;
+          fbr_environment: string | null;
+          fbr_invoice_number: string | null;
+          fbr_submitted_at: string | null;
           fiscal_year: number | null;
           grand_total: number;
           id: string;
@@ -2045,6 +2521,9 @@ export type Database = {
           credited_total: number;
           doc_date: string;
           due_date: string | null;
+          fbr_environment: string | null;
+          fbr_invoice_number: string | null;
+          fbr_submitted_at: string | null;
           fiscal_year: number | null;
           grand_total: number;
           id: string;
@@ -2150,6 +2629,9 @@ export type Database = {
           credited_total: number;
           doc_date: string;
           due_date: string | null;
+          fbr_environment: string | null;
+          fbr_invoice_number: string | null;
+          fbr_submitted_at: string | null;
           fiscal_year: number | null;
           grand_total: number;
           id: string;
@@ -2185,6 +2667,14 @@ export type Database = {
         Returns: Database['public']['Enums']['org_role'];
       };
       delete_invoice_draft: { Args: { p_invoice_id: string }; Returns: undefined };
+      einvoice_token_status: {
+        Args: { p_org_id: string };
+        Returns: {
+          environment: string;
+          token_hint: string;
+          updated_at: string;
+        }[];
+      };
       fiscal_year_of: { Args: { p_date: string; p_start_month: number }; Returns: number };
       get_invitation_preview: {
         Args: { p_token: string };
@@ -2277,7 +2767,45 @@ export type Database = {
       };
       org_role_rank: { Args: { p_role: Database['public']['Enums']['org_role'] }; Returns: number };
       org_today: { Args: { p_org_id: string }; Returns: string };
+      party_aging: {
+        Args: {
+          p_as_of?: string;
+          p_direction?: Database['public']['Enums']['payment_direction'];
+          p_org_id: string;
+        };
+        Returns: {
+          d1_30: number;
+          d31_60: number;
+          d61_90: number;
+          d90_plus: number;
+          not_due: number;
+          oldest_due: string;
+          on_account: number;
+          party_code: string;
+          party_id: string;
+          party_name: string;
+          total: number;
+        }[];
+      };
       party_outstanding: { Args: { p_party_id: string }; Returns: number };
+      party_statement: {
+        Args: { p_from?: string; p_party_id: string; p_to?: string };
+        Returns: {
+          balance: number;
+          credit: number;
+          debit: number;
+          description: string;
+          doc_id: string;
+          entry_date: string;
+          entry_type: string;
+          line_no: number;
+          number: string;
+        }[];
+      };
+      payment_doc_type: {
+        Args: { p_direction: Database['public']['Enums']['payment_direction'] };
+        Returns: string;
+      };
       post_invoice: {
         Args: { p_invoice_id: string };
         Returns: {
@@ -2293,6 +2821,9 @@ export type Database = {
           credited_total: number;
           doc_date: string;
           due_date: string | null;
+          fbr_environment: string | null;
+          fbr_invoice_number: string | null;
+          fbr_submitted_at: string | null;
           fiscal_year: number | null;
           grand_total: number;
           id: string;
@@ -2338,6 +2869,75 @@ export type Database = {
         };
         Returns: Json;
       };
+      record_einvoice_result: {
+        Args: {
+          p_action: string;
+          p_duration_ms: number;
+          p_environment: string;
+          p_errors: string[];
+          p_fbr_invoice_number: string;
+          p_http_status: number;
+          p_invoice_id: string;
+          p_request: Json;
+          p_response: Json;
+          p_scenario_id: string;
+          p_status: string;
+          p_user_id: string;
+        };
+        Returns: {
+          action: string;
+          created_at: string;
+          created_by: string | null;
+          duration_ms: number | null;
+          environment: string;
+          errors: string[];
+          fbr_invoice_number: string | null;
+          http_status: number | null;
+          id: string;
+          invoice_id: string;
+          organization_id: string;
+          request: NonNullable<Json>;
+          response: Json | null;
+          scenario_id: string | null;
+          status: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'einvoice_submissions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      record_invoice_email: {
+        Args: {
+          p_cc: string[];
+          p_error: string;
+          p_invoice_id: string;
+          p_provider_id: string;
+          p_status: string;
+          p_subject: string;
+          p_to: string[];
+        };
+        Returns: {
+          cc_addresses: string[];
+          created_at: string;
+          created_by: string | null;
+          error: string | null;
+          id: string;
+          invoice_id: string;
+          organization_id: string;
+          provider_id: string | null;
+          status: string;
+          subject: string;
+          to_addresses: string[];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoice_emails';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       record_opening_stock: {
         Args: {
           p_date?: string;
@@ -2371,6 +2971,40 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      record_payment: {
+        Args: { p: Json };
+        Returns: {
+          allocated_total: number;
+          amount: number;
+          bank_account: string | null;
+          created_at: string;
+          created_by: string | null;
+          direction: Database['public']['Enums']['payment_direction'];
+          fiscal_year: number;
+          id: string;
+          method: Database['public']['Enums']['payment_method'];
+          notes: string | null;
+          number: string;
+          organization_id: string;
+          party_id: string;
+          payment_date: string;
+          reference: string | null;
+          status: Database['public']['Enums']['payment_status'];
+          unallocated: number | null;
+          updated_at: string;
+          updated_by: string | null;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+          withheld_amount: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'payments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       refresh_invoice_totals: { Args: { p_invoice_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
       resolve_tax_rules: {
@@ -2397,6 +3031,31 @@ export type Database = {
         }[];
       };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      save_einvoice_settings: {
+        Args: {
+          p_auto_submit?: boolean;
+          p_default_scenario?: string;
+          p_enabled: boolean;
+          p_environment: string;
+          p_org_id: string;
+        };
+        Returns: {
+          auto_submit: boolean;
+          created_at: string;
+          default_scenario: string | null;
+          enabled: boolean;
+          environment: string;
+          organization_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'einvoice_settings';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       save_invoice: {
         Args: { p_payload: Json };
         Returns: {
@@ -2412,6 +3071,9 @@ export type Database = {
           credited_total: number;
           doc_date: string;
           due_date: string | null;
+          fbr_environment: string | null;
+          fbr_invoice_number: string | null;
+          fbr_submitted_at: string | null;
           fiscal_year: number | null;
           grand_total: number;
           id: string;
@@ -2448,6 +3110,10 @@ export type Database = {
       };
       seed_organization_defaults: { Args: { p_org_id: string }; Returns: undefined };
       set_active_organization: { Args: { p_org_id: string }; Returns: undefined };
+      set_einvoice_token: {
+        Args: { p_environment: string; p_org_id: string; p_token: string };
+        Returns: undefined;
+      };
       shares_org_with: { Args: { p_user_id: string }; Returns: boolean };
       storage_org_id: { Args: { p_name: string }; Returns: string };
       tax_scope_key: {
@@ -2473,6 +3139,40 @@ export type Database = {
           p_unit_id: string;
         };
         Returns: string;
+      };
+      void_payment: {
+        Args: { p_payment_id: string; p_reason: string };
+        Returns: {
+          allocated_total: number;
+          amount: number;
+          bank_account: string | null;
+          created_at: string;
+          created_by: string | null;
+          direction: Database['public']['Enums']['payment_direction'];
+          fiscal_year: number;
+          id: string;
+          method: Database['public']['Enums']['payment_method'];
+          notes: string | null;
+          number: string;
+          organization_id: string;
+          party_id: string;
+          payment_date: string;
+          reference: string | null;
+          status: Database['public']['Enums']['payment_status'];
+          unallocated: number | null;
+          updated_at: string;
+          updated_by: string | null;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+          withheld_amount: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'payments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       weighted_average_cost: {
         Args: { p_in_cost: number; p_in_qty: number; p_old_avg: number; p_old_qty: number };
@@ -2535,6 +3235,9 @@ export type Database = {
       org_role: 'owner' | 'admin' | 'accountant' | 'sales' | 'inventory' | 'viewer';
       org_status: 'active' | 'suspended';
       party_tax_status: 'registered' | 'unregistered';
+      payment_direction: 'receipt' | 'payment';
+      payment_method: 'cash' | 'bank_transfer' | 'cheque' | 'online' | 'card' | 'other';
+      payment_status: 'posted' | 'void';
       stock_movement_type:
         | 'opening'
         | 'adjustment'
@@ -2668,6 +3371,9 @@ export const Constants = {
       org_role: ['owner', 'admin', 'accountant', 'sales', 'inventory', 'viewer'],
       org_status: ['active', 'suspended'],
       party_tax_status: ['registered', 'unregistered'],
+      payment_direction: ['receipt', 'payment'],
+      payment_method: ['cash', 'bank_transfer', 'cheque', 'online', 'card', 'other'],
+      payment_status: ['posted', 'void'],
       stock_movement_type: [
         'opening',
         'adjustment',

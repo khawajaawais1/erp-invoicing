@@ -1,6 +1,6 @@
 'use client';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { CURRENCIES } from '@erp/shared';
+import { CURRENCIES, PROVINCE_LABELS, PROVINCES } from '@erp/shared';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { FormField, fieldAria } from '@/components/shared/form-field';
@@ -172,12 +172,14 @@ export function TaxAddressFields({ register, errors, disabled }: Props) {
           />
         </FormField>
         <FormField id="address.province" label="Province / state" error={a?.province?.message}>
-          <Input
-            disabled={disabled}
-            autoComplete="address-level1"
-            {...register('address.province')}
-            id="address.province"
-          />
+          <NativeSelect disabled={disabled} {...register('address.province')} id="address.province">
+            <option value="">—</option>
+            {PROVINCES.map((p) => (
+              <option key={p} value={p}>
+                {PROVINCE_LABELS[p]}
+              </option>
+            ))}
+          </NativeSelect>
         </FormField>
         <FormField id="address.postalCode" label="Postal code" error={a?.postalCode?.message}>
           <Input

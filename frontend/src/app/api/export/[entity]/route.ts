@@ -5,6 +5,7 @@ import {
   INVOICE_KIND_LABELS,
   INVOICE_STATUS_LABELS,
   MOVEMENT_LABELS,
+  PAYMENT_METHOD_LABELS,
   TAX_CATEGORY_LABELS,
   can,
   type InvoiceKind,
@@ -17,6 +18,7 @@ import { productListQuery } from '@/features/products/queries';
 import { partyListQuery } from '@/features/parties/queries';
 import { movementListQuery, stockListQuery } from '@/features/inventory/queries';
 import { invoiceListQuery } from '@/features/invoices/queries';
+import { partyAging, partyStatement, paymentListQuery } from '@/features/payments/queries';
 
 const ENTITIES = [
   'products',
@@ -25,6 +27,9 @@ const ENTITIES = [
   'stock',
   'movements',
   'invoices',
+  'payments',
+  'aging',
+  'statement',
   'template',
 ] as const;
 type Entity = (typeof ENTITIES)[number];
@@ -196,6 +201,101 @@ export async function GET(
           r.created_by_name,
         ]);
         return await fileResponse(format, 'stock-ledger', headers, data);
+      }
+
+      case 'payments': {
+        const direction = sp.type === 'payment' ? 'payment' : 'receipt';
+        const { rows } = await paymentListQuery(org, direction, sp, { paged: false, limit: LIMIT });
+        const headers = [
+          'Number',
+          'Date',
+          'Party code',
+          'Party',
+          'Method',
+          'Reference',
+          'Amount',
+          'Tax withheld',
+          'Allocated',
+          'On account',
+          'Invoices',
+          'Status',
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.number,
+          r.payment_date,
+          r.party_code,
+          r.party_name,
+          PAYMENT_METHOD_LABELS[r.method],
+          r.reference,
+          r.amount,
+          r.withheld_amount,
+          r.allocated_total,
+          r.unallocated,
+          r.invoice_numbers,
+          r.status === 'void' ? 'Void' : 'Active',
+        ]);
+        return await fileResponse(
+          format,
+          direction === 'receipt' ? 'receipts' : 'supplier-payments',
+          headers,
+          data,
+        );
+      }
+
+      case 'aging': {
+        const side = sp.side === 'payment' ? 'payment' : 'receipt';
+        const asOf =
+          typeof sp.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(sp.asOf) ? sp.asOf : undefined;
+        const rows = await partyAging(org, side, asOf);
+        const headers = [
+          'Party code',
+          'Party',
+          'Not due',
+          '1-30 days',
+          '31-60 days',
+          '61-90 days',
+          '90+ days',
+          'On account',
+          'Balance',
+          'Oldest due date',
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.party_code,
+          r.party_name,
+          r.not_due,
+          r.d1_30,
+          r.d31_60,
+          r.d61_90,
+          r.d90_plus,
+          r.on_account,
+          r.total,
+          r.oldest_due,
+        ]);
+        return await fileResponse(
+          format,
+          side === 'receipt' ? 'receivables-aging' : 'payables-aging',
+          headers,
+          data,
+        );
+      }
+
+      case 'statement': {
+        const party =
+          typeof sp.party === 'string' && /^[0-9a-f-]{36}$/i.test(sp.party) ? sp.party : null;
+        if (!party) return new Response('Not found', { status: 404 });
+        const isDate = (v: unknown) =>
+          typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined;
+        const rows = await partyStatement(party, isDate(sp.from), isDate(sp.to));
+        const headers = ['Date', 'Document', 'Details', 'Debit', 'Credit', 'Balance'];
+        const data: Cell[][] = rows.map((r) => [
+          r.entry_date,
+          r.number,
+          r.description,
+          r.debit,
+          r.credit,
+          r.balance,
+        ]);
+        return await fileResponse(format, 'statement', headers, data);
       }
 
       case 'invoices': {

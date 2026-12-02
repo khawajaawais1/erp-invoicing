@@ -137,6 +137,7 @@ export const partySchema = z
       .optional()
       .transform((v) => v || undefined),
     city: optionalText(100),
+    province: optionalText(40),
     addressLine: optionalText(300),
     creditLimit: optionalDecimal({ min: 0, dp: 4 }),
     paymentTermsDays: z.coerce

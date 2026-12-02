@@ -20,7 +20,7 @@ function row(d: PartyData) {
     contact_person: d.contactPerson ?? null,
     phone: d.phone ?? null,
     email: d.email ?? null,
-    address: { line1: d.addressLine, city: d.city },
+    address: { line1: d.addressLine, city: d.city, province: d.province },
     credit_limit: d.creditLimit ?? null,
     payment_terms_days: d.paymentTermsDays,
     opening_balance: d.openingBalance,

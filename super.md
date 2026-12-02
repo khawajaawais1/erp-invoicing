@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-02 · **Current phase:** 4A — Invoices, quotations, returns ✅ (awaiting confirmation; 4B next)
+**Last updated:** 2026-12-02 · **Current phase:** 4B — Payments, statements, PDF, email, FBR ✅ (awaiting confirmation; Phase 5 next)
 
 ---
 
@@ -212,6 +212,21 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
   original line's cost; debit note leaves at average cost. `party_outstanding()` feeds the credit-limit warning.
 - `parties.payment_terms_days` → due date = date + terms (editable).
 
+### Phase 4B (built) — payments, statements, e-invoicing
+
+- `payments` (direction receipt | payment, numbered RCT-/PMT- per fiscal year, method, reference, `amount` +
+  `withheld_amount` = total settled, `allocated_total`, generated `unallocated`, status posted | void) and
+  `payment_allocations`. RPC-only writes: `record_payment`, `allocate_payment`, `void_payment` (reverses allocations,
+  keeps the number). Guard trigger: saved payments can't be edited or deleted.
+- Invoice status follows the balance via trigger (posted → partially_paid → paid). A paid invoice can't be cancelled
+  (void the payment or issue a credit note); a fully returned paid invoice stays `paid` with a negative balance (refund due).
+- `party_statement(party, from, to)` (running balance, brought-forward row) and `party_aging(org, side, as_of)`
+  (not due / 1–30 / 31–60 / 61–90 / 90+ / on account). Statement closing balance = `party_outstanding()` (tested).
+- E-invoicing (0014): `einvoice_settings`, `einvoice_credentials` (token; RLS on, no policies, privileges revoked — only
+  the service role reads it), `einvoice_submissions` (every attempt with request/response), `invoices.fbr_*` stamp.
+  `record_einvoice_result` is **service-role only** and re-checks the user's role, so clients can't forge an FBR number.
+  `invoice_emails` log. `org_today(org)` gives dates in the org time zone.
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -289,11 +304,20 @@ with the fixtures or the generated test is stale.
 | 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export | ✅     |
 | 3   | Tax engine: shared package + DB functions + configurable rules + parity tests                      | ✅     |
 | 4A  | Sales & purchases: invoices, quotations, numbering, posting, stock, credit/debit notes, cancel     | ✅     |
-| 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                        | ⏳     |
+| 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                        | ✅     |
 | 5   | Vehicles: master, trips/deliveries, per-liter tax                                                  | ⏳     |
 | 6   | Reports & dashboard                                                                                | ⏳     |
 | 7   | Monthly closing, audit UI, settings, super-admin panel                                             | ⏳     |
 | 8   | Hardening: e2e, performance, security review, seed, docs                                           | ⏳     |
+
+Phase 4B features: Payments (receipts | supplier payments | aging tabs; list with status/method filters and export),
+record receipt/payment with open-invoice grid, "oldest first" auto-allocation, tax withheld at source, on-account amounts
+allocated later, void with reason; "Record receipt" from an invoice (pre-filled); invoice page shows payments, FBR
+submissions and email history; customer/supplier pages have Details | Statement tabs (date range, running balance,
+Excel export) and a balance card; aging report (receivables/payables, as-of date, Excel). Invoice PDF (A4, logo, NTN/STRN,
+HS codes, tax summary, amount in words in lakh/crore, QR, DRAFT/CANCELLED watermark), email with the PDF attached (Resend),
+FBR Digital Invoicing (Settings → FBR: enable, sandbox/production, write-only tokens, readiness checklist; Validate /
+Submit from the document; FBR number + QR printed). Province on organizations and parties.
 
 Phase 4A features: Sales (invoices | credit notes), Purchases (purchase invoices | debit notes) and Quotations — lists
 with search/status/overdue filters and CSV/XLSX export; keyboard-friendly editor (Tab between cells, Enter adds a line,
@@ -352,7 +376,10 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | `NEXT_PUBLIC_SUPABASE_URL`             | frontend               | Supabase API URL                                    |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | frontend               | publishable (`sb_publishable_…`) or legacy anon key |
 | `NEXT_PUBLIC_SITE_URL`                 | frontend               | public app URL for email redirects                  |
-| `SUPABASE_SERVICE_ROLE_KEY`            | frontend (server only) | optional; enables invitation emails                 |
+| `SUPABASE_SERVICE_ROLE_KEY`            | frontend (server only) | invitation emails; FBR token read + FBR result log  |
+| `RESEND_API_KEY`                       | frontend (server only) | invoice emails (Resend free tier)                   |
+| `EMAIL_FROM`                           | frontend (server only) | sender, domain verified in Resend                   |
+| `RESEND_API_URL`, `FBR_API_BASE_URL`   | tests only             | point at `tests/e2e/mock-services.mjs`              |
 | `SKIP_ENV_VALIDATION`                  | CI only                | build without secrets                               |
 | `SUPABASE_DB_URL`                      | GitHub secret          | nightly backup workflow                             |
 
@@ -412,15 +439,20 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | Credit limit is a warning, not a block                                                                                 | Owner's choice; avoids blocking urgent sales                                                  |
 | 2026-12-02 | Invoice tables are RPC-write-only; editor totals are a preview, the server recomputes on save                          | One place for posting rules; the client cannot forge totals                                   |
 | 2026-12-02 | Credit/debit notes reuse the original's tax date and buyer status                                                      | A return reverses exactly what was charged, even after a rate change                          |
+| 2026-12-02 | Tax withheld by the payer is part of the payment and settles invoices like cash                                        | Matches how WHT certificates are reconciled against receivables                               |
+| 2026-12-02 | Voided payments keep their number and allocations (inactive)                                                           | Gap-free receipts and a full audit trail                                                      |
+| 2026-12-02 | FBR: sales credit note → FBR "Debit Note" with the original FBR number; purchases not reported                         | DI API v1.12 has only Sale Invoice / Debit Note; buyers don't report purchases                |
+| 2026-12-02 | FBR token readable only with the service role; results recorded only by the server                                     | Tokens never reach the browser; FBR stamps can't be forged                                    |
+| 2026-12-02 | Levies (e.g. petroleum levy) not sent to FBR; ST/FT/FED/ET mapped by tax code                                          | DI payload covers sales tax fields only                                                       |
 | 2026-12-02 | Enum-scoped exclusion constraint uses an IMMUTABLE `tax_scope_key()` wrapper                                           | Enum→text casts are only STABLE; labels are never renamed                                     |
 
 ## 12. Known issues / TODO / next steps
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
-  Phase 4A adds migration 0012 (invoices). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **282 pgTAP
+  Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **334 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **21 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **28 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -431,15 +463,32 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 - CSP still allows `'unsafe-inline'` scripts (Next bootstrap) → nonce-based CSP in Phase 8.
 - Rate limiter is per serverless instance (Supabase Auth limits are authoritative).
 - Plan limits enforced: users, products, sales invoices per month (on posting). Storage limits later.
-- Party statement (ledger) and payments arrive in Phase 4B. Party pages link to their invoices meanwhile.
+- **FBR go-live checklist:** register as a DI user in IRIS, get the sandbox token, set org NTN/province/address, give every
+  product an HS code (with the FBR UoM on the HS code if it isn't KG/Litre/units), set customer provinces, pass the sandbox
+  scenarios FBR assigns, then save the production token and switch Environment to Production. PRAL may require the
+  server IP to be whitelisted; Vercel uses changing IPs, so confirm with PRAL (a static-IP proxy may be needed).
+- The FBR DI logo must be the official image from FBR's technical document: save it as `frontend/public/fbr-di-logo.png`
+  and it prints next to the QR. QR encodes the FBR invoice number (version 2, 1 inch).
+- Existing organizations entered "Province" as free text before 4B: re-select it in Settings → Organization.
+- Withholding is recorded as an amount on the receipt; WHT certificates and a tax-withheld report come with Reports (Phase 6).
+- Party statements are receivable-style (Dr = owed to us); suppliers show Cr balances for what we owe.
 - Converting a quotation re-prices taxes at the invoice date (rules in force then), by design.
 - Seeded rates are the onboarding defaults: **enter real HS-code/product-specific rates and current per-liter levies** in
   Tax rules before invoicing. Demo-seed levies are illustrative.
 - Further tax is seeded for `standard` items only; add rules if other categories attract it.
-- **Next:** Phase 4B — payments/receipts with allocation (paid / partially paid), withholding at payment, party
-  statements and aging, invoice PDF (QR, amount in words in lakh/crore), email via Resend, FBR sandbox adapter.
+- **Next:** Phase 5 — vehicles: master data, trips/deliveries linked to invoices, per-liter tax on deliveries.
 
 ## 13. Changelog
+
+### Phase 4B — Payments, statements, PDF, email, FBR (2026-12-02)
+
+- Database: 0013 payments/allocations, settlement-status triggers, `party_statement`, `party_aging`, `payment_list`,
+  updated `party_outstanding`/`cancel_invoice`; 0014 e-invoice settings/credentials/submissions, FBR stamp, email log.
+  33 + 17 new assertions.
+- Shared: payment schemas + `autoAllocate`, `amountInWords` (lakh/crore/arab), FBR payload builder + response parser,
+  provinces. 20 new unit tests.
+- Frontend: `/payments` (+ new, detail, aging), statements on parties, invoice PDF route, email dialog, FBR dialog and
+  `/settings/fbr`, exports (payments, aging, statement). Mock FBR/Resend server for e2e. 7 new Playwright specs.
 
 ### Phase 4A — Invoices, quotations, returns (2026-12-02)
 

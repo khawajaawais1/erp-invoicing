@@ -158,3 +158,49 @@ export const INVOICE_CAPABILITY: Readonly<Record<InvoiceKind, 'sales.write' | 'p
     purchase: 'purchases.write',
     debit_note: 'purchases.write',
   };
+
+// MUST match public.payment_direction / payment_method (migration 0013)
+export const PAYMENT_DIRECTIONS = ['receipt', 'payment'] as const;
+export type PaymentDirection = (typeof PAYMENT_DIRECTIONS)[number];
+export const PAYMENT_METHODS = [
+  'cash',
+  'bank_transfer',
+  'cheque',
+  'online',
+  'card',
+  'other',
+] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export const PAYMENT_METHOD_LABELS: Readonly<Record<PaymentMethod, string>> = {
+  cash: 'Cash',
+  bank_transfer: 'Bank transfer',
+  cheque: 'Cheque',
+  online: 'Online / wallet',
+  card: 'Card',
+  other: 'Other',
+};
+export const PAYMENT_DIRECTION_LABELS: Readonly<Record<PaymentDirection, string>> = {
+  receipt: 'Receipt',
+  payment: 'Supplier payment',
+};
+
+/** Provinces as FBR Digital Invoicing expects them (reference API: provinces). */
+export const PROVINCES = [
+  'PUNJAB',
+  'SINDH',
+  'KHYBER PAKHTUNKHWA',
+  'BALOCHISTAN',
+  'CAPITAL TERRITORY',
+  'GILGIT BALTISTAN',
+  'AZAD JAMMU AND KASHMIR',
+] as const;
+export type Province = (typeof PROVINCES)[number];
+export const PROVINCE_LABELS: Readonly<Record<Province, string>> = {
+  PUNJAB: 'Punjab',
+  SINDH: 'Sindh',
+  'KHYBER PAKHTUNKHWA': 'Khyber Pakhtunkhwa',
+  BALOCHISTAN: 'Balochistan',
+  'CAPITAL TERRITORY': 'Islamabad Capital Territory',
+  'GILGIT BALTISTAN': 'Gilgit-Baltistan',
+  'AZAD JAMMU AND KASHMIR': 'Azad Jammu & Kashmir',
+};

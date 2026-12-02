@@ -5,7 +5,7 @@ import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Archive, ArchiveRestore } from 'lucide-react';
 import { toast } from 'sonner';
-import { partySchema, type PartyInput } from '@erp/shared';
+import { partySchema, PROVINCE_LABELS, PROVINCES, type PartyInput } from '@erp/shared';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +51,7 @@ export function PartyForm({
       phone: '',
       email: '',
       city: '',
+      province: '',
       addressLine: '',
       creditLimit: '',
       paymentTermsDays: 0,
@@ -223,6 +224,24 @@ export function PartyForm({
             </FormField>
             <FormField id="city" label="City" error={e('city')}>
               <Input {...fieldAria('city', e('city'))} {...form.register('city')} />
+            </FormField>
+            <FormField
+              id="province"
+              label="Province"
+              hint="Needed for FBR e-invoicing"
+              error={e('province')}
+            >
+              <NativeSelect
+                {...fieldAria('province', e('province'))}
+                {...form.register('province')}
+              >
+                <option value="">—</option>
+                {PROVINCES.map((p) => (
+                  <option key={p} value={p}>
+                    {PROVINCE_LABELS[p]}
+                  </option>
+                ))}
+              </NativeSelect>
             </FormField>
           </CardContent>
         </Card>
