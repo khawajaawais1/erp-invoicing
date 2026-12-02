@@ -115,6 +115,7 @@ export async function PartyDetailPage({
     city: addr.city ?? '',
     addressLine: addr.line1 ?? '',
     creditLimit: p.credit_limit === null ? '' : String(p.credit_limit),
+    paymentTermsDays: p.payment_terms_days,
     openingBalance: String(p.opening_balance),
     openingBalanceDirection: p.opening_balance_direction,
     openingBalanceDate: p.opening_balance_date ?? '',
@@ -138,9 +139,16 @@ export async function PartyDetailPage({
           <CardHeader>
             <CardTitle>Statement</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Invoices, payments and the running balance appear here once Sales & Purchases (Phase 4)
-            is live.
+          <CardContent className="grid gap-2 text-sm">
+            <Link
+              className="text-primary underline-offset-4 hover:underline"
+              href={`/${org.slug}/${kind === 'customers' ? 'sales' : 'purchases'}?party=${p.id}`}
+            >
+              View {kind === 'customers' ? 'sales invoices' : 'purchase invoices'}
+            </Link>
+            <span className="text-muted-foreground">
+              Payments and the running statement arrive with Phase 4B.
+            </span>
           </CardContent>
         </Card>
       </div>

@@ -1,5 +1,14 @@
 import type { NextRequest } from 'next/server';
-import { IMPORT_TEMPLATE, MOVEMENT_LABELS, TAX_CATEGORY_LABELS, can } from '@erp/shared';
+import {
+  IMPORT_TEMPLATE,
+  INVOICE_KINDS,
+  INVOICE_KIND_LABELS,
+  INVOICE_STATUS_LABELS,
+  MOVEMENT_LABELS,
+  TAX_CATEGORY_LABELS,
+  can,
+  type InvoiceKind,
+} from '@erp/shared';
 import { fileResponse, type Cell } from '@/lib/export';
 import { logger } from '@/lib/logger';
 import type { SearchParams } from '@/lib/list';
@@ -7,8 +16,17 @@ import { createClient } from '@/lib/supabase/server';
 import { productListQuery } from '@/features/products/queries';
 import { partyListQuery } from '@/features/parties/queries';
 import { movementListQuery, stockListQuery } from '@/features/inventory/queries';
+import { invoiceListQuery } from '@/features/invoices/queries';
 
-const ENTITIES = ['products', 'customers', 'suppliers', 'stock', 'movements', 'template'] as const;
+const ENTITIES = [
+  'products',
+  'customers',
+  'suppliers',
+  'stock',
+  'movements',
+  'invoices',
+  'template',
+] as const;
 type Entity = (typeof ENTITIES)[number];
 const LIMIT = 10_000;
 
@@ -178,6 +196,55 @@ export async function GET(
           r.created_by_name,
         ]);
         return await fileResponse(format, 'stock-ledger', headers, data);
+      }
+
+      case 'invoices': {
+        const kind = (INVOICE_KINDS as readonly string[]).includes(String(sp.type))
+          ? (sp.type as InvoiceKind)
+          : 'sale';
+        const { rows } = await invoiceListQuery(org, kind, sp, { paged: false, limit: LIMIT });
+        const headers = [
+          'Number',
+          'Type',
+          'Date',
+          'Due date',
+          'Party code',
+          'Party',
+          'Supplier ref',
+          'Against',
+          'Status',
+          'Value excl. tax',
+          'Sales tax & levies',
+          'Withheld',
+          'Total',
+          'Paid',
+          'Credited',
+          'Balance',
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.number,
+          INVOICE_KIND_LABELS[r.kind],
+          r.doc_date,
+          r.due_date,
+          r.party_code,
+          r.party_name,
+          r.supplier_reference,
+          r.original_number,
+          INVOICE_STATUS_LABELS[r.status],
+          r.value_total,
+          r.tax_total,
+          r.withheld_total,
+          r.grand_total,
+          r.amount_paid,
+          r.credited_total,
+          r.balance,
+        ]);
+        return await fileResponse(
+          format,
+          INVOICE_KIND_LABELS[kind].toLowerCase().replace(/\s+/g, '-') + 's',
+          headers,
+          data,
+        );
       }
     }
   } catch (e) {

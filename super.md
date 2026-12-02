@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-02 · **Current phase:** 3 — Tax engine ✅ (awaiting approval for Phase 4)
+**Last updated:** 2026-12-02 · **Current phase:** 4A — Invoices, quotations, returns ✅ (awaiting confirmation; 4B next)
 
 ---
 
@@ -197,6 +197,21 @@ Triggers: `seed_organization_defaults` on org insert; `products_plan_limit` (max
 `(organization_id, x_id) → x(organization_id, id)`; `select public.attach_tenant_triggers('public.<t>')` (audit columns, audit log,
 org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')`; pgTAP isolation test.
 
+### Phase 4A (built) — documents, posting, numbering
+
+- `invoices` (one table, `kind` sale | purchase | quotation | credit_note | debit_note; status draft → posted →
+  partially_paid/paid, or cancelled / converted). Generated `balance = grand_total − amount_paid − credited_total`.
+  Frozen `party_snapshot` on posting; per-party unique supplier reference for purchases.
+- `invoice_lines` (qty in the chosen unit + `unit_factor`/`qty_base`, HS/UoM/product snapshots, `unit_cost` at posting,
+  `original_line_id` for returns) and `invoice_line_taxes` (rate snapshot per tax, no FK to rules).
+- Clients **cannot write** these tables: all writes go through SECURITY DEFINER RPCs that check roles —
+  `save_invoice` (drafts), `post_invoice` (number + stock + snapshots, one transaction; a failed post burns no number),
+  `create_return_note`, `cancel_invoice` (posts a credit/debit note for everything not yet returned),
+  `convert_quotation`, `delete_invoice_draft`. Guard triggers make posted documents immutable.
+- Stock from documents: sale −qty at average cost; purchase +qty at value excl. tax ÷ qty; credit note returns at the
+  original line's cost; debit note leaves at average cost. `party_outstanding()` feeds the credit-limit warning.
+- `parties.payment_terms_days` → due date = date + terms (editable).
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -273,11 +288,19 @@ with the fixtures or the generated test is stale.
 | 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                                   | ✅     |
 | 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export | ✅     |
 | 3   | Tax engine: shared package + DB functions + configurable rules + parity tests                      | ✅     |
-| 4   | Sales & purchases: invoices, numbering, posting, stock ledger, returns, payments, PDF              | ⏳     |
+| 4A  | Sales & purchases: invoices, quotations, numbering, posting, stock, credit/debit notes, cancel     | ✅     |
+| 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                        | ⏳     |
 | 5   | Vehicles: master, trips/deliveries, per-liter tax                                                  | ⏳     |
 | 6   | Reports & dashboard                                                                                | ⏳     |
 | 7   | Monthly closing, audit UI, settings, super-admin panel                                             | ⏳     |
 | 8   | Hardening: e2e, performance, security review, seed, docs                                           | ⏳     |
+
+Phase 4A features: Sales (invoices | credit notes), Purchases (purchase invoices | debit notes) and Quotations — lists
+with search/status/overdue filters and CSV/XLSX export; keyboard-friendly editor (Tab between cells, Enter adds a line,
+product/unit/qty/rate/discount, packaging units priced from the base rate) with live taxes computed by the shared engine
+from the same rules the server uses; credit-limit warning; save draft / save & post with confirmation; document view
+with HS codes, per-line tax rates, tax summary, related documents; return dialog (partial quantities), cancel with reason,
+quotation issue → convert. Payment terms on customers/suppliers.
 
 Phase 3 features: tax rules screen (tax types, dated rules with scope chips and In force / Upcoming / Ended status,
 history toggle, add/edit, "New rate from…", end, delete), tax calculator (product, unit, qty, price auto-filled per unit,
@@ -384,15 +407,20 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | Inclusive pricing: rounding residual absorbed into the value                                                           | The customer pays exactly the price entered; taxes stay rate-exact                            |
 | 2026-12-02 | Withheld taxes computed and shown but not added to totals                                                              | Deducted at payment time (Phase 4)                                                            |
 | 2026-12-02 | One fixture file drives both TS and SQL engine tests (generated pgTAP)                                                 | Proves the two engines agree, as the brief requires                                           |
+| 2026-12-02 | Cancel = post a full credit/debit note, then mark cancelled                                                            | Numbers stay gap-free and the stock/tax trail is complete                                     |
+| 2026-12-02 | Purchase stock cost excludes sales tax                                                                                 | Input tax is reclaimable; cost reflects the true product cost                                 |
+| 2026-12-02 | Credit limit is a warning, not a block                                                                                 | Owner's choice; avoids blocking urgent sales                                                  |
+| 2026-12-02 | Invoice tables are RPC-write-only; editor totals are a preview, the server recomputes on save                          | One place for posting rules; the client cannot forge totals                                   |
+| 2026-12-02 | Credit/debit notes reuse the original's tax date and buyer status                                                      | A return reverses exactly what was charged, even after a rate change                          |
 | 2026-12-02 | Enum-scoped exclusion constraint uses an IMMUTABLE `tax_scope_key()` wrapper                                           | Enum→text casts are only STABLE; labels are never renamed                                     |
 
 ## 12. Known issues / TODO / next steps
 
-- **Deploying a phase:** run `pnpm --filter backend db:push` **before** the new frontend goes live (Phase 3 adds migration
-  0011, which also seeds tax types/rules for existing orgs from their onboarding rates). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **244 pgTAP
+- **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
+  Phase 4A adds migration 0012 (invoices). Older frontends keep working.
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **282 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **16 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **21 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -402,15 +430,25 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   templates, then add `SUPABASE_SERVICE_ROLE_KEY` on Vercel for invitation emails.
 - CSP still allows `'unsafe-inline'` scripts (Next bootstrap) → nonce-based CSP in Phase 8.
 - Rate limiter is per serverless instance (Supabase Auth limits are authoritative).
-- Plan limits enforced: users, products. Invoice/storage limits arrive with those modules.
-- Party statement (ledger) and invoice-driven stock movements arrive in Phase 4.
+- Plan limits enforced: users, products, sales invoices per month (on posting). Storage limits later.
+- Party statement (ledger) and payments arrive in Phase 4B. Party pages link to their invoices meanwhile.
+- Converting a quotation re-prices taxes at the invoice date (rules in force then), by design.
 - Seeded rates are the onboarding defaults: **enter real HS-code/product-specific rates and current per-liter levies** in
   Tax rules before invoicing. Demo-seed levies are illustrative.
 - Further tax is seeded for `standard` items only; add rules if other categories attract it.
-- **Next:** Phase 4 — sales & purchases (invoices with per-line tax snapshots, gap-free numbering, atomic posting, stock
-  ledger from invoices, returns/credit notes, payments, PDF).
+- **Next:** Phase 4B — payments/receipts with allocation (paid / partially paid), withholding at payment, party
+  statements and aging, invoice PDF (QR, amount in words in lakh/crore), email via Resend, FBR sandbox adapter.
 
 ## 13. Changelog
+
+### Phase 4A — Invoices, quotations, returns (2026-12-02)
+
+- Database: migration 0012 — invoice enums, `invoices`, `invoice_lines`, `invoice_line_taxes`, guard triggers, RPCs
+  (`save_invoice`, `post_invoice`, `create_return_note`, `cancel_invoice`, `convert_quotation`, `delete_invoice_draft`,
+  `invoice_line_tax_specs`, `party_outstanding`), `invoice_list` view, `parties.payment_terms_days`. 38 new assertions.
+- Shared: invoice schemas and constants (kinds, statuses, labels, capability per kind). 6 unit tests.
+- Frontend: `/sales`, `/purchases`, `/quotations` (list, new, view, edit), invoice editor, party picker, return and
+  cancel dialogs, invoice export, payment terms on parties. 5 new Playwright specs.
 
 ### Phase 3 — Tax engine (2026-12-02)
 

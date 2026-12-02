@@ -41,7 +41,7 @@ export interface ModuleGroup {
   items: ModuleDef[];
 }
 
-export const CURRENT_PHASE = 3;
+export const CURRENT_PHASE = 4;
 
 export const MODULE_GROUPS: ModuleGroup[] = [
   {
@@ -140,7 +140,8 @@ export const MODULE_GROUPS: ModuleGroup[] = [
         path: 'payments',
         label: 'Payments',
         icon: 'payments',
-        phase: 4,
+        // Phase 4B
+        phase: 4.5,
         keywords: ['receipts', 'aging'],
       },
     ],

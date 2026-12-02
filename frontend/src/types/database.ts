@@ -287,6 +287,383 @@ export type Database = {
           },
         ];
       };
+      invoice_line_taxes: {
+        Row: {
+          amount: number;
+          amount_per_unit: number | null;
+          base: number;
+          code: string;
+          id: string;
+          invoice_id: string;
+          is_exempt: boolean;
+          kind: Database['public']['Enums']['tax_kind'];
+          line_id: string;
+          name: string;
+          organization_id: string;
+          rate: number | null;
+          rule_id: string | null;
+          sort_order: number;
+          tax_type_id: string | null;
+          treatment: Database['public']['Enums']['tax_treatment'];
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          amount_per_unit?: number | null;
+          base: number;
+          code: string;
+          id?: string;
+          invoice_id: string;
+          is_exempt?: boolean;
+          kind: Database['public']['Enums']['tax_kind'];
+          line_id: string;
+          name: string;
+          organization_id: string;
+          rate?: number | null;
+          rule_id?: string | null;
+          sort_order?: number;
+          tax_type_id?: string | null;
+          treatment: Database['public']['Enums']['tax_treatment'];
+        };
+        Update: {
+          amount?: number;
+          amount_per_unit?: number | null;
+          base?: number;
+          code?: string;
+          id?: string;
+          invoice_id?: string;
+          is_exempt?: boolean;
+          kind?: Database['public']['Enums']['tax_kind'];
+          line_id?: string;
+          name?: string;
+          organization_id?: string;
+          rate?: number | null;
+          rule_id?: string | null;
+          sort_order?: number;
+          tax_type_id?: string | null;
+          treatment?: Database['public']['Enums']['tax_treatment'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_line_taxes_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_line_taxes_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_line_taxes_organization_id_line_id_fkey';
+            columns: ['organization_id', 'line_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_lines';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      invoice_lines: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          discount: number;
+          hs_code: string | null;
+          id: string;
+          invoice_id: string;
+          line_no: number;
+          line_total: number;
+          organization_id: string;
+          original_line_id: string | null;
+          product_id: string;
+          product_name: string | null;
+          product_sku: string | null;
+          qty: number;
+          qty_base: number;
+          rate: number;
+          tax_total: number;
+          unit_code: string | null;
+          unit_cost: number | null;
+          unit_factor: number;
+          unit_id: string;
+          uom_code: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value: number;
+          withheld_total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          discount?: number;
+          hs_code?: string | null;
+          id?: string;
+          invoice_id: string;
+          line_no: number;
+          line_total?: number;
+          organization_id: string;
+          original_line_id?: string | null;
+          product_id: string;
+          product_name?: string | null;
+          product_sku?: string | null;
+          qty: number;
+          qty_base: number;
+          rate: number;
+          tax_total?: number;
+          unit_code?: string | null;
+          unit_cost?: number | null;
+          unit_factor: number;
+          unit_id: string;
+          uom_code?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: number;
+          withheld_total?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          discount?: number;
+          hs_code?: string | null;
+          id?: string;
+          invoice_id?: string;
+          line_no?: number;
+          line_total?: number;
+          organization_id?: string;
+          original_line_id?: string | null;
+          product_id?: string;
+          product_name?: string | null;
+          product_sku?: string | null;
+          qty?: number;
+          qty_base?: number;
+          rate?: number;
+          tax_total?: number;
+          unit_code?: string | null;
+          unit_cost?: number | null;
+          unit_factor?: number;
+          unit_id?: string;
+          uom_code?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: number;
+          withheld_total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_lines_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_organization_id_original_line_id_fkey';
+            columns: ['organization_id', 'original_line_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_lines';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_lines_organization_id_unit_id_fkey';
+            columns: ['organization_id', 'unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'units';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      invoices: {
+        Row: {
+          amount_paid: number;
+          balance: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          converted_from_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          credited_total: number;
+          doc_date: string;
+          due_date: string | null;
+          fiscal_year: number | null;
+          grand_total: number;
+          id: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          original_invoice_id: string | null;
+          party_id: string;
+          party_snapshot: Json | null;
+          posted_at: string | null;
+          posted_by: string | null;
+          price_includes_tax: boolean;
+          status: Database['public']['Enums']['invoice_status'];
+          supplier_reference: string | null;
+          tax_total: number;
+          terms: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value_total: number;
+          warehouse_id: string | null;
+          withheld_total: number;
+          invoice_tax_context: Record<string, unknown> | null;
+        };
+        ComputedFields: 'invoice_tax_context';
+        Insert: {
+          amount_paid?: number;
+          balance?: never;
+          buyer_status?: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          converted_from_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          credited_total?: number;
+          doc_date?: string;
+          due_date?: string | null;
+          fiscal_year?: number | null;
+          grand_total?: number;
+          id?: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          notes?: string | null;
+          number?: string | null;
+          organization_id: string;
+          original_invoice_id?: string | null;
+          party_id: string;
+          party_snapshot?: Json | null;
+          posted_at?: string | null;
+          posted_by?: string | null;
+          price_includes_tax?: boolean;
+          status?: Database['public']['Enums']['invoice_status'];
+          supplier_reference?: string | null;
+          tax_total?: number;
+          terms?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          value_total?: number;
+          warehouse_id?: string | null;
+          withheld_total?: number;
+        };
+        Update: {
+          amount_paid?: number;
+          balance?: never;
+          buyer_status?: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          converted_from_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          credited_total?: number;
+          doc_date?: string;
+          due_date?: string | null;
+          fiscal_year?: number | null;
+          grand_total?: number;
+          id?: string;
+          kind?: Database['public']['Enums']['invoice_kind'];
+          notes?: string | null;
+          number?: string | null;
+          organization_id?: string;
+          original_invoice_id?: string | null;
+          party_id?: string;
+          party_snapshot?: Json | null;
+          posted_at?: string | null;
+          posted_by?: string | null;
+          price_includes_tax?: boolean;
+          status?: Database['public']['Enums']['invoice_status'];
+          supplier_reference?: string | null;
+          tax_total?: number;
+          terms?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          value_total?: number;
+          warehouse_id?: string | null;
+          withheld_total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invoices_organization_id_converted_from_id_fkey';
+            columns: ['organization_id', 'converted_from_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_converted_from_id_fkey';
+            columns: ['organization_id', 'converted_from_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
+            columns: ['organization_id', 'original_invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
+            columns: ['organization_id', 'original_invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_party_id_fkey';
+            columns: ['organization_id', 'party_id'];
+            isOneToOne: false;
+            referencedRelation: 'parties';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_warehouse_id_fkey';
+            columns: ['organization_id', 'warehouse_id'];
+            isOneToOne: false;
+            referencedRelation: 'warehouses';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       organization_members: {
         Row: {
           created_at: string;
@@ -441,6 +818,7 @@ export type Database = {
           opening_balance_date: string | null;
           opening_balance_direction: Database['public']['Enums']['balance_direction'];
           organization_id: string;
+          payment_terms_days: number;
           phone: string | null;
           strn: string | null;
           tax_status: Database['public']['Enums']['party_tax_status'];
@@ -469,6 +847,7 @@ export type Database = {
           opening_balance_date?: string | null;
           opening_balance_direction?: Database['public']['Enums']['balance_direction'];
           organization_id: string;
+          payment_terms_days?: number;
           phone?: string | null;
           strn?: string | null;
           tax_status?: Database['public']['Enums']['party_tax_status'];
@@ -496,6 +875,7 @@ export type Database = {
           opening_balance_date?: string | null;
           opening_balance_direction?: Database['public']['Enums']['balance_direction'];
           organization_id?: string;
+          payment_terms_days?: number;
           phone?: string | null;
           strn?: string | null;
           tax_status?: Database['public']['Enums']['party_tax_status'];
@@ -1239,6 +1619,74 @@ export type Database = {
       };
     };
     Views: {
+      invoice_list: {
+        Row: {
+          amount_paid: number;
+          balance: number | null;
+          created_at: string;
+          credited_total: number;
+          doc_date: string;
+          due_date: string | null;
+          grand_total: number;
+          id: string;
+          is_overdue: boolean | null;
+          kind: Database['public']['Enums']['invoice_kind'];
+          line_count: number | null;
+          number: string | null;
+          organization_id: string;
+          original_invoice_id: string | null;
+          original_number: string | null;
+          party_code: string | null;
+          party_id: string;
+          party_name: string | null;
+          posted_at: string | null;
+          status: Database['public']['Enums']['invoice_status'];
+          supplier_reference: string | null;
+          tax_total: number;
+          updated_at: string;
+          value_total: number;
+          warehouse_id: string | null;
+          withheld_total: number;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'invoices_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
+            columns: ['organization_id', 'original_invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
+            columns: ['organization_id', 'original_invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_party_id_fkey';
+            columns: ['organization_id', 'party_id'];
+            isOneToOne: false;
+            referencedRelation: 'parties';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_warehouse_id_fkey';
+            columns: ['organization_id', 'warehouse_id'];
+            isOneToOne: false;
+            referencedRelation: 'warehouses';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       product_list: {
         Row: {
           archived_at: string | null;
@@ -1471,10 +1919,59 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      assert_invoice_role: {
+        Args: { p_kind: Database['public']['Enums']['invoice_kind']; p_org_id: string };
+        Returns: undefined;
+      };
       assert_stock_role: { Args: { p_org_id: string }; Returns: undefined };
       attach_tenant_triggers: {
         Args: { p_redact?: string[]; p_table: unknown };
         Returns: undefined;
+      };
+      cancel_invoice: {
+        Args: { p_invoice_id: string; p_reason: string };
+        Returns: {
+          amount_paid: number;
+          balance: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          converted_from_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          credited_total: number;
+          doc_date: string;
+          due_date: string | null;
+          fiscal_year: number | null;
+          grand_total: number;
+          id: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          original_invoice_id: string | null;
+          party_id: string;
+          party_snapshot: Json | null;
+          posted_at: string | null;
+          posted_by: string | null;
+          price_includes_tax: boolean;
+          status: Database['public']['Enums']['invoice_status'];
+          supplier_reference: string | null;
+          tax_total: number;
+          terms: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value_total: number;
+          warehouse_id: string | null;
+          withheld_total: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoices';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       change_member_role: {
         Args: { p_member_id: string; p_role: Database['public']['Enums']['org_role'] };
@@ -1533,6 +2030,51 @@ export type Database = {
         };
       };
       compute_tax_line: { Args: { p_input: Json }; Returns: Json };
+      convert_quotation: {
+        Args: { p_quotation_id: string };
+        Returns: {
+          amount_paid: number;
+          balance: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          converted_from_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          credited_total: number;
+          doc_date: string;
+          due_date: string | null;
+          fiscal_year: number | null;
+          grand_total: number;
+          id: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          original_invoice_id: string | null;
+          party_id: string;
+          party_snapshot: Json | null;
+          posted_at: string | null;
+          posted_by: string | null;
+          price_includes_tax: boolean;
+          status: Database['public']['Enums']['invoice_status'];
+          supplier_reference: string | null;
+          tax_total: number;
+          terms: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value_total: number;
+          warehouse_id: string | null;
+          withheld_total: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoices';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_invitation: {
         Args: {
           p_email: string;
@@ -1593,10 +2135,56 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_return_note: {
+        Args: { p_invoice_id: string; p_lines?: Json; p_reason?: string };
+        Returns: {
+          amount_paid: number;
+          balance: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          converted_from_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          credited_total: number;
+          doc_date: string;
+          due_date: string | null;
+          fiscal_year: number | null;
+          grand_total: number;
+          id: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          original_invoice_id: string | null;
+          party_id: string;
+          party_snapshot: Json | null;
+          posted_at: string | null;
+          posted_by: string | null;
+          price_includes_tax: boolean;
+          status: Database['public']['Enums']['invoice_status'];
+          supplier_reference: string | null;
+          tax_total: number;
+          terms: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value_total: number;
+          warehouse_id: string | null;
+          withheld_total: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoices';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       current_org_role: {
         Args: { p_org_id: string };
         Returns: Database['public']['Enums']['org_role'];
       };
+      delete_invoice_draft: { Args: { p_invoice_id: string }; Returns: undefined };
       fiscal_year_of: { Args: { p_date: string; p_start_month: number }; Returns: number };
       get_invitation_preview: {
         Args: { p_token: string };
@@ -1618,6 +2206,37 @@ export type Database = {
           opening_movements: number;
           updated: number;
         }[];
+      };
+      invoice_doc_type: {
+        Args: { p_kind: Database['public']['Enums']['invoice_kind'] };
+        Returns: string;
+      };
+      invoice_line_tax_specs: {
+        Args: {
+          p_date: string;
+          p_kind: Database['public']['Enums']['invoice_kind'];
+          p_org_id: string;
+          p_party_id: string;
+          p_product_id: string;
+        };
+        Returns: Json;
+      };
+      invoice_roles: {
+        Args: { p_kind: Database['public']['Enums']['invoice_kind'] };
+        Returns: Database['public']['Enums']['org_role'][];
+      };
+      invoice_tax_context: {
+        Args: {
+          p_inv: Omit<
+            Database['public']['Tables']['invoices']['Row'],
+            Database['public']['Tables']['invoices']['ComputedFields']
+          >;
+        };
+        Returns: Record<string, unknown>;
+      };
+      invoice_tax_side: {
+        Args: { p_kind: Database['public']['Enums']['invoice_kind'] };
+        Returns: string;
       };
       is_org_member: {
         Args: { p_min_role?: Database['public']['Enums']['org_role']; p_org_id: string };
@@ -1657,6 +2276,53 @@ export type Database = {
         }[];
       };
       org_role_rank: { Args: { p_role: Database['public']['Enums']['org_role'] }; Returns: number };
+      org_today: { Args: { p_org_id: string }; Returns: string };
+      party_outstanding: { Args: { p_party_id: string }; Returns: number };
+      post_invoice: {
+        Args: { p_invoice_id: string };
+        Returns: {
+          amount_paid: number;
+          balance: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          converted_from_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          credited_total: number;
+          doc_date: string;
+          due_date: string | null;
+          fiscal_year: number | null;
+          grand_total: number;
+          id: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          original_invoice_id: string | null;
+          party_id: string;
+          party_snapshot: Json | null;
+          posted_at: string | null;
+          posted_by: string | null;
+          price_includes_tax: boolean;
+          status: Database['public']['Enums']['invoice_status'];
+          supplier_reference: string | null;
+          tax_total: number;
+          terms: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value_total: number;
+          warehouse_id: string | null;
+          withheld_total: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoices';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       preview_line_tax: {
         Args: {
           p_buyer_status?: Database['public']['Enums']['party_tax_status'];
@@ -1705,6 +2371,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      refresh_invoice_totals: { Args: { p_invoice_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
       resolve_tax_rules: {
         Args: {
@@ -1730,6 +2397,51 @@ export type Database = {
         }[];
       };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      save_invoice: {
+        Args: { p_payload: Json };
+        Returns: {
+          amount_paid: number;
+          balance: number | null;
+          buyer_status: Database['public']['Enums']['party_tax_status'] | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          converted_from_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          credited_total: number;
+          doc_date: string;
+          due_date: string | null;
+          fiscal_year: number | null;
+          grand_total: number;
+          id: string;
+          kind: Database['public']['Enums']['invoice_kind'];
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          original_invoice_id: string | null;
+          party_id: string;
+          party_snapshot: Json | null;
+          posted_at: string | null;
+          posted_by: string | null;
+          price_includes_tax: boolean;
+          status: Database['public']['Enums']['invoice_status'];
+          supplier_reference: string | null;
+          tax_total: number;
+          terms: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value_total: number;
+          warehouse_id: string | null;
+          withheld_total: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoices';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       seed_default_taxes: {
         Args: { p_further_rate: number; p_org_id: string; p_sales_rate: number };
         Returns: undefined;
@@ -1766,10 +2478,59 @@ export type Database = {
         Args: { p_in_cost: number; p_in_qty: number; p_old_avg: number; p_old_qty: number };
         Returns: number;
       };
+      write_invoice_line: {
+        Args: {
+          p_buyer: Database['public']['Enums']['party_tax_status'];
+          p_inv: Omit<
+            Database['public']['Tables']['invoices']['Row'],
+            Database['public']['Tables']['invoices']['ComputedFields']
+          >;
+          p_line: Json;
+          p_line_no: number;
+          p_tax_date: string;
+        };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          discount: number;
+          hs_code: string | null;
+          id: string;
+          invoice_id: string;
+          line_no: number;
+          line_total: number;
+          organization_id: string;
+          original_line_id: string | null;
+          product_id: string;
+          product_name: string | null;
+          product_sku: string | null;
+          qty: number;
+          qty_base: number;
+          rate: number;
+          tax_total: number;
+          unit_code: string | null;
+          unit_cost: number | null;
+          unit_factor: number;
+          unit_id: string;
+          uom_code: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          value: number;
+          withheld_total: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invoice_lines';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
     };
     Enums: {
       audit_action: 'insert' | 'update' | 'delete';
       balance_direction: 'receivable' | 'payable';
+      invoice_kind: 'sale' | 'purchase' | 'quotation' | 'credit_note' | 'debit_note';
+      invoice_status: 'draft' | 'posted' | 'partially_paid' | 'paid' | 'cancelled' | 'converted';
       member_status: 'active' | 'disabled';
       org_role: 'owner' | 'admin' | 'accountant' | 'sales' | 'inventory' | 'viewer';
       org_status: 'active' | 'suspended';
@@ -1901,6 +2662,8 @@ export const Constants = {
     Enums: {
       audit_action: ['insert', 'update', 'delete'],
       balance_direction: ['receivable', 'payable'],
+      invoice_kind: ['sale', 'purchase', 'quotation', 'credit_note', 'debit_note'],
+      invoice_status: ['draft', 'posted', 'partially_paid', 'paid', 'cancelled', 'converted'],
       member_status: ['active', 'disabled'],
       org_role: ['owner', 'admin', 'accountant', 'sales', 'inventory', 'viewer'],
       org_status: ['active', 'suspended'],

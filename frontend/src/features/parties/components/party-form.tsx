@@ -53,6 +53,7 @@ export function PartyForm({
       city: '',
       addressLine: '',
       creditLimit: '',
+      paymentTermsDays: 0,
       openingBalance: '0',
       openingBalanceDirection: kind === 'customers' ? 'receivable' : 'payable',
       openingBalanceDate: '',
@@ -233,12 +234,24 @@ export function PartyForm({
               The opening balance is the amount outstanding before you started using this system.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-4">
+          <CardContent className="grid gap-4 sm:grid-cols-5">
             <FormField id="creditLimit" label="Credit limit" error={e('creditLimit')}>
               <Input
                 inputMode="decimal"
                 {...fieldAria('creditLimit', e('creditLimit'))}
                 {...form.register('creditLimit')}
+              />
+            </FormField>
+            <FormField
+              id="paymentTermsDays"
+              label="Payment terms (days)"
+              hint="Due date = invoice date + days"
+              error={e('paymentTermsDays')}
+            >
+              <Input
+                inputMode="numeric"
+                {...fieldAria('paymentTermsDays', e('paymentTermsDays'))}
+                {...form.register('paymentTermsDays')}
               />
             </FormField>
             <FormField id="openingBalance" label="Opening balance" error={e('openingBalance')}>
@@ -268,7 +281,7 @@ export function PartyForm({
                 {...form.register('openingBalanceDate')}
               />
             </FormField>
-            <FormField id="notes" label="Notes" className="sm:col-span-4" error={e('notes')}>
+            <FormField id="notes" label="Notes" className="sm:col-span-5" error={e('notes')}>
               <Textarea rows={2} {...fieldAria('notes', e('notes'))} {...form.register('notes')} />
             </FormField>
           </CardContent>

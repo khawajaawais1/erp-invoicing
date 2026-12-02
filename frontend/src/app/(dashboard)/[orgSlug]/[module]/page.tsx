@@ -33,7 +33,7 @@ export default async function ModulePlaceholder({
       <PageHeader title={mod.label} />
       <EmptyState
         icon={Hourglass}
-        title={`${mod.label} is coming in Phase ${String(mod.phase)}`}
+        title={`${mod.label} is coming in Phase ${Number.isInteger(mod.phase) ? String(mod.phase) : `${String(Math.floor(mod.phase))}B`}`}
         description="This module is planned and will appear here once built."
       />
     </>

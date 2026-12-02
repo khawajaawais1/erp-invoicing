@@ -139,6 +139,12 @@ export const partySchema = z
     city: optionalText(100),
     addressLine: optionalText(300),
     creditLimit: optionalDecimal({ min: 0, dp: 4 }),
+    paymentTermsDays: z.coerce
+      .number()
+      .int()
+      .min(0, '0–365 days')
+      .max(365, '0–365 days')
+      .default(0),
     openingBalance: decimalString({ min: 0, dp: 4 }).default('0'),
     openingBalanceDirection: z.enum(['receivable', 'payable']).default('receivable'),
     openingBalanceDate: z

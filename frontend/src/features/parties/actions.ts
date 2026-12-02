@@ -22,6 +22,7 @@ function row(d: PartyData) {
     email: d.email ?? null,
     address: { line1: d.addressLine, city: d.city },
     credit_limit: d.creditLimit ?? null,
+    payment_terms_days: d.paymentTermsDays,
     opening_balance: d.openingBalance,
     opening_balance_direction: d.openingBalanceDirection,
     opening_balance_date: d.openingBalanceDate ?? null,
@@ -96,11 +97,17 @@ export const setPartyArchived = orgAction(
 /** Party search for pickers / command palette. */
 export const searchParties = orgAction(
   { name: 'parties.search' },
-  z.object({ organizationId: z.uuid(), q: z.string().trim().max(100) }),
-  async ({ organizationId, q }, { supabase }) => {
+  z.object({
+    organizationId: z.uuid(),
+    q: z.string().trim().max(100),
+    role: z.enum(['customer', 'supplier']).optional(),
+  }),
+  async ({ organizationId, q, role }, { supabase }) => {
     let query = supabase
       .from('parties')
-      .select('id, code, name, is_customer, is_supplier, tax_status')
+      .select(
+        'id, code, name, is_customer, is_supplier, tax_status, payment_terms_days, credit_limit',
+      )
       .eq('organization_id', organizationId)
       .is('archived_at', null)
       .order('name')
@@ -109,6 +116,7 @@ export const searchParties = orgAction(
       query = query.or(
         `name.ilike.${ilikeTerm(q)},code.ilike.${ilikeTerm(q)},ntn.ilike.${ilikeTerm(q)}`,
       );
+    if (role) query = query.eq(role === 'customer' ? 'is_customer' : 'is_supplier', true);
     return unwrap(await query);
   },
 );

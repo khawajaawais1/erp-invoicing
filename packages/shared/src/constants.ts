@@ -115,3 +115,46 @@ export const TAX_TREATMENTS = ['added', 'withheld'] as const;
 export type TaxTreatment = (typeof TAX_TREATMENTS)[number];
 export const TAX_APPLIES_TO = ['sales', 'purchases', 'both'] as const;
 export type TaxAppliesTo = (typeof TAX_APPLIES_TO)[number];
+
+/** MUST match public.invoice_kind / invoice_status. */
+export const INVOICE_KINDS = [
+  'sale',
+  'purchase',
+  'quotation',
+  'credit_note',
+  'debit_note',
+] as const;
+export type InvoiceKind = (typeof INVOICE_KINDS)[number];
+export const INVOICE_STATUSES = [
+  'draft',
+  'posted',
+  'partially_paid',
+  'paid',
+  'cancelled',
+  'converted',
+] as const;
+export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
+export const INVOICE_KIND_LABELS: Readonly<Record<InvoiceKind, string>> = {
+  sale: 'Sales invoice',
+  purchase: 'Purchase invoice',
+  quotation: 'Quotation',
+  credit_note: 'Credit note',
+  debit_note: 'Debit note',
+};
+export const INVOICE_STATUS_LABELS: Readonly<Record<InvoiceStatus, string>> = {
+  draft: 'Draft',
+  posted: 'Posted',
+  partially_paid: 'Partly paid',
+  paid: 'Paid',
+  cancelled: 'Cancelled',
+  converted: 'Converted',
+};
+/** Roles that may write each kind (mirrors public.invoice_roles). */
+export const INVOICE_CAPABILITY: Readonly<Record<InvoiceKind, 'sales.write' | 'purchases.write'>> =
+  {
+    sale: 'sales.write',
+    quotation: 'sales.write',
+    credit_note: 'sales.write',
+    purchase: 'purchases.write',
+    debit_note: 'purchases.write',
+  };

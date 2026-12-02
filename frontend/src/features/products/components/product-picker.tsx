@@ -22,12 +22,16 @@ export function ProductPicker({
   onChange,
   trackedOnly = false,
   invalid,
+  ref,
+  ariaLabel,
 }: {
   id?: string;
   value: ProductSearchResult | null;
   onChange: (p: ProductSearchResult | null) => void;
   trackedOnly?: boolean;
   invalid?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
+  ariaLabel?: string;
 }) {
   const { org } = useOrg();
   const [open, setOpen] = React.useState(false);
@@ -57,6 +61,8 @@ export function ProductPicker({
       <PopoverTrigger asChild>
         <Button
           id={id}
+          ref={ref}
+          aria-label={ariaLabel}
           type="button"
           variant="outline"
           role="combobox"
