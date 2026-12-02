@@ -1,0 +1,46 @@
+{
+  "name": "digital-invoicing-erp",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multi-tenant Digital Invoicing & Inventory ERP (Next.js + Supabase)",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=20.18"
+  },
+  "scripts": {
+    "dev": "pnpm --filter frontend dev",
+    "build": "pnpm -r --filter ./packages/** --filter frontend run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "test:e2e": "pnpm --filter frontend test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:start": "pnpm --filter backend db:start",
+    "db:stop": "pnpm --filter backend db:stop",
+    "db:reset": "pnpm --filter backend db:reset",
+    "db:test": "pnpm --filter backend db:test",
+    "db:types": "pnpm --filter backend db:types",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "~5.9.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,md,css,yml,yaml}": "prettier --write"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "supabase",
+      "unrs-resolver"
+    ]
+  }
+}

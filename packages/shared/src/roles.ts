@@ -1,0 +1,78 @@
+/**
+ * Organization roles. MUST stay in sync with the `public.org_role` enum and
+ * `public.org_role_rank()` in backend/supabase/migrations/0001_extensions_enums.sql.
+ *
+ * Hierarchical roles (owner > admin > accountant > viewer) are compared by rank.
+ * `sales` and `inventory` are *lateral* roles: they rank above viewer but are not
+ * comparable to each other or to accountant — use {@link hasAnyRole} for them.
+ */
+export const ORG_ROLES = ['owner', 'admin', 'accountant', 'sales', 'inventory', 'viewer'] as const;
+export type OrgRole = (typeof ORG_ROLES)[number];
+
+export const ROLE_RANK: Readonly<Record<OrgRole, number>> = {
+  owner: 100,
+  admin: 80,
+  accountant: 60,
+  sales: 40,
+  inventory: 40,
+  viewer: 10,
+};
+
+export const ROLE_LABELS: Readonly<Record<OrgRole, string>> = {
+  owner: 'Owner',
+  admin: 'Admin',
+  accountant: 'Accountant',
+  sales: 'Sales',
+  inventory: 'Inventory',
+  viewer: 'Viewer',
+};
+
+/** True when `role` ranks at or above `min` in the hierarchy. */
+export function hasMinRole(role: OrgRole | null | undefined, min: OrgRole): boolean {
+  if (!role) return false;
+  return ROLE_RANK[role] >= ROLE_RANK[min];
+}
+
+/** True when `role` is one of `allowed`. Owner and admin are always allowed. */
+export function hasAnyRole(role: OrgRole | null | undefined, allowed: readonly OrgRole[]): boolean {
+  if (!role) return false;
+  return role === 'owner' || role === 'admin' || allowed.includes(role);
+}
+
+/**
+ * Capability matrix used by the UI to hide/disable actions. The database enforces
+ * the same rules through RLS; this map is a UX convenience, never the security boundary.
+ */
+export const CAPABILITIES = {
+  'org.update': ['owner', 'admin'],
+  'org.delete': ['owner'],
+  'members.manage': ['owner', 'admin'],
+  'settings.manage': ['owner', 'admin'],
+  'tax.manage': ['owner', 'admin', 'accountant'],
+  'products.write': ['owner', 'admin', 'inventory'],
+  'stock.adjust': ['owner', 'admin', 'inventory'],
+  'parties.write': ['owner', 'admin', 'accountant', 'sales'],
+  'sales.write': ['owner', 'admin', 'accountant', 'sales'],
+  'sales.post': ['owner', 'admin', 'accountant', 'sales'],
+  'purchases.write': ['owner', 'admin', 'accountant', 'inventory'],
+  'payments.write': ['owner', 'admin', 'accountant'],
+  'vehicles.write': ['owner', 'admin', 'inventory'],
+  'reports.view': ['owner', 'admin', 'accountant', 'sales', 'inventory', 'viewer'],
+  'periods.close': ['owner', 'admin', 'accountant'],
+  'periods.reopen': ['owner', 'admin'],
+} as const satisfies Record<string, readonly OrgRole[]>;
+
+export type Capability = keyof typeof CAPABILITIES;
+
+/** True when `role` grants `capability`. */
+export function can(role: OrgRole | null | undefined, capability: Capability): boolean {
+  if (!role) return false;
+  return (CAPABILITIES[capability] as readonly OrgRole[]).includes(role);
+}
+
+/** Roles a member with `actor` role may assign to others (cannot grant above yourself). */
+export function assignableRoles(actor: OrgRole): OrgRole[] {
+  if (actor === 'owner') return [...ORG_ROLES];
+  if (actor === 'admin') return ORG_ROLES.filter((r) => r !== 'owner');
+  return [];
+}

@@ -1,0 +1,38 @@
+name: Database backup
+
+# Nightly logical backup of the hosted Supabase database (Free tier has no PITR).
+# Requires repository secret SUPABASE_DB_URL (Dashboard → Connect → Session pooler URI).
+# Backups are kept as workflow artifacts for 30 days; download from the Actions tab.
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Dump roles, schema and data
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::warning::SUPABASE_DB_URL not set; skipping"; exit 0; }
+          mkdir -p backup
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          tar -czf "backup-$(date -u +%Y%m%d).tar.gz" backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backup-*.tar.gz
+          retention-days: 30
+          if-no-files-found: ignore
