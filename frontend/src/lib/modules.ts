@@ -23,7 +23,9 @@ export type ModuleIcon =
   | 'settings'
   | 'members'
   | 'masterData'
-  | 'movements';
+  | 'movements'
+  | 'manufacturing'
+  | 'recipes';
 
 export interface ModuleDef {
   key: string;
@@ -41,7 +43,7 @@ export interface ModuleGroup {
   items: ModuleDef[];
 }
 
-export const CURRENT_PHASE = 7;
+export const CURRENT_PHASE = 9;
 
 export const MODULE_GROUPS: ModuleGroup[] = [
   {
@@ -142,6 +144,27 @@ export const MODULE_GROUPS: ModuleGroup[] = [
         icon: 'payments',
         phase: 4,
         keywords: ['receipts', 'aging'],
+      },
+    ],
+  },
+  {
+    label: 'Manufacturing',
+    items: [
+      {
+        key: 'manufacturing',
+        path: 'manufacturing',
+        label: 'Production',
+        icon: 'manufacturing',
+        phase: 9,
+        keywords: ['manufacture', 'produce', 'batch', 'assemble', 'make'],
+      },
+      {
+        key: 'recipes',
+        path: 'manufacturing/recipes',
+        label: 'Recipes',
+        icon: 'recipes',
+        phase: 9,
+        keywords: ['bill of materials', 'bom', 'formula', 'ingredients'],
       },
     ],
   },

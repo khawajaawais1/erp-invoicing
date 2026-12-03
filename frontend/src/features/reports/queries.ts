@@ -278,6 +278,64 @@ export async function withholding(
   };
 }
 
+export async function productionReport(
+  org: string,
+  from: string,
+  to: string,
+  slug: string,
+): Promise<ReportResult> {
+  const rows = await rpc<Record<string, string | number | null>>('report_production', {
+    p_org_id: org,
+    p_from: from,
+    p_to: to,
+  });
+  return {
+    title: 'Production by product',
+    columns: [
+      { key: 'sku', label: 'SKU', kind: 'mono' },
+      { key: 'name', label: 'Product', kind: 'text' },
+      { key: 'orders', label: 'Orders', kind: 'int', total: true },
+      { key: 'qty', label: 'Made', kind: 'qty' },
+      { key: 'unit', label: 'Unit', kind: 'text' },
+      { key: 'material_cost', label: 'Materials', kind: 'money', total: true, cost: true },
+      { key: 'extra_cost', label: 'Extra costs', kind: 'money', total: true, cost: true },
+      { key: 'total_cost', label: 'Total cost', kind: 'money', total: true, cost: true },
+      { key: 'avg_unit_cost', label: 'Cost per unit', kind: 'money', cost: true },
+    ],
+    rows,
+    href: (r) => `/${slug}/products/${String(r.product_id)}`,
+    note: 'Completed production orders dated in the period. Reversed orders are left out.',
+  };
+}
+
+export async function materialsConsumed(
+  org: string,
+  from: string,
+  to: string,
+  slug: string,
+): Promise<ReportResult> {
+  const rows = await rpc<Record<string, string | number | null>>('report_materials_consumed', {
+    p_org_id: org,
+    p_from: from,
+    p_to: to,
+  });
+  return {
+    title: 'Materials consumed',
+    columns: [
+      { key: 'sku', label: 'SKU', kind: 'mono' },
+      { key: 'name', label: 'Material', kind: 'text' },
+      { key: 'qty', label: 'Used', kind: 'qty' },
+      { key: 'unit', label: 'Unit', kind: 'text' },
+      { key: 'cost', label: 'Cost', kind: 'money', total: true, cost: true },
+      { key: 'used_in', label: 'Used in', kind: 'text' },
+      { key: 'orders', label: 'Orders', kind: 'int' },
+    ],
+    rows,
+    href: (r) => `/${slug}/products/${String(r.product_id)}?tab=manufacturing`,
+    note: 'Materials taken out of stock by completed production orders dated in the period.',
+  };
+}
+
 export async function canViewCost(org: string) {
   const supabase = await createClient();
   const { data } = await supabase.rpc('report_can_view_cost', { p_org_id: org });

@@ -85,6 +85,8 @@ export const MOVEMENT_TYPES = [
   'purchase_return',
   'sale',
   'sale_return',
+  'production_in',
+  'production_out',
 ] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
 export const MOVEMENT_LABELS: Readonly<Record<MovementType, string>> = {
@@ -96,6 +98,17 @@ export const MOVEMENT_LABELS: Readonly<Record<MovementType, string>> = {
   purchase_return: 'Purchase return',
   sale: 'Sale',
   sale_return: 'Sale return',
+  production_in: 'Production in',
+  production_out: 'Production out',
+};
+
+/** MUST match the `public.production_status` enum. */
+export const PRODUCTION_STATUSES = ['draft', 'completed', 'reversed'] as const;
+export type ProductionStatus = (typeof PRODUCTION_STATUSES)[number];
+export const PRODUCTION_STATUS_LABELS: Readonly<Record<ProductionStatus, string>> = {
+  draft: 'Draft',
+  completed: 'Completed',
+  reversed: 'Reversed',
 };
 
 export const PARTY_TAX_STATUSES = ['registered', 'unregistered'] as const;

@@ -32,14 +32,16 @@ select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
-       'accept_invitation', 'adjust_stock', 'admin_create_organization', 'admin_list_plans', 'admin_save_plan',
+       'accept_invitation', 'adjust_stock', 'complete_production', 'delete_production_draft', 'admin_create_organization', 'admin_list_plans', 'admin_save_plan',
        'admin_set_org_plan', 'admin_set_org_status', 'admin_tenants', 'allocate_payment', 'cancel_invoice',
        'change_member_role', 'close_period', 'convert_quotation', 'create_invitation', 'create_organization',
        'create_return_note', 'current_org_role', 'dashboard_summary', 'dashboard_trend', 'delete_invoice_draft',
        'einvoice_token_status', 'get_invitation_preview', 'has_org_role', 'import_products', 'invoice_line_tax_specs',
        'is_org_member', 'is_platform_admin', 'member_org_ids', 'my_organizations', 'org_activity', 'org_member_directory',
-       'party_aging', 'party_outstanding', 'party_statement', 'period_overview', 'post_invoice', 'record_invoice_email',
+       'party_aging', 'party_outstanding', 'party_statement', 'period_overview', 'post_invoice', 'product_where_used', 'record_invoice_email',
        'record_opening_stock', 'record_payment', 'remove_member', 'reopen_period', 'report_can_view_cost',
+       'report_materials_consumed', 'report_production', 'reverse_production', 'save_production_order', 'save_recipe',
+       'set_recipe_active',
        'report_sales_tax_detail', 'report_sales_tax_summary', 'report_slow_moving', 'report_stock_movement',
        'report_stock_valuation', 'report_trade', 'report_withholding', 'revoke_invitation', 'role_org_ids',
        'save_document_settings', 'save_einvoice_settings', 'save_invoice', 'set_active_organization',

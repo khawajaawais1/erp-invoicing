@@ -7,6 +7,8 @@ import {
   CalendarCheck,
   CreditCard,
   Database,
+  Factory,
+  ClipboardList,
   FileText,
   Fuel,
   LayoutDashboard,
@@ -42,4 +44,6 @@ export const MODULE_ICONS: Record<ModuleIcon, LucideIcon> = {
   members: Users,
   masterData: Database,
   movements: BookOpenCheck,
+  manufacturing: Factory,
+  recipes: ClipboardList,
 };

@@ -19,6 +19,8 @@ module.exports = {
         'reports',
         'periods',
         'admin',
+        'manufacturing',
+        'security',
         'ci',
         'docs',
       ],

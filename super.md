@@ -269,6 +269,30 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
   `search_path` pinned on every SECURITY DEFINER function, an allowlist of RPCs callable by anon (1) and signed-in
   users (60), no per-row membership policies, FBR tokens unreadable, audit log not writable.
 
+### Phase 9 (built) — manufacturing (0018–0019)
+
+- `0018` only adds `stock_movement_type` values `production_in` / `production_out` (a new enum value can't be used in
+  the transaction that adds it). `0019` widens the ledger check (in > 0, out < 0) and lets `production_in` move the
+  weighted average (made goods at production cost; materials put back at their original cost on reversal).
+- `recipes` (product, version, output qty/unit/base qty, `is_active` — one active per product via partial unique index)
+  and `recipe_lines` (material, unit, qty, base qty, wastage % 0–<100, one row per material). `save_recipe(p)` checks:
+  tracked & non-archived products, not made from itself, no duplicates, **no loops** (recursive walk of active recipes).
+  Editing a recipe already used by a completed order creates **version n+1** and deactivates the old one; unused
+  recipes are edited in place. `set_recipe_active`.
+- `production_orders` (draft → completed → reversed; PRD-FY-000001 numbers, gap-free, assigned on completion),
+  `production_order_lines` (planned from the recipe, actual used — editable in draft, cost at completion),
+  `production_order_costs` (extra costs: labour, power…; readable only by cost roles via RLS). Guards make completed
+  orders immutable outside `erp.posting`.
+- `save_production_order(p)` (no lines → taken from the recipe: qty × order base ÷ recipe base × (1 + wastage%),
+  `recipe_scaled_qty`, parity with `scaleRecipeQty` in shared). `complete_production` = one transaction: materials out
+  at the current average (`production_out`), finished product in (`production_in`) at (materials + extras) ÷ base qty;
+  short stock (P0013) or a closed month (P0010) rolls everything back. `reverse_production(reason)` writes opposite
+  movements dated today (or the order date if later). `delete_production_draft`.
+- Read: `recipe_list`, `production_order_list` views; `product_where_used(product)`; reports `report_production`,
+  `report_materials_consumed` (cost NULL for sales/viewer); `report_slow_moving` counts consumption as movement.
+- Writers: owner, admin, inventory (`assert_stock_role`; capability `production.write`). Test `180_manufacturing`
+  (42 assertions).
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -348,9 +372,10 @@ with the fixtures or the generated test is stale.
 | 4A  | Sales & purchases: invoices, quotations, numbering, posting, stock, credit/debit notes, cancel         | ✅     |
 | 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                            | ✅     |
 | 5   | Vehicles: master, trips/deliveries, per-liter tax — **deferred by owner (2026-12-03), only if needed** | ⏸️     |
-| 6   | Reports & dashboard                                                                                    | ⏳     |
+| 6   | Reports & dashboard                                                                                    | ✅     |
 | 7   | Monthly closing, audit UI, settings, super-admin panel                                                 | ✅     |
-| 8   | Hardening: e2e, performance, security review, seed, docs                                               | ⏳     |
+| 8   | Hardening: e2e, performance, security review, seed, docs                                               | ✅     |
+| 9   | Manufacturing: recipes (versions), production orders, costing, where-used, reports                     | ✅     |
 
 Phase 8 features: nonce-based CSP (`'strict-dynamic'`, no inline scripts; violations reported to `/api/csp-report`),
 browser error reporting (`/api/client-errors`, window errors + error boundaries + `global-error.tsx`), `/api/health` for an
@@ -517,6 +542,8 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-03 | Report SQL hides cost/profit for sales & viewer roles                                                                  | Owner-approved default; enforced in the database, not only the UI                             |
 | 2026-12-03 | Report filters navigate with a full page load                                                                          | Soft navigation occasionally dropped a filter change under load; reports are server-rendered  |
 | 2026-12-03 | Chart colours = validated categorical slots 1–2 (`--series-1/2`), table view always available                          | CVD-safe in light and dark; orange is <3:1 in light, so a table view is required              |
+| 2026-12-03 | Manufacturing cost = materials at weighted average + extra costs; recipe edits after use make a new version            | Matches the existing stock costing; history of orders stays explainable                       |
+| 2026-12-03 | Production uses one warehouse for materials and output; shortages warn in the editor and block completion              | Owner-approved defaults; transfer stock first when materials sit elsewhere                    |
 | 2026-12-03 | FBR e-invoicing left disabled; Phase 5 (vehicles/trips) deferred                                                       | Owner's call; revisit when needed                                                             |
 | 2026-12-02 | Enum-scoped exclusion constraint uses an IMMUTABLE `tax_scope_key()` wrapper                                           | Enum→text casts are only STABLE; labels are never renamed                                     |
 
@@ -534,9 +561,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **403 pgTAP
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **445 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **44 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **45 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -569,10 +596,26 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   dashboard 0.25 s, reports 0.2–0.45 s, monthly records 0.8 s, activity 0.9 s. Reproduce with `scripts/perf/load.sql` then `scripts/perf/bench.sql` on a local database before big changes.
 - Rate limits are in-memory per server instance (fine on Vercel Hobby); move to a shared store (e.g. Upstash free tier)
   if the app is ever scaled to many instances.
+- Cost columns are hidden from sales/viewer in reports (SQL) and screens, but members can still read raw cost fields
+  (`product_costs.avg_cost`, `stock_movements.unit_cost`, `invoice_lines.unit_cost`, production costs on orders) through
+  the API. Production _extra cost lines_ are RLS-restricted. Tighten with column-restricted views if staff could misuse it.
+- Manufacturing: by-products / multiple outputs, scrap returns and multi-warehouse orders are not supported yet.
 - **Next:** nothing scheduled. Candidates when needed: Phase 5 (vehicles/trips), FBR go-live, auth email templates via
   Resend SMTP, data import for opening balances, WHT certificates report.
 
 ## 13. Changelog
+
+### Phase 9 — Manufacturing (2026-12-03)
+
+- Database: 0018 (movement types), 0019 recipes, production orders, costing, where-used, two reports; `170_security`
+  allowlist +9 RPCs. Test `180_manufacturing` (42 assertions): scaling parity, loops, versions, costing, short stock,
+  closed month, roles, tenant isolation, reversal.
+- Shared: `scaleRecipeQty`, `productionCost`, recipe/production schemas, `production.write`, movement & status labels
+  (10 new unit tests).
+- App: Manufacturing → Production (list, new/edit with planned vs used, stock check, extra costs, live cost estimate;
+  detail with complete / reverse / delete) and Recipes (list, editor, versions, activate); product tab
+  "Manufacturing" (its recipe + where it is used); Reports → Production (products made, materials consumed); Excel
+  export of production orders and both reports; activity labels. e2e `manufacturing.spec.ts`; a11y scan +5 screens.
 
 ### Phase 8 — Hardening (2026-12-03)
 

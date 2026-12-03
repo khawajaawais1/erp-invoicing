@@ -5,6 +5,7 @@ export * from './money';
 export * from './constants';
 export * from './fiscal';
 export * from './inventory';
+export * from './manufacturing';
 export * from './tax';
 export * from './csv';
 export * from './import';

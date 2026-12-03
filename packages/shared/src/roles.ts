@@ -53,6 +53,7 @@ export const CAPABILITIES = {
   'masterData.write': ['owner', 'admin', 'inventory'],
   'hsCodes.write': ['owner', 'admin', 'accountant', 'inventory'],
   'stock.adjust': ['owner', 'admin', 'inventory'],
+  'production.write': ['owner', 'admin', 'inventory'],
   'stock.viewCost': ['owner', 'admin', 'accountant', 'inventory'],
   'parties.write': ['owner', 'admin', 'accountant', 'sales', 'inventory'],
   'sales.write': ['owner', 'admin', 'accountant', 'sales'],

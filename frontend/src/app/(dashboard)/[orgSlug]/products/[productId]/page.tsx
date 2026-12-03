@@ -9,6 +9,7 @@ import { ProductHeader } from '@/features/products/components/product-header';
 import { ProductHistory } from '@/features/products/components/product-history';
 import { ProductStockPanel } from '@/features/products/components/product-stock-panel';
 import { UnitsEditor } from '@/features/products/components/units-editor';
+import { ProductManufacturingPanel } from '@/features/manufacturing/pages';
 import { getProduct, getProductHistory, getProductMovements } from '@/features/products/queries';
 import { requireOrg } from '@/lib/auth';
 import { param, type SearchParams } from '@/lib/list';
@@ -18,6 +19,7 @@ const TABS = [
   { key: 'details', label: 'Details' },
   { key: 'units', label: 'Units & packaging' },
   { key: 'stock', label: 'Stock' },
+  { key: 'manufacturing', label: 'Manufacturing' },
   { key: 'history', label: 'History' },
 ] as const;
 type Tab = (typeof TABS)[number]['key'];
@@ -148,6 +150,14 @@ export default async function ProductPage({
             warehouses={active.warehouses}
             avgCost={p.avg_cost ?? 0}
             trackInventory={p.track_inventory}
+          />
+        )}
+        {tab === 'manufacturing' && (
+          <ProductManufacturingPanel
+            orgSlug={orgSlug}
+            productId={productId}
+            trackInventory={p.track_inventory}
+            baseCode={p.base_unit_code ?? ''}
           />
         )}
         {tab === 'history' && (

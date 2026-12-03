@@ -1530,6 +1530,296 @@ export type Database = {
           },
         ];
       };
+      production_order_costs: {
+        Row: {
+          amount: number;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          id: string;
+          line_no: number;
+          order_id: string;
+          organization_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          created_by?: string | null;
+          description: string;
+          id?: string;
+          line_no: number;
+          order_id: string;
+          organization_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          line_no?: number;
+          order_id?: string;
+          organization_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'production_order_costs_organization_id_order_id_fkey';
+            columns: ['organization_id', 'order_id'];
+            isOneToOne: false;
+            referencedRelation: 'production_order_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_order_costs_organization_id_order_id_fkey';
+            columns: ['organization_id', 'order_id'];
+            isOneToOne: false;
+            referencedRelation: 'production_orders';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      production_order_lines: {
+        Row: {
+          cost: number | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          line_no: number;
+          order_id: string;
+          organization_id: string;
+          planned_qty: number | null;
+          product_id: string;
+          qty: number;
+          qty_base: number;
+          unit_cost: number | null;
+          unit_factor: number;
+          unit_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cost?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          line_no: number;
+          order_id: string;
+          organization_id: string;
+          planned_qty?: number | null;
+          product_id: string;
+          qty: number;
+          qty_base: number;
+          unit_cost?: number | null;
+          unit_factor: number;
+          unit_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          cost?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          line_no?: number;
+          order_id?: string;
+          organization_id?: string;
+          planned_qty?: number | null;
+          product_id?: string;
+          qty?: number;
+          qty_base?: number;
+          unit_cost?: number | null;
+          unit_factor?: number;
+          unit_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'production_order_lines_organization_id_order_id_fkey';
+            columns: ['organization_id', 'order_id'];
+            isOneToOne: false;
+            referencedRelation: 'production_order_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_order_lines_organization_id_order_id_fkey';
+            columns: ['organization_id', 'order_id'];
+            isOneToOne: false;
+            referencedRelation: 'production_orders';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_order_lines_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_order_lines_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_order_lines_organization_id_unit_id_fkey';
+            columns: ['organization_id', 'unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'units';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      production_orders: {
+        Row: {
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          doc_date: string;
+          extra_cost: number;
+          id: string;
+          material_cost: number | null;
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          output_qty: number;
+          output_unit_id: string;
+          product_id: string;
+          qty_base: number;
+          recipe_id: string;
+          reverse_date: string | null;
+          reverse_reason: string | null;
+          reversed_at: string | null;
+          reversed_by: string | null;
+          status: Database['public']['Enums']['production_status'];
+          total_cost: number | null;
+          unit_cost: number | null;
+          unit_factor: number;
+          updated_at: string;
+          updated_by: string | null;
+          warehouse_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          doc_date: string;
+          extra_cost?: number;
+          id?: string;
+          material_cost?: number | null;
+          notes?: string | null;
+          number?: string | null;
+          organization_id: string;
+          output_qty: number;
+          output_unit_id: string;
+          product_id: string;
+          qty_base: number;
+          recipe_id: string;
+          reverse_date?: string | null;
+          reverse_reason?: string | null;
+          reversed_at?: string | null;
+          reversed_by?: string | null;
+          status?: Database['public']['Enums']['production_status'];
+          total_cost?: number | null;
+          unit_cost?: number | null;
+          unit_factor: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          warehouse_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          doc_date?: string;
+          extra_cost?: number;
+          id?: string;
+          material_cost?: number | null;
+          notes?: string | null;
+          number?: string | null;
+          organization_id?: string;
+          output_qty?: number;
+          output_unit_id?: string;
+          product_id?: string;
+          qty_base?: number;
+          recipe_id?: string;
+          reverse_date?: string | null;
+          reverse_reason?: string | null;
+          reversed_at?: string | null;
+          reversed_by?: string | null;
+          status?: Database['public']['Enums']['production_status'];
+          total_cost?: number | null;
+          unit_cost?: number | null;
+          unit_factor?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          warehouse_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'production_orders_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_output_unit_id_fkey';
+            columns: ['organization_id', 'output_unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'units';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_recipe_id_fkey';
+            columns: ['organization_id', 'recipe_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipe_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_recipe_id_fkey';
+            columns: ['organization_id', 'recipe_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipes';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_warehouse_id_fkey';
+            columns: ['organization_id', 'warehouse_id'];
+            isOneToOne: false;
+            referencedRelation: 'warehouses';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       products: {
         Row: {
           archived_at: string | null;
@@ -1681,6 +1971,178 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'organizations';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      recipe_lines: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          line_no: number;
+          notes: string | null;
+          organization_id: string;
+          product_id: string;
+          qty: number;
+          qty_base: number;
+          recipe_id: string;
+          unit_factor: number;
+          unit_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          wastage_pct: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          line_no: number;
+          notes?: string | null;
+          organization_id: string;
+          product_id: string;
+          qty: number;
+          qty_base: number;
+          recipe_id: string;
+          unit_factor: number;
+          unit_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          wastage_pct?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          line_no?: number;
+          notes?: string | null;
+          organization_id?: string;
+          product_id?: string;
+          qty?: number;
+          qty_base?: number;
+          recipe_id?: string;
+          unit_factor?: number;
+          unit_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          wastage_pct?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'recipe_lines_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recipe_lines_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recipe_lines_organization_id_recipe_id_fkey';
+            columns: ['organization_id', 'recipe_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipe_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recipe_lines_organization_id_recipe_id_fkey';
+            columns: ['organization_id', 'recipe_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipes';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recipe_lines_organization_id_unit_id_fkey';
+            columns: ['organization_id', 'unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'units';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      recipes: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_active: boolean;
+          notes: string | null;
+          organization_id: string;
+          output_factor: number;
+          output_qty: number;
+          output_qty_base: number;
+          output_unit_id: string;
+          product_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          notes?: string | null;
+          organization_id: string;
+          output_factor: number;
+          output_qty: number;
+          output_qty_base: number;
+          output_unit_id: string;
+          product_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          notes?: string | null;
+          organization_id?: string;
+          output_factor?: number;
+          output_qty?: number;
+          output_qty_base?: number;
+          output_unit_id?: string;
+          product_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'recipes_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'recipes_organization_id_output_unit_id_fkey';
+            columns: ['organization_id', 'output_unit_id'];
+            isOneToOne: false;
+            referencedRelation: 'units';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recipes_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recipes_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
           },
         ];
       };
@@ -2249,6 +2711,124 @@ export type Database = {
           },
         ];
       };
+      production_order_list: {
+        Row: {
+          completed_at: string | null;
+          created_at: string;
+          doc_date: string;
+          extra_cost: number;
+          id: string;
+          material_cost: number | null;
+          materials: string | null;
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          output_qty: number;
+          product_id: string;
+          product_name: string;
+          qty_base: number;
+          recipe_id: string;
+          recipe_version: number;
+          reversed_at: string | null;
+          sku: string | null;
+          status: Database['public']['Enums']['production_status'];
+          total_cost: number | null;
+          unit_code: string | null;
+          unit_cost: number | null;
+          warehouse_id: string;
+          warehouse_name: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'production_orders_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_recipe_id_fkey';
+            columns: ['organization_id', 'recipe_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipe_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_recipe_id_fkey';
+            columns: ['organization_id', 'recipe_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipes';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'production_orders_organization_id_warehouse_id_fkey';
+            columns: ['organization_id', 'warehouse_id'];
+            isOneToOne: false;
+            referencedRelation: 'warehouses';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      recipe_list: {
+        Row: {
+          base_unit_code: string | null;
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          material_count: number | null;
+          materials: string | null;
+          notes: string | null;
+          organization_id: string;
+          output_qty: number;
+          output_qty_base: number;
+          product_id: string;
+          product_name: string;
+          sku: string | null;
+          times_used: number | null;
+          unit_code: string | null;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'recipes_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'recipes_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'product_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recipes_organization_id_product_id_fkey';
+            columns: ['organization_id', 'product_id'];
+            isOneToOne: false;
+            referencedRelation: 'products';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       stock_movement_list: {
         Row: {
           base_unit_code: string | null;
@@ -2413,7 +2993,12 @@ export type Database = {
       };
       admin_assert: { Args: Record<PropertyKey, never>; Returns: undefined };
       admin_create_organization: {
-        Args: { p_name: string; p_owner_email: string; p_plan_id?: string; p_slug: string };
+        Args: {
+          p_name: string;
+          p_owner_email: string;
+          p_plan_id?: string;
+          p_slug: string;
+        };
         Returns: {
           address: NonNullable<Json>;
           allow_negative_stock: boolean;
@@ -2536,7 +3121,10 @@ export type Database = {
         };
       };
       admin_set_org_status: {
-        Args: { p_org_id: string; p_status: Database['public']['Enums']['org_status'] };
+        Args: {
+          p_org_id: string;
+          p_status: Database['public']['Enums']['org_status'];
+        };
         Returns: {
           address: NonNullable<Json>;
           allow_negative_stock: boolean;
@@ -2637,10 +3225,49 @@ export type Database = {
         Returns: number;
       };
       assert_invoice_role: {
-        Args: { p_kind: Database['public']['Enums']['invoice_kind']; p_org_id: string };
+        Args: {
+          p_kind: Database['public']['Enums']['invoice_kind'];
+          p_org_id: string;
+        };
         Returns: undefined;
       };
-      assert_period_open: { Args: { p_date: string; p_org_id: string }; Returns: undefined };
+      assert_period_open: {
+        Args: { p_date: string; p_org_id: string };
+        Returns: undefined;
+      };
+      assert_stock_product: {
+        Args: { p_org_id: string; p_product_id: string; p_what: string };
+        Returns: {
+          archived_at: string | null;
+          barcode: string | null;
+          base_unit_id: string;
+          brand_id: string | null;
+          category_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          hs_code_id: string | null;
+          id: string;
+          image_path: string | null;
+          name: string;
+          organization_id: string;
+          purchase_rate: number;
+          reorder_level: number;
+          retail_price: number | null;
+          sale_rate: number;
+          sku: string;
+          tax_category: Database['public']['Enums']['tax_category'];
+          track_inventory: boolean;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'products';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       assert_stock_role: { Args: { p_org_id: string }; Returns: undefined };
       attach_tenant_triggers: {
         Args: { p_redact?: string[]; p_table: unknown };
@@ -2695,7 +3322,10 @@ export type Database = {
         };
       };
       change_member_role: {
-        Args: { p_member_id: string; p_role: Database['public']['Enums']['org_role'] };
+        Args: {
+          p_member_id: string;
+          p_role: Database['public']['Enums']['org_role'];
+        };
         Returns: {
           created_at: string;
           created_by: string | null;
@@ -2772,6 +3402,44 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'accounting_periods';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      complete_production: {
+        Args: { p_order_id: string };
+        Returns: {
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          doc_date: string;
+          extra_cost: number;
+          id: string;
+          material_cost: number | null;
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          output_qty: number;
+          output_unit_id: string;
+          product_id: string;
+          qty_base: number;
+          recipe_id: string;
+          reverse_date: string | null;
+          reverse_reason: string | null;
+          reversed_at: string | null;
+          reversed_by: string | null;
+          status: Database['public']['Enums']['production_status'];
+          total_cost: number | null;
+          unit_cost: number | null;
+          unit_factor: number;
+          updated_at: string;
+          updated_by: string | null;
+          warehouse_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'production_orders';
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -2950,7 +3618,14 @@ export type Database = {
           sales: number;
         }[];
       };
-      delete_invoice_draft: { Args: { p_invoice_id: string }; Returns: undefined };
+      delete_invoice_draft: {
+        Args: { p_invoice_id: string };
+        Returns: undefined;
+      };
+      delete_production_draft: {
+        Args: { p_order_id: string };
+        Returns: undefined;
+      };
       einvoice_token_status: {
         Args: { p_org_id: string };
         Returns: {
@@ -2959,7 +3634,10 @@ export type Database = {
           updated_at: string;
         }[];
       };
-      fiscal_year_of: { Args: { p_date: string; p_start_month: number }; Returns: number };
+      fiscal_year_of: {
+        Args: { p_date: string; p_start_month: number };
+        Returns: number;
+      };
       get_invitation_preview: {
         Args: { p_token: string };
         Returns: {
@@ -2970,7 +3648,10 @@ export type Database = {
         }[];
       };
       has_org_role: {
-        Args: { p_org_id: string; p_roles: Database['public']['Enums']['org_role'][] };
+        Args: {
+          p_org_id: string;
+          p_roles: Database['public']['Enums']['org_role'][];
+        };
         Returns: boolean;
       };
       import_products: {
@@ -3013,10 +3694,16 @@ export type Database = {
         Returns: string;
       };
       is_org_member: {
-        Args: { p_min_role?: Database['public']['Enums']['org_role']; p_org_id: string };
+        Args: {
+          p_min_role?: Database['public']['Enums']['org_role'];
+          p_org_id: string;
+        };
         Returns: boolean;
       };
-      is_period_closed: { Args: { p_date: string; p_org_id: string }; Returns: boolean };
+      is_period_closed: {
+        Args: { p_date: string; p_org_id: string };
+        Returns: boolean;
+      };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       member_org_ids: {
         Args: { p_min_role?: Database['public']['Enums']['org_role'] };
@@ -3082,7 +3769,10 @@ export type Database = {
           user_id: string;
         }[];
       };
-      org_role_rank: { Args: { p_role: Database['public']['Enums']['org_role'] }; Returns: number };
+      org_role_rank: {
+        Args: { p_role: Database['public']['Enums']['org_role'] };
+        Returns: number;
+      };
       org_today: { Args: { p_org_id: string }; Returns: string };
       party_aging: {
         Args: {
@@ -3123,7 +3813,10 @@ export type Database = {
         Args: { p_direction: Database['public']['Enums']['payment_direction'] };
         Returns: string;
       };
-      period_figures: { Args: { p_month: string; p_org_id: string }; Returns: Json };
+      period_figures: {
+        Args: { p_month: string; p_org_id: string };
+        Returns: Json;
+      };
       period_overview: {
         Args: { p_months?: number; p_org_id: string };
         Returns: {
@@ -3202,6 +3895,35 @@ export type Database = {
           p_unit_id: string;
         };
         Returns: Json;
+      };
+      product_unit_factor: {
+        Args: { p_product_id: string; p_unit_id: string };
+        Returns: number;
+      };
+      product_where_used: {
+        Args: { p_product_id: string };
+        Returns: {
+          consumed_base: number;
+          is_active: boolean;
+          output_qty: number;
+          output_unit_code: string;
+          product_id: string;
+          product_name: string;
+          qty: number;
+          recipe_id: string;
+          sku: string;
+          unit_code: string;
+          version: number;
+        }[];
+      };
+      recipe_scaled_qty: {
+        Args: {
+          p_line_qty: number;
+          p_order_output_base: number;
+          p_recipe_output_base: number;
+          p_wastage_pct: number;
+        };
+        Returns: number;
       };
       record_einvoice_result: {
         Args: {
@@ -3339,7 +4061,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      refresh_invoice_totals: { Args: { p_invoice_id: string }; Returns: undefined };
+      refresh_invoice_totals: {
+        Args: { p_invoice_id: string };
+        Returns: undefined;
+      };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
       reopen_period: {
         Args: { p_month: string; p_org_id: string; p_reason: string };
@@ -3369,8 +4094,41 @@ export type Database = {
       };
       report_assert_member: { Args: { p_org_id: string }; Returns: undefined };
       report_can_view_cost: { Args: { p_org_id: string }; Returns: boolean };
+      report_materials_consumed: {
+        Args: { p_from: string; p_org_id: string; p_to: string };
+        Returns: {
+          cost: number;
+          name: string;
+          orders: number;
+          product_id: string;
+          qty: number;
+          sku: string;
+          unit: string;
+          used_in: string;
+        }[];
+      };
+      report_production: {
+        Args: { p_from: string; p_org_id: string; p_to: string };
+        Returns: {
+          avg_unit_cost: number;
+          extra_cost: number;
+          material_cost: number;
+          name: string;
+          orders: number;
+          product_id: string;
+          qty: number;
+          sku: string;
+          total_cost: number;
+          unit: string;
+        }[];
+      };
       report_sales_tax_detail: {
-        Args: { p_from: string; p_org_id: string; p_side: string; p_to: string };
+        Args: {
+          p_from: string;
+          p_org_id: string;
+          p_side: string;
+          p_to: string;
+        };
         Returns: {
           doc_date: string;
           fbr_invoice_number: string;
@@ -3421,7 +4179,12 @@ export type Database = {
         }[];
       };
       report_stock_movement: {
-        Args: { p_from: string; p_org_id: string; p_to: string; p_warehouse_id?: string };
+        Args: {
+          p_from: string;
+          p_org_id: string;
+          p_to: string;
+          p_warehouse_id?: string;
+        };
         Returns: {
           closing: number;
           closing_value: number;
@@ -3449,7 +4212,13 @@ export type Database = {
         }[];
       };
       report_trade: {
-        Args: { p_from: string; p_group: string; p_org_id: string; p_side: string; p_to: string };
+        Args: {
+          p_from: string;
+          p_group: string;
+          p_org_id: string;
+          p_side: string;
+          p_to: string;
+        };
         Returns: {
           cost: number;
           doc_count: number;
@@ -3466,7 +4235,12 @@ export type Database = {
         }[];
       };
       report_trade_lines: {
-        Args: { p_from: string; p_org_id: string; p_side: string; p_to: string };
+        Args: {
+          p_from: string;
+          p_org_id: string;
+          p_side: string;
+          p_to: string;
+        };
         Returns: {
           category_id: string;
           cost: number;
@@ -3534,12 +4308,56 @@ export type Database = {
           unit_id: string;
         }[];
       };
-      revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      reverse_production: {
+        Args: { p_order_id: string; p_reason: string };
+        Returns: {
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          doc_date: string;
+          extra_cost: number;
+          id: string;
+          material_cost: number | null;
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          output_qty: number;
+          output_unit_id: string;
+          product_id: string;
+          qty_base: number;
+          recipe_id: string;
+          reverse_date: string | null;
+          reverse_reason: string | null;
+          reversed_at: string | null;
+          reversed_by: string | null;
+          status: Database['public']['Enums']['production_status'];
+          total_cost: number | null;
+          unit_cost: number | null;
+          unit_factor: number;
+          updated_at: string;
+          updated_by: string | null;
+          warehouse_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'production_orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      revoke_invitation: {
+        Args: { p_invitation_id: string };
+        Returns: undefined;
+      };
       role_org_ids: {
         Args: { p_roles: Database['public']['Enums']['org_role'][] };
         Returns: string[];
       };
-      save_document_settings: { Args: { p: Json; p_org_id: string }; Returns: Json };
+      save_document_settings: {
+        Args: { p: Json; p_org_id: string };
+        Returns: Json;
+      };
       save_einvoice_settings: {
         Args: {
           p_auto_submit?: boolean;
@@ -3613,15 +4431,113 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      save_production_order: {
+        Args: { p: Json };
+        Returns: {
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          doc_date: string;
+          extra_cost: number;
+          id: string;
+          material_cost: number | null;
+          notes: string | null;
+          number: string | null;
+          organization_id: string;
+          output_qty: number;
+          output_unit_id: string;
+          product_id: string;
+          qty_base: number;
+          recipe_id: string;
+          reverse_date: string | null;
+          reverse_reason: string | null;
+          reversed_at: string | null;
+          reversed_by: string | null;
+          status: Database['public']['Enums']['production_status'];
+          total_cost: number | null;
+          unit_cost: number | null;
+          unit_factor: number;
+          updated_at: string;
+          updated_by: string | null;
+          warehouse_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'production_orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      save_recipe: {
+        Args: { p: Json };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_active: boolean;
+          notes: string | null;
+          organization_id: string;
+          output_factor: number;
+          output_qty: number;
+          output_qty_base: number;
+          output_unit_id: string;
+          product_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'recipes';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       seed_default_taxes: {
-        Args: { p_further_rate: number; p_org_id: string; p_sales_rate: number };
+        Args: {
+          p_further_rate: number;
+          p_org_id: string;
+          p_sales_rate: number;
+        };
         Returns: undefined;
       };
-      seed_organization_defaults: { Args: { p_org_id: string }; Returns: undefined };
-      set_active_organization: { Args: { p_org_id: string }; Returns: undefined };
+      seed_organization_defaults: {
+        Args: { p_org_id: string };
+        Returns: undefined;
+      };
+      set_active_organization: {
+        Args: { p_org_id: string };
+        Returns: undefined;
+      };
       set_einvoice_token: {
         Args: { p_environment: string; p_org_id: string; p_token: string };
         Returns: undefined;
+      };
+      set_recipe_active: {
+        Args: { p_active: boolean; p_recipe_id: string };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_active: boolean;
+          notes: string | null;
+          organization_id: string;
+          output_factor: number;
+          output_qty: number;
+          output_qty_base: number;
+          output_unit_id: string;
+          product_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'recipes';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       shares_org_with: { Args: { p_user_id: string }; Returns: boolean };
       storage_org_id: { Args: { p_name: string }; Returns: string };
@@ -3684,7 +4600,12 @@ export type Database = {
         };
       };
       weighted_average_cost: {
-        Args: { p_in_cost: number; p_in_qty: number; p_old_avg: number; p_old_qty: number };
+        Args: {
+          p_in_cost: number;
+          p_in_qty: number;
+          p_old_avg: number;
+          p_old_qty: number;
+        };
         Returns: number;
       };
       write_invoice_line: {
@@ -3748,6 +4669,7 @@ export type Database = {
       payment_method: 'cash' | 'bank_transfer' | 'cheque' | 'online' | 'card' | 'other';
       payment_status: 'posted' | 'void';
       period_status: 'open' | 'closed';
+      production_status: 'draft' | 'completed' | 'reversed';
       stock_movement_type:
         | 'opening'
         | 'adjustment'
@@ -3756,7 +4678,9 @@ export type Database = {
         | 'purchase'
         | 'purchase_return'
         | 'sale'
-        | 'sale_return';
+        | 'sale_return'
+        | 'production_in'
+        | 'production_out';
       tax_applies_to: 'sales' | 'purchases' | 'both';
       tax_category: 'standard' | 'reduced' | 'exempt' | 'zero_rated' | 'fixed_per_unit';
       tax_kind: 'percentage' | 'per_unit';
@@ -3783,7 +4707,9 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
@@ -3806,7 +4732,9 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
@@ -3828,7 +4756,9 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
@@ -3850,7 +4780,9 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -3864,7 +4796,9 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
@@ -3885,6 +4819,7 @@ export const Constants = {
       payment_method: ['cash', 'bank_transfer', 'cheque', 'online', 'card', 'other'],
       payment_status: ['posted', 'void'],
       period_status: ['open', 'closed'],
+      production_status: ['draft', 'completed', 'reversed'],
       stock_movement_type: [
         'opening',
         'adjustment',
@@ -3894,6 +4829,8 @@ export const Constants = {
         'purchase_return',
         'sale',
         'sale_return',
+        'production_in',
+        'production_out',
       ],
       tax_applies_to: ['sales', 'purchases', 'both'],
       tax_category: ['standard', 'reduced', 'exempt', 'zero_rated', 'fixed_per_unit'],

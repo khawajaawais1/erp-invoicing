@@ -20,12 +20,16 @@ export const ENTITY_LABELS: Record<string, string> = {
   invitations: 'Invitation',
   accounting_periods: 'Month',
   einvoice_settings: 'FBR settings',
+  recipes: 'Recipe',
+  production_orders: 'Production order',
 };
 
 /** Tables offered in the filter, most useful first. */
 export const ENTITY_FILTER = [
   'invoices',
   'payments',
+  'production_orders',
+  'recipes',
   'products',
   'parties',
   'stock_movements',

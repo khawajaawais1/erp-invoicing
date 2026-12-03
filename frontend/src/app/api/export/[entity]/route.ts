@@ -6,6 +6,7 @@ import {
   INVOICE_STATUS_LABELS,
   MOVEMENT_LABELS,
   PAYMENT_METHOD_LABELS,
+  PRODUCTION_STATUS_LABELS,
   TAX_CATEGORY_LABELS,
   can,
   type InvoiceKind,
@@ -19,6 +20,7 @@ import { partyListQuery } from '@/features/parties/queries';
 import { movementListQuery, stockListQuery } from '@/features/inventory/queries';
 import { invoiceListQuery } from '@/features/invoices/queries';
 import { partyAging, partyStatement, paymentListQuery } from '@/features/payments/queries';
+import { productionList } from '@/features/manufacturing/queries';
 
 const ENTITIES = [
   'products',
@@ -28,6 +30,7 @@ const ENTITIES = [
   'movements',
   'invoices',
   'payments',
+  'production',
   'aging',
   'statement',
   'template',
@@ -240,6 +243,35 @@ export async function GET(
           headers,
           data,
         );
+      }
+
+      case 'production': {
+        const { rows } = await productionList(org, sp, { paged: false, limit: LIMIT });
+        const headers = [
+          'Number',
+          'Date',
+          'SKU',
+          'Product',
+          'Quantity',
+          'Unit',
+          'Warehouse',
+          'Materials',
+          'Status',
+          ...(cost ? ['Material cost', 'Extra costs', 'Total cost', 'Cost per base unit'] : []),
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.number,
+          r.doc_date,
+          r.sku,
+          r.product_name,
+          r.output_qty,
+          r.unit_code,
+          r.warehouse_name,
+          r.materials,
+          PRODUCTION_STATUS_LABELS[r.status],
+          ...(cost ? [r.material_cost, r.extra_cost, r.total_cost, r.unit_cost] : []),
+        ]);
+        return await fileResponse(format, 'production', headers, data);
       }
 
       case 'aging': {

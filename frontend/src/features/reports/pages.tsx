@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {
   BarChart3,
   Boxes,
+  Factory,
   FileSpreadsheet,
   Landmark,
   Receipt,
@@ -17,6 +18,8 @@ import { ReportFilters } from './components/report-filters';
 import { ReportTable } from './components/report-table';
 import { reportContext } from './context';
 import {
+  materialsConsumed,
+  productionReport,
   salesTaxDetail,
   salesTaxSummary,
   slowMoving,
@@ -104,6 +107,12 @@ const REPORTS = [
     icon: Boxes,
     title: 'Stock',
     text: 'Valuation as of any date, movement summary and slow-moving items.',
+  },
+  {
+    href: 'reports/production',
+    icon: Factory,
+    title: 'Production',
+    text: 'What was made and what it cost, and which materials were used where.',
   },
   {
     href: 'reports/withholding',
@@ -448,6 +457,43 @@ export async function WithholdingPage({ orgSlug, sp }: { orgSlug: string; sp: Se
         exportHref={`/api/export/report?${qs({ org: c.org.id, name: `withholding-${side}`, from: c.range.from, to: c.range.to })}`}
       />
       <ReportTable report={report} fmt={c.fmt} showCost={c.showCost} />
+    </>
+  );
+}
+
+export async function ProductionReportPage({ orgSlug, sp }: { orgSlug: string; sp: SearchParams }) {
+  const c = await reportContext(orgSlug, sp);
+  const view = param(sp, 'view') === 'materials' ? 'materials' : 'products';
+  const report =
+    view === 'materials'
+      ? await materialsConsumed(c.org.id, c.range.from, c.range.to, c.org.slug)
+      : await productionReport(c.org.id, c.range.from, c.range.to, c.org.slug);
+  const base = `/${c.org.slug}/reports/production`;
+  const keep = qs({ preset: param(sp, 'preset'), from: param(sp, 'from'), to: param(sp, 'to') });
+  const period = `${c.fmt.date(c.range.from)} – ${c.fmt.date(c.range.to)}`;
+  return (
+    <>
+      <PageHeader title="Production report" description={period} />
+      <PrintHeader org={c.legalName} title={report.title} period={period} />
+      <SubNav
+        current={view}
+        items={[
+          { key: 'products', label: 'Products made', href: `${base}${keep ? `?${keep}` : ''}` },
+          {
+            key: 'materials',
+            label: 'Materials consumed',
+            href: `${base}?view=materials${keep ? `&${keep}` : ''}`,
+          },
+        ]}
+      />
+      <ReportFilters
+        preset={c.range.preset}
+        from={c.range.from}
+        to={c.range.to}
+        exportHref={`/api/export/report?${qs({ org: c.org.id, name: view === 'materials' ? 'materials-consumed' : 'production', from: c.range.from, to: c.range.to })}`}
+      />
+      <ReportTable report={report} fmt={c.fmt} showCost={c.showCost} />
+      {report.note && <p className="mt-3 text-xs text-muted-foreground">{report.note}</p>}
     </>
   );
 }
