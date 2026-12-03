@@ -132,20 +132,12 @@ export async function ActivityPage({ orgSlug, sp }: { orgSlug: string; sp: Searc
                     </Badge>
                     <span>
                       {what}
-                      {a.label &&
-                        (href ? (
-                          <>
-                            {' '}
-                            <Link href={href} className="font-mono text-primary hover:underline">
-                              {a.label}
-                            </Link>
-                          </>
-                        ) : (
-                          <>
-                            {' '}
-                            <span className="font-mono">{a.label}</span>
-                          </>
-                        ))}
+                      {a.label && (
+                        <>
+                          {' '}
+                          <span className="font-mono">{a.label}</span>
+                        </>
+                      )}
                     </span>
                     {a.action === 'update' && a.changed_columns.length > 0 && (
                       <span className="text-xs text-muted-foreground">
@@ -154,6 +146,14 @@ export async function ActivityPage({ orgSlug, sp }: { orgSlug: string; sp: Searc
                       </span>
                     )}
                   </summary>
+                  {href && (
+                    <Link
+                      href={href}
+                      className="mt-2 inline-block text-xs text-primary hover:underline"
+                    >
+                      Open {what.toLowerCase()} {a.label}
+                    </Link>
+                  )}
                   {rows.length > 0 && (
                     <div className="mt-2 overflow-x-auto">
                       <table className="w-full text-xs" aria-label="Changes">

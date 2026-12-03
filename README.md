@@ -4,7 +4,8 @@ Multi-tenant invoicing, inventory and tax-compliance web app built with **Next.j
 **Supabase** (Postgres + RLS) and **TypeScript**. Runs entirely on the **Vercel Hobby** and
 **Supabase Free** tiers.
 
-> Architecture, conventions, decisions and status live in [`super.md`](./super.md).
+> Architecture, conventions, decisions and status live in [`super.md`](./super.md). Running it in production
+> (deploys, monitoring, backups, restore, secrets, incidents): [`docs/runbook.md`](./docs/runbook.md).
 
 ## Contents
 
@@ -103,11 +104,17 @@ key with `NEXT_PUBLIC_`.
 
 ## Testing
 
-| Layer      | Tool       | Command         | Notes                                                                                              |
-| ---------- | ---------- | --------------- | -------------------------------------------------------------------------------------------------- |
-| Unit       | Vitest     | `pnpm test`     | `packages/shared` + `frontend`                                                                     |
-| Database   | pgTAP      | `pnpm db:test`  | Proves tenant isolation and RLS, role rules, invitations, gap-free numbering, audit                |
-| End-to-end | Playwright | `pnpm test:e2e` | Needs `pnpm db:start` (seeded). Run `pnpm --filter frontend exec playwright install chromium` once |
+| Layer         | Tool       | Command                    | Notes                                                                                               |
+| ------------- | ---------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
+| Unit          | Vitest     | `pnpm test`                | `packages/shared` + `frontend`                                                                      |
+| Database      | pgTAP      | `pnpm db:test`             | Tenant isolation, roles, numbering, tax parity, posting, payments, reports, closing, security sweep |
+| End-to-end    | Playwright | `pnpm test:e2e`            | Needs `pnpm db:start` (seeded). Run `pnpm --filter frontend exec playwright install chromium` once  |
+| Accessibility | axe-core   | (in e2e)                   | WCAG 2.1 A/AA scan of 25 screens in light and dark mode                                             |
+| Restore drill | bash       | `scripts/restore-drill.sh` | Dump → fresh Postgres → compares every table; see the runbook                                       |
+
+The e2e suite needs the mock FBR/email server (`node frontend/tests/e2e/mock-services.mjs`) and these app env vars:
+`AUTH_RATE_LIMIT_MULTIPLIER=5 RESEND_API_KEY=re_test EMAIL_FROM="Test <t@example.test>" RESEND_API_URL=http://127.0.0.1:4010
+FBR_API_BASE_URL=http://127.0.0.1:4010` (CI sets them).
 
 CI (`.github/workflows/ci.yml`) runs **quality** (format, lint, typecheck, unit tests, build),
 **database** (migrations + pgTAP on a real Supabase stack) and **e2e** on every push and PR.
@@ -184,7 +191,9 @@ schema and data, and stores the result as a workflow artifact for 30 days.
 
 1. Supabase → **Connect** → copy the **Session pooler** connection string (with your DB password).
 2. GitHub → Settings → Secrets and variables → Actions → add `SUPABASE_DB_URL`.
-3. To restore into a fresh project: `psql "$NEW_DB_URL" -f roles.sql -f schema.sql -f data.sql`.
+3. To restore into a fresh project, follow [`docs/runbook.md` → Restore a backup](./docs/runbook.md#restore-a-backup)
+   (it uses `SET session_replication_role = replica` for the data step). The procedure is rehearsed by
+   `scripts/restore-drill.sh`.
 
 Download artifacts regularly if you need longer retention.
 

@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-03 · **Current phase:** 7 — Monthly closing, activity, settings, platform admin ✅ (awaiting confirmation) · Phase 5 deferred · Phase 8 next
+**Last updated:** 2026-12-03 · **Current phase:** 8 — Hardening ✅ · all planned phases complete (Phase 5 deferred by owner)
 
 ---
 
@@ -255,6 +255,20 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
   `storage.objects.metadata.size`), `admin_set_org_status`, `admin_set_org_plan`, `admin_save_plan` (exactly one
   default), `admin_create_organization` (owner must already have an account), `admin_list_plans`.
 
+### Phase 8 (built) — hardening (0017)
+
+- **Set-based RLS.** Every policy that called `is_org_member(organization_id…)` / `has_org_role(organization_id…)` per row
+  now reads `organization_id = any((select public.member_org_ids(role))::uuid[])` or `…role_org_ids(roles)…`, evaluated
+  once per query (InitPlan). Same rules (active membership, active org, role rank/list). 53 policies rewritten by a
+  guarded migration; `170_security` fails if a per-row membership check ever comes back.
+- `invoice_list.is_overdue` joins the organization's time zone instead of calling `org_today()` per row;
+  `dashboard_summary` computes balances in one pass. `org_today` / `is_period_closed` are internal only now.
+- Indexes: `product_costs(organization_id)`, `payment_allocations(organization_id, payment_id)`. `created_by/updated_by`
+  FKs intentionally unindexed (only matter when an auth user is deleted).
+- Security sweep test (`170_security`): RLS on every table, `security_invoker` on every view, no anon privileges,
+  `search_path` pinned on every SECURITY DEFINER function, an allowlist of RPCs callable by anon (1) and signed-in
+  users (60), no per-row membership policies, FBR tokens unreadable, audit log not writable.
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -337,6 +351,12 @@ with the fixtures or the generated test is stale.
 | 6   | Reports & dashboard                                                                                    | ⏳     |
 | 7   | Monthly closing, audit UI, settings, super-admin panel                                                 | ✅     |
 | 8   | Hardening: e2e, performance, security review, seed, docs                                               | ⏳     |
+
+Phase 8 features: nonce-based CSP (`'strict-dynamic'`, no inline scripts; violations reported to `/api/csp-report`),
+browser error reporting (`/api/client-errors`, window errors + error boundaries + `global-error.tsx`), `/api/health` for an
+uptime monitor, Zod JIT disabled (no eval), accessibility fixes from an axe scan (accessible names include visible text,
+contrast of success/warning raised to ≥4.5:1, keyboard-scrollable report tables, no links inside `<summary>`), restore
+drill script, operations runbook (`docs/runbook.md`).
 
 Phase 7 features: Monthly records (every month since first activity: live figures, status, who closed/reopened and why,
 "figures differ from snapshot" warning, close/reopen dialogs for owner/admin with a drafts warning, Excel pack per month:
@@ -488,6 +508,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | FBR: sales credit note → FBR "Debit Note" with the original FBR number; purchases not reported                         | DI API v1.12 has only Sale Invoice / Debit Note; buyers don't report purchases                |
 | 2026-12-02 | FBR token readable only with the service role; results recorded only by the server                                     | Tokens never reach the browser; FBR stamps can't be forged                                    |
 | 2026-12-02 | Levies (e.g. petroleum levy) not sent to FBR; ST/FT/FED/ET mapped by tax code                                          | DI payload covers sales tax fields only                                                       |
+| 2026-12-03 | RLS via `member_org_ids()` / `role_org_ids()` arrays instead of per-row helper calls                                   | 100× faster lists at 50k+ rows (10 s → 0.1 s) with identical rules; Supabase-recommended      |
+| 2026-12-03 | Nonce CSP with `'strict-dynamic'`; every page dynamic (root layout reads headers)                                      | Blocks injected scripts; pages were already dynamic because of auth                           |
+| 2026-12-03 | Error monitoring via structured logs + `/api/client-errors` + `/api/health` (no third-party SaaS)                      | Free, no extra data processor; Sentry's free tier can be added later via the same hook        |
 | 2026-12-03 | Period lock via triggers on invoices / stock_movements / payments (P0010)                                              | Covers every write path (RPCs, imports, future code) without editing each function            |
 | 2026-12-03 | Closing allowed only after the month ends; reopening needs a reason; snapshot kept                                     | Matches return filing; audit trail of why the books changed                                   |
 | 2026-12-03 | Platform admin creates tenants only for existing accounts                                                              | No orphan orgs; owner signs up first, then gets the org                                       |
@@ -511,9 +534,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **394 pgTAP
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **403 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **38 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **44 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -521,7 +544,7 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 - Local test Postgres uses C collation (e.g. "n-Hexane" sorts after "Xylene"); Supabase uses a UTF-8 locale.
 - Supabase's built-in SMTP only reaches project team members → set up Resend on `mail.darsbrothers.com`, paste the 5
   templates, then add `SUPABASE_SERVICE_ROLE_KEY` on Vercel for invitation emails.
-- CSP still allows `'unsafe-inline'` scripts (Next bootstrap) → nonce-based CSP in Phase 8.
+- ~~CSP allowed `'unsafe-inline'` scripts~~ → nonce-based CSP since Phase 8.
 - Rate limiter is per serverless instance (Supabase Auth limits are authoritative).
 - Plan limits enforced: users, products, sales invoices per month (on posting). Storage limits later.
 - **FBR go-live checklist:** register as a DI user in IRIS, get the sandbox token, set org NTN/province/address, give every
@@ -542,10 +565,24 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   an intermittent dropped navigation. If a list filter ever "doesn't apply", apply the same change there.
 - Platform admins see tenants but can't open a tenant's data unless they are a member (by design); support access would be
   a separate, audited feature.
-- **Next:** Phase 8 — hardening: security review (RLS sweep, headers/CSP, rate limits, secrets), performance (indexes,
-  query plans on large data), accessibility pass, backups/restore drill, error monitoring, final docs.
+- Performance baseline (Phase 8, 60k invoices / 180k lines / 290k audit rows, local Postgres): invoice list 0.1 s,
+  dashboard 0.25 s, reports 0.2–0.45 s, monthly records 0.8 s, activity 0.9 s. Reproduce with `scripts/perf/load.sql` then `scripts/perf/bench.sql` on a local database before big changes.
+- Rate limits are in-memory per server instance (fine on Vercel Hobby); move to a shared store (e.g. Upstash free tier)
+  if the app is ever scaled to many instances.
+- **Next:** nothing scheduled. Candidates when needed: Phase 5 (vehicles/trips), FBR go-live, auth email templates via
+  Resend SMTP, data import for opening balances, WHT certificates report.
 
 ## 13. Changelog
+
+### Phase 8 — Hardening (2026-12-03)
+
+- Security: catalog sweep (no gaps found beyond `org_today`/`is_period_closed` being callable → revoked), nonce CSP +
+  violation reporting, secret scan (clean), API routes checked (all authenticate). Test `170_security` (9 assertions).
+- Performance: bulk-loaded 60k invoices; invoice list 10 s → 0.1 s, payments list 3.6 s → 0.02 s, dashboard 14 s →
+  0.25 s via set-based RLS (0017), view and dashboard rewrites, two indexes.
+- Accessibility: axe WCAG 2.1 AA scan of 25 screens (light + dark) now clean and kept as an e2e test.
+- Operations: restore drill (`scripts/restore-drill.sh`, passed on 577 MB in 35 s), `/api/health`, client error and CSP
+  reporting, `global-error.tsx`, `docs/runbook.md`.
 
 ### Phase 7 — Monthly closing, activity, document settings, platform admin (2026-12-03)
 

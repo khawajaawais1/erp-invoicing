@@ -84,11 +84,14 @@ export function CommandPalette() {
         onClick={() => {
           setOpen(true);
         }}
-        aria-label="Search (Ctrl+K)"
+        aria-keyshortcuts="Control+K"
       >
         <Search />
-        <span className="hidden sm:inline">Search…</span>
-        <kbd className="ml-auto hidden rounded border bg-muted px-1.5 font-mono text-[10px] sm:inline">
+        <span className="sr-only sm:not-sr-only">Search…</span>
+        <kbd
+          aria-hidden
+          className="ml-auto hidden rounded border bg-muted px-1.5 font-mono text-[10px] sm:inline"
+        >
           Ctrl K
         </kbd>
       </Button>

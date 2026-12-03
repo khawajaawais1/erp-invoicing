@@ -25,8 +25,9 @@
   --accent-foreground: oklch(0.25 0.05 255);
   --destructive: oklch(0.53 0.2 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.5 0.13 150);
-  --warning: oklch(0.62 0.15 70);
+  /* text-safe on white and on its 15% badge tint (≥4.5:1, checked in Phase 8) */
+  --success: oklch(0.45 0.12 150);
+  --warning: oklch(0.5 0.12 60);
   --border: oklch(0.91 0.005 260);
   --input: oklch(0.88 0.005 260);
   --ring: oklch(0.55 0.13 255);

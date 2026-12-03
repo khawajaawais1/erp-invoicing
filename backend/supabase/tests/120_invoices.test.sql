@@ -83,7 +83,7 @@ select (public.create_return_note(:'inv1', jsonb_build_array(jsonb_build_object(
   'originalLineId', (select id from public.invoice_lines where invoice_id = :'inv1'), 'qty', 1)), 'Leaking drum')).id as cn1 \gset
 select results_eq(format('select kind::text, status::text, grand_total from public.invoices where id = %L', :'cn1'),
   $$ values ('credit_note'::text, 'draft'::text, 82600.0000::numeric) $$, 'draft credit note for 1 drum at the original price and tax');
-select ok((select n.doc_date >= o.doc_date and n.doc_date = greatest(public.org_today(:'org'), o.doc_date)
+select ok((select n.doc_date >= o.doc_date and n.doc_date = greatest((now() at time zone 'Asia/Karachi')::date, o.doc_date)
             from public.invoices n join public.invoices o on o.id = n.original_invoice_id where n.id = :'cn1'),
   'credit note is dated today in the org time zone, never before its invoice');
 select lives_ok(format('select public.post_invoice(%L)', :'cn1'), 'credit note posts');
@@ -95,7 +95,8 @@ select throws_ok(format($$select public.create_return_note(%L, jsonb_build_array
 
 select lives_ok(format($$select public.cancel_invoice(%L, 'Customer cancelled')$$, :'inv1'), 'cancel issues a credit note for the rest');
 select is((select status::text from public.invoices where id = :'inv1'), 'cancelled', 'fully credited invoice is cancelled');
-select is(public.org_today(:'org'), (now() at time zone 'Asia/Karachi')::date, 'org_today uses the organization time zone');
+select is((select (now() at time zone o.timezone)::date from public.organizations o where o.id = :'org'), (now() at time zone 'Asia/Karachi')::date,
+  'documents are dated in the organization time zone');
 select is((select qty from public.stock_levels where product_id = :'tol'), 900.000000::numeric, 'all stock from the cancelled invoice is back');
 
 -- ---------- purchases

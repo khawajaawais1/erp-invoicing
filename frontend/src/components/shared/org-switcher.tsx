@@ -42,13 +42,13 @@ export function OrgSwitcher() {
           variant="ghost"
           className="h-9 max-w-40 min-w-0 gap-2 px-2 sm:max-w-64"
           disabled={pending}
-          aria-label="Switch organization"
         >
-          <Avatar className="size-6 rounded-md">
+          <Avatar className="size-6 rounded-md" aria-hidden>
             {org.logoUrl && <AvatarImage src={org.logoUrl} alt="" />}
             <AvatarFallback className="rounded-md text-[10px]">{initials(org.name)}</AvatarFallback>
           </Avatar>
           <span className="truncate font-medium">{org.name}</span>
+          <span className="sr-only">: switch organization</span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
       </DropdownMenuTrigger>

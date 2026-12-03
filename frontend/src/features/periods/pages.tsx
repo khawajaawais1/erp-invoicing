@@ -129,14 +129,10 @@ export async function PeriodsPage({ orgSlug }: { orgSlug: string }) {
                   ))}
                   <td className="px-3 py-2">
                     <div className="flex justify-end gap-1">
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="sm"
-                        aria-label={`Download ${label} records`}
-                      >
+                      <Button asChild variant="ghost" size="sm">
                         <a href={`/api/periods/pack?org=${org.id}&month=${p.period_month}`}>
-                          <Download /> Excel
+                          <Download aria-hidden /> Excel
+                          <span className="sr-only"> records for {label}</span>
                         </a>
                       </Button>
                       {manage && (

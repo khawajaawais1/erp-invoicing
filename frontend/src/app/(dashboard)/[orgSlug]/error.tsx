@@ -1,4 +1,5 @@
 'use client';
+import { reportClientError } from '@/lib/client-errors';
 import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,10 @@ export default function OrgError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    reportClientError(error, {
+      source: 'error-boundary',
+      ...(error.digest && { digest: error.digest }),
+    });
   }, [error]);
   return (
     <div

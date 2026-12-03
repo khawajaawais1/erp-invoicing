@@ -3018,6 +3018,10 @@ export type Database = {
       };
       is_period_closed: { Args: { p_date: string; p_org_id: string }; Returns: boolean };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      member_org_ids: {
+        Args: { p_min_role?: Database['public']['Enums']['org_role'] };
+        Returns: string[];
+      };
       my_organizations: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3531,6 +3535,10 @@ export type Database = {
         }[];
       };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      role_org_ids: {
+        Args: { p_roles: Database['public']['Enums']['org_role'][] };
+        Returns: string[];
+      };
       save_document_settings: { Args: { p: Json; p_org_id: string }; Returns: Json };
       save_einvoice_settings: {
         Args: {

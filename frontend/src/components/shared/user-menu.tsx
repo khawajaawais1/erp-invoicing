@@ -20,8 +20,9 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account menu">
-          <Avatar className="size-8">
+        <Button variant="ghost" size="icon" className="rounded-full">
+          <span className="sr-only">Account menu</span>
+          <Avatar className="size-8" aria-hidden>
             <AvatarFallback>{initials(user.fullName ?? user.email)}</AvatarFallback>
           </Avatar>
         </Button>

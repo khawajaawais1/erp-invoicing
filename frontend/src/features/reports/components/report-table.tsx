@@ -45,7 +45,12 @@ export function ReportTable({
       .map((c) => [c.key, report.rows.reduce((s, r) => s + Number(r[c.key] ?? 0), 0)]),
   );
   return (
-    <div className="overflow-x-auto rounded-lg border print:overflow-visible print:border-0">
+    <div
+      className="overflow-x-auto rounded-lg border print:overflow-visible print:border-0"
+      role="region"
+      aria-label={`${report.title} (scrolls sideways)`}
+      tabIndex={0}
+    >
       <table className="w-full text-sm print:text-xs" aria-label={report.title}>
         <thead>
           <tr className="border-b bg-muted/40 text-left text-muted-foreground">

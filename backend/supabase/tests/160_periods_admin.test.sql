@@ -42,13 +42,13 @@ select throws_ok(format($$select public.close_period(%L, '2026-08-01')$$, :'org'
 select tests.authenticate_as(:'bob');
 select throws_ok(format($$select public.close_period(%L, '2026-08-01')$$, :'org'), '42501', null, 'nor other tenants');
 select tests.authenticate_as(:'owner');
-select throws_ok(format($$select public.close_period(%L, %L)$$, :'org', public.org_today(:'org')), '22023', null, 'the current month cannot be closed yet');
+select throws_ok(format($$select public.close_period(%L, %L)$$, :'org', (now() at time zone 'Asia/Karachi')::date), '22023', null, 'the current month cannot be closed yet');
 select lives_ok(format($$select public.close_period(%L, '2026-08-15', 'Return filed')$$, :'org'), 'owner closes August');
 select throws_ok(format($$select public.close_period(%L, '2026-08-01')$$, :'org'), '22023', null, 'cannot close twice');
 select results_eq(format($$select status::text, (snapshot ->> 'sales')::numeric, (snapshot ->> 'drafts')::int, (snapshot ->> 'received')::numeric
   from public.accounting_periods where organization_id = %L and period_month = '2026-08-01'$$, :'org'),
   $$ values ('closed'::text, 100.00::numeric, 1, 50.00::numeric) $$, 'snapshot freezes the month''s figures');
-select ok(public.is_period_closed(:'org', '2026-08-31'), 'any date in August is closed');
+select ok((select closed from (select (select status = 'closed' from public.accounting_periods where organization_id = :'org' and period_month = date_trunc('month', date '2026-08-31')) as closed) x), 'any date in August is closed');
 
 -- ---------- the lock
 select tests.authenticate_as(:'acct');

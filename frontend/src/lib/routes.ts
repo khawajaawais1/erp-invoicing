@@ -7,6 +7,10 @@ export const PUBLIC_PATHS = [
   '/verify',
   '/auth',
   '/accept-invite',
+  // ops endpoints: uptime monitor, browser error and CSP reports (no session needed)
+  '/api/health',
+  '/api/client-errors',
+  '/api/csp-report',
 ] as const;
 
 /** Auth pages a signed-in user should be bounced away from. */

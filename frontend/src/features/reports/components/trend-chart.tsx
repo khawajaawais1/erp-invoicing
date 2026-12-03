@@ -185,6 +185,7 @@ export function TrendChart({
                     width={band}
                     height={plotH + PAD.bottom}
                     fill="transparent"
+                    role="img"
                     tabIndex={0}
                     aria-label={`${monthYear.format(new Date(`${d.month}T00:00:00Z`))}: sales ${full.format(d.sales)}, purchases ${full.format(d.purchases)}`}
                     onMouseEnter={() => {

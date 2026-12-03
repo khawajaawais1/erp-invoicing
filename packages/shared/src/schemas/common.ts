@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// No JIT compilation (it uses `new Function`): the app's CSP forbids eval, and validation
+// speed is irrelevant at form sizes. Applies wherever these schemas are imported.
+z.config({ jitless: true });
+
 /** Trimmed non-empty string. */
 export const requiredText = (max = 200) =>
   z

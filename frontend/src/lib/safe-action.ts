@@ -1,6 +1,5 @@
 import 'server-only';
 import { env } from '@/lib/env';
-import { headers } from 'next/headers';
 import type { z } from 'zod';
 import {
   appError,
@@ -14,6 +13,7 @@ import {
   type Result,
 } from '@erp/shared';
 import { errorFields, logger } from '@/lib/logger';
+import { clientIp } from '@/lib/client-ip';
 import { rateLimit } from '@/lib/rate-limit';
 import { createClient, type ServerSupabase } from '@/lib/supabase/server';
 
@@ -59,11 +59,6 @@ function zodFieldErrors(error: z.ZodError): Record<string, string[]> {
     (out[key] ??= []).push(issue.message);
   }
   return out;
-}
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? h.get('x-real-ip') ?? 'unknown';
 }
 
 async function run<T>(name: string, fn: () => Promise<T>): Promise<Result<T>> {
