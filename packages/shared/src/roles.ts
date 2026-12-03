@@ -5,14 +5,24 @@
  * Hierarchical roles (owner > admin > accountant > viewer) are compared by rank.
  * `sales` and `inventory` are *lateral* roles: they rank above viewer but are not
  * comparable to each other or to accountant — use {@link hasAnyRole} for them.
+ * `operations` may do whatever `inventory` OR `sales` may (mirrors `has_org_role` in 0021).
  */
-export const ORG_ROLES = ['owner', 'admin', 'accountant', 'sales', 'inventory', 'viewer'] as const;
+export const ORG_ROLES = [
+  'owner',
+  'admin',
+  'accountant',
+  'operations',
+  'sales',
+  'inventory',
+  'viewer',
+] as const;
 export type OrgRole = (typeof ORG_ROLES)[number];
 
 export const ROLE_RANK: Readonly<Record<OrgRole, number>> = {
   owner: 100,
   admin: 80,
   accountant: 60,
+  operations: 50,
   sales: 40,
   inventory: 40,
   viewer: 10,
@@ -22,9 +32,22 @@ export const ROLE_LABELS: Readonly<Record<OrgRole, string>> = {
   owner: 'Owner',
   admin: 'Admin',
   accountant: 'Accountant',
+  operations: 'Operations',
   sales: 'Sales',
   inventory: 'Inventory',
   viewer: 'Viewer',
+};
+
+/** One line per role, shown when inviting or changing a member. */
+export const ROLE_DESCRIPTIONS: Readonly<Record<OrgRole, string>> = {
+  owner: 'Everything, including deleting the company.',
+  admin: 'Everything except deleting the company or changing the owner.',
+  accountant: 'Invoices, payments, tax rules, reports and month closing.',
+  operations:
+    'Products, stock, purchases, sales invoices, manufacturing and deliveries. No payments, tax rules, users or settings.',
+  sales: 'Customers, quotations and sales invoices. Cannot see cost, profit or purchases.',
+  inventory: 'Products, stock, purchases, manufacturing and deliveries.',
+  viewer: 'Read-only. Cannot see cost, profit or purchases.',
 };
 
 /** True when `role` ranks at or above `min` in the hierarchy. */
@@ -36,7 +59,8 @@ export function hasMinRole(role: OrgRole | null | undefined, min: OrgRole): bool
 /** True when `role` is one of `allowed`. Owner and admin are always allowed. */
 export function hasAnyRole(role: OrgRole | null | undefined, allowed: readonly OrgRole[]): boolean {
   if (!role) return false;
-  return role === 'owner' || role === 'admin' || allowed.includes(role);
+  if (role === 'owner' || role === 'admin' || allowed.includes(role)) return true;
+  return role === 'operations' && (allowed.includes('inventory') || allowed.includes('sales'));
 }
 
 /**
@@ -49,19 +73,20 @@ export const CAPABILITIES = {
   'members.manage': ['owner', 'admin'],
   'settings.manage': ['owner', 'admin'],
   'tax.manage': ['owner', 'admin', 'accountant'],
-  'products.write': ['owner', 'admin', 'inventory'],
-  'masterData.write': ['owner', 'admin', 'inventory'],
-  'hsCodes.write': ['owner', 'admin', 'accountant', 'inventory'],
-  'stock.adjust': ['owner', 'admin', 'inventory'],
-  'production.write': ['owner', 'admin', 'inventory'],
-  'stock.viewCost': ['owner', 'admin', 'accountant', 'inventory'],
-  'parties.write': ['owner', 'admin', 'accountant', 'sales', 'inventory'],
-  'sales.write': ['owner', 'admin', 'accountant', 'sales'],
-  'sales.post': ['owner', 'admin', 'accountant', 'sales'],
-  'purchases.write': ['owner', 'admin', 'accountant', 'inventory'],
+  'products.write': ['owner', 'admin', 'operations', 'inventory'],
+  'masterData.write': ['owner', 'admin', 'operations', 'inventory'],
+  'hsCodes.write': ['owner', 'admin', 'accountant', 'operations', 'inventory'],
+  'stock.adjust': ['owner', 'admin', 'operations', 'inventory'],
+  'production.write': ['owner', 'admin', 'operations', 'inventory'],
+  'stock.viewCost': ['owner', 'admin', 'accountant', 'operations', 'inventory'],
+  'parties.write': ['owner', 'admin', 'accountant', 'operations', 'sales', 'inventory'],
+  'sales.write': ['owner', 'admin', 'accountant', 'operations', 'sales'],
+  'sales.post': ['owner', 'admin', 'accountant', 'operations', 'sales'],
+  'purchases.view': ['owner', 'admin', 'accountant', 'operations', 'inventory'],
+  'purchases.write': ['owner', 'admin', 'accountant', 'operations', 'inventory'],
   'payments.write': ['owner', 'admin', 'accountant'],
-  'vehicles.write': ['owner', 'admin', 'inventory'],
-  'reports.view': ['owner', 'admin', 'accountant', 'sales', 'inventory', 'viewer'],
+  'vehicles.write': ['owner', 'admin', 'operations', 'inventory'],
+  'reports.view': ['owner', 'admin', 'accountant', 'operations', 'sales', 'inventory', 'viewer'],
   'periods.close': ['owner', 'admin', 'accountant'],
   'periods.reopen': ['owner', 'admin'],
 } as const satisfies Record<string, readonly OrgRole[]>;

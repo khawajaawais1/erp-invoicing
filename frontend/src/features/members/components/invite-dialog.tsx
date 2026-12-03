@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Copy, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { z } from 'zod';
-import { assignableRoles, ROLE_LABELS } from '@erp/shared';
+import { assignableRoles, ROLE_DESCRIPTIONS, ROLE_LABELS } from '@erp/shared';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -141,6 +141,9 @@ export function InviteDialog() {
                   </option>
                 ))}
               </NativeSelect>
+              <p className="text-xs text-muted-foreground" aria-live="polite">
+                {ROLE_DESCRIPTIONS[form.watch('role')]}
+              </p>
             </FormField>
             <DialogFooter>
               <SubmitButton pending={isSubmitting}>Send invitation</SubmitButton>

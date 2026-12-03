@@ -7,6 +7,7 @@ import {
   MOVEMENT_LABELS,
   PAYMENT_METHOD_LABELS,
   PRODUCTION_STATUS_LABELS,
+  TRIP_STATUS_LABELS,
   TAX_CATEGORY_LABELS,
   can,
   type InvoiceKind,
@@ -21,6 +22,7 @@ import { movementListQuery, stockListQuery } from '@/features/inventory/queries'
 import { invoiceListQuery } from '@/features/invoices/queries';
 import { partyAging, partyStatement, paymentListQuery } from '@/features/payments/queries';
 import { productionList } from '@/features/manufacturing/queries';
+import { tripList } from '@/features/logistics/queries';
 
 const ENTITIES = [
   'products',
@@ -31,6 +33,7 @@ const ENTITIES = [
   'invoices',
   'payments',
   'production',
+  'trips',
   'aging',
   'statement',
   'template',
@@ -272,6 +275,43 @@ export async function GET(
           ...(cost ? [r.material_cost, r.extra_cost, r.total_cost, r.unit_cost] : []),
         ]);
         return await fileResponse(format, 'production', headers, data);
+      }
+
+      case 'trips': {
+        const { rows } = await tripList(org, sp, { paged: false, limit: LIMIT });
+        const headers = [
+          'Trip',
+          'Date',
+          'Vehicle',
+          'Driver',
+          'Route',
+          'Customers',
+          'Invoices',
+          'Delivered',
+          'Litres',
+          'Kg',
+          'Invoice value',
+          'Km',
+          'Status',
+          ...(cost ? ['Expenses'] : []),
+        ];
+        const data: Cell[][] = rows.map((r) => [
+          r.number,
+          r.trip_date,
+          r.registration_no,
+          r.driver_name,
+          r.route,
+          r.customers,
+          r.stops,
+          r.delivered,
+          r.liters,
+          r.kg,
+          r.invoice_value,
+          r.distance_km,
+          TRIP_STATUS_LABELS[r.status],
+          ...(cost ? [r.expenses] : []),
+        ]);
+        return await fileResponse(format, 'trips', headers, data);
       }
 
       case 'aging': {

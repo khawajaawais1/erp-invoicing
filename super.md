@@ -293,6 +293,44 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
 - Writers: owner, admin, inventory (`assert_stock_role`; capability `production.write`). Test `180_manufacturing`
   (42 assertions).
 
+### Operations role + cost hiding (0020–0021)
+
+- `org_role` gains `operations` (rank 50). `has_org_role` / `role_org_ids` let operations pass any role list that names
+  `inventory` or `sales`, so it can do everything those two can (products, stock, purchases, sales documents,
+  manufacturing, vehicles/trips) and sees cost; it fails lists without them (payments, tax rules, closing, members,
+  settings). Mirrored by `hasAnyRole` / `CAPABILITIES` in shared.
+- Cost is enforced in the database for sales & viewer (every client is the same Postgres role, so hiding is done
+  with RLS, never column grants alone):
+  - `product_costs` readable only by cost roles; `product_list` / `stock_overview` take quantities from
+    `stock_levels` and return NULL cost/value otherwise.
+  - `stock_movements.unit_cost` and `invoice_lines.unit_cost` are no longer granted (column grants via internal
+    `grant_select_except`); movement cost is mirrored to `stock_movement_costs` (RLS, filled by trigger) for
+    `stock_movement_list`.
+  - Production cost columns are not granted; `production_order_list` joins `production_costs_visible()`, lines via
+    `production_line_costs_visible(order)`.
+  - Purchase invoices and debit notes (and their lines/taxes) are invisible to sales & viewer; the Purchases menu is
+    hidden (`purchases.view`).
+  - **Adding a column** to `stock_movements`, `invoice_lines`, `production_orders` or `production_order_lines` now
+    needs `select public.grant_select_except(...)` again in that migration, or clients can't read it.
+  - Still visible to all members: products' default `purchase_rate`, supplier payments and supplier balances.
+
+### Phase 5 (built) — vehicles & delivery trips (0022)
+
+- `vehicles` (direct RLS writes for inventory/operations/admin; registration unique per org, citext; type, own/hired,
+  capacity L/kg, compartments, default driver; archive instead of delete).
+- `trips` (TRP-FY-000001 on creation; planned → dispatched → completed | cancelled; odometer start/end),
+  `trip_stops` (one per posted sales invoice; pending → delivered | failed; `is_active` + partial unique index = an
+  invoice is on at most one active trip; failed stops and cancelled trips release the invoice), `trip_expenses`
+  (fuel/toll/driver/loading/repair/other; RLS cost roles only).
+- RPCs: `save_trip` (stops only while planned), `save_trip_expenses` (until cancelled), `dispatch_trip`,
+  `record_delivery`, `complete_trip` (no pending stops; odometer can't go back), `cancel_trip` (not after a delivery).
+  Trigger `invoices_trip_guard`: an invoice on a planned/dispatched trip can't be cancelled. Trips never move stock.
+- Views: `invoice_load` (litres = base qty × base-unit factor for volume units; kg for mass), `deliverable_invoice_list`,
+  `trip_stop_list`, `trip_list` (load, value, expenses → NULL without cost rights), `vehicle_list`.
+- `report_deliveries` per vehicle: trips, delivered/failed, litres, kg, invoice value, per-unit levy (taxes with
+  `amount_per_unit`, e.g. petroleum levy), expenses & expense per litre (cost roles), km.
+- `tripLoad()` in shared (load vs capacity). Tests `190_operations_cost` (26) and `200_vehicles_trips` (34).
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -364,18 +402,18 @@ with the fixtures or the generated test is stale.
 
 ## 7. Modules and status
 
-| #   | Module                                                                                                 | Status |
-| --- | ------------------------------------------------------------------------------------------------------ | ------ |
-| 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                                       | ✅     |
-| 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export     | ✅     |
-| 3   | Tax engine: shared package + DB functions + configurable rules + parity tests                          | ✅     |
-| 4A  | Sales & purchases: invoices, quotations, numbering, posting, stock, credit/debit notes, cancel         | ✅     |
-| 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                            | ✅     |
-| 5   | Vehicles: master, trips/deliveries, per-liter tax — **deferred by owner (2026-12-03), only if needed** | ⏸️     |
-| 6   | Reports & dashboard                                                                                    | ✅     |
-| 7   | Monthly closing, audit UI, settings, super-admin panel                                                 | ✅     |
-| 8   | Hardening: e2e, performance, security review, seed, docs                                               | ✅     |
-| 9   | Manufacturing: recipes (versions), production orders, costing, where-used, reports                     | ✅     |
+| #   | Module                                                                                             | Status |
+| --- | -------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Foundation: monorepo, tooling, CI, auth, orgs, roles, RLS, shell                                   | ✅     |
+| 2   | Master data: products, HS codes, UoM, categories, warehouses, parties, stock ledger, import/export | ✅     |
+| 3   | Tax engine: shared package + DB functions + configurable rules + parity tests                      | ✅     |
+| 4A  | Sales & purchases: invoices, quotations, numbering, posting, stock, credit/debit notes, cancel     | ✅     |
+| 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                        | ✅     |
+| 5   | Vehicles: master, trips/deliveries, per-liter tax (built after 9, on request)                      | ✅     |
+| 6   | Reports & dashboard                                                                                | ✅     |
+| 7   | Monthly closing, audit UI, settings, super-admin panel                                             | ✅     |
+| 8   | Hardening: e2e, performance, security review, seed, docs                                           | ✅     |
+| 9   | Manufacturing: recipes (versions), production orders, costing, where-used, reports                 | ✅     |
 
 Phase 8 features: nonce-based CSP (`'strict-dynamic'`, no inline scripts; violations reported to `/api/csp-report`),
 browser error reporting (`/api/client-errors`, window errors + error boundaries + `global-error.tsx`), `/api/health` for an
@@ -544,6 +582,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-03 | Chart colours = validated categorical slots 1–2 (`--series-1/2`), table view always available                          | CVD-safe in light and dark; orange is <3:1 in light, so a table view is required              |
 | 2026-12-03 | Manufacturing cost = materials at weighted average + extra costs; recipe edits after use make a new version            | Matches the existing stock costing; history of orders stays explainable                       |
 | 2026-12-03 | Production uses one warehouse for materials and output; shortages warn in the editor and block completion              | Owner-approved defaults; transfer stock first when materials sit elsewhere                    |
+| 2026-12-03 | Operations role = inventory ∪ sales, sees cost; no payments/tax/closing/users/settings                                 | Owner wanted one role for day-to-day operations without admin powers                          |
+| 2026-12-03 | Cost (avg cost, movement cost, COGS, production cost, purchase documents) hidden from sales & viewer by RLS            | "Hidden on screen" was not enough; one Postgres role for all users rules out column grants    |
+| 2026-12-03 | Trips don't move stock; an invoice is on at most one active trip; failed deliveries are released                       | Stock already left on posting; keeps delivery tracking separate from accounting               |
 | 2026-12-03 | FBR e-invoicing left disabled; Phase 5 (vehicles/trips) deferred                                                       | Owner's call; revisit when needed                                                             |
 | 2026-12-02 | Enum-scoped exclusion constraint uses an IMMUTABLE `tax_scope_key()` wrapper                                           | Enum→text casts are only STABLE; labels are never renamed                                     |
 
@@ -554,16 +595,16 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 > - **FBR e-invoicing stays OFF for now.** The code is built and tested (Phase 4B) but the owner will enable it later.
 >   Do not enable it, prompt for tokens, or make FBR a dependency of other work. When asked: follow the FBR go-live
 >   checklist below (Settings → FBR e-invoicing).
-> - **Phase 5 (vehicles, trips & deliveries) is skipped** until the owner asks for it. It was removed from the sidebar
->   (`lib/modules.ts`); `vehicles.write` stays in the role matrix. Next phase is 6 (reports & dashboard).
+> - Phase 5 (vehicles, trips & deliveries) was deferred, then built on the owner's request (2026-12-03).
+> - **Still deferred until FBR go-live:** opening-balance import, WHT certificates, manufacturing extras.
 > - Resend is set up on `mail.darsbrothers.com` (RESEND_API_KEY / EMAIL_FROM on Vercel). Supabase Auth SMTP via Resend
 >   and the auth email templates are still to do.
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **445 pgTAP
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **506 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **45 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **47 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -604,6 +645,19 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   Resend SMTP, data import for opening balances, WHT certificates report.
 
 ## 13. Changelog
+
+### Phase 5 + Operations role + cost hiding (2026-12-03)
+
+- Database: 0020 (`operations` enum value), 0021 (operations in role checks; cost hidden from sales/viewer via RLS,
+  side table and column grants; purchases hidden), 0022 (vehicles, trips, stops, expenses, views, RPCs, delivery
+  report, invoice guard). Tests 190 (26) and 200 (34); 001/080/120/170/180 adjusted (cost reads, allowlist +9).
+- Shared: `operations` role + descriptions, `purchases.view`, logistics constants, `tripLoad`, vehicle/trip/delivery
+  schemas (+15 unit tests).
+- App: Logistics → Delivery trips (list/filter/export, planner with invoice search, ordering, load vs capacity,
+  expenses; detail with dispatch, per-stop delivered/not delivered, complete with km, cancel, expenses, printable trip
+  sheet with signature lines) and Vehicles (add/edit/archive); invoice page shows its delivery; Reports → Deliveries;
+  invite dialog explains each role; Purchases hidden from sales/viewer. Seed: `ops@demo.test`, two vehicles, two
+  unused customers. e2e `logistics.spec.ts` (2), a11y +4 screens.
 
 ### Phase 9 — Manufacturing (2026-12-03)
 

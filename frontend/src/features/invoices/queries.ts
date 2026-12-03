@@ -10,6 +10,10 @@ import {
   type SearchParams,
 } from '@/lib/list';
 
+/** Every invoice_lines column clients may read (unit_cost is not granted: cost of goods). */
+const INVOICE_LINE_COLUMNS =
+  'id, organization_id, invoice_id, line_no, product_id, unit_id, description, qty, unit_factor, qty_base, rate, discount, value, tax_total, withheld_total, line_total, unit_code, hs_code, uom_code, product_name, product_sku, original_line_id, created_at, updated_at, created_by, updated_by';
+
 export const INVOICE_SORTS = [
   'doc_date',
   'number',
@@ -83,7 +87,7 @@ export async function getInvoice(organizationId: string, id: string) {
     supabase
       .from('invoice_lines')
       .select(
-        '*, products(id, sku, name, sale_rate, purchase_rate, track_inventory, product_units(unit_id, factor, is_base, units(code)))',
+        `${INVOICE_LINE_COLUMNS}, products(id, sku, name, sale_rate, purchase_rate, track_inventory, product_units(unit_id, factor, is_base, units(code)))`,
       )
       .eq('invoice_id', id)
       .order('line_no'),

@@ -29,3 +29,33 @@ describe('roles', () => {
     expect(assignableRoles('sales')).toEqual([]);
   });
 });
+
+describe('operations role', () => {
+  it('does what inventory or sales may, but not payments, tax rules, closing or users', () => {
+    expect(hasAnyRole('operations', ['inventory'])).toBe(true);
+    expect(hasAnyRole('operations', ['sales'])).toBe(true);
+    expect(hasAnyRole('operations', ['accountant'])).toBe(false);
+    for (const c of [
+      'sales.post',
+      'purchases.write',
+      'production.write',
+      'vehicles.write',
+      'stock.viewCost',
+    ] as const)
+      expect(can('operations', c)).toBe(true);
+    for (const c of [
+      'payments.write',
+      'tax.manage',
+      'periods.close',
+      'members.manage',
+      'settings.manage',
+    ] as const)
+      expect(can('operations', c)).toBe(false);
+  });
+
+  it('keeps purchases away from sales and viewers', () => {
+    expect(can('sales', 'purchases.view')).toBe(false);
+    expect(can('viewer', 'purchases.view')).toBe(false);
+    expect(can('operations', 'purchases.view')).toBe(true);
+  });
+});

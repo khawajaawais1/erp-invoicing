@@ -187,7 +187,7 @@ export async function getProductionOrder(organizationId: string, id: string) {
     supabase
       .from('production_order_lines')
       .select(
-        `id, line_no, product_id, unit_id, unit_factor, planned_qty, qty, qty_base, unit_cost, cost,
+        `id, line_no, product_id, unit_id, unit_factor, planned_qty, qty, qty_base,
          units(code), product:products(${PICKER_PRODUCT})`,
       )
       .eq('organization_id', organizationId)
@@ -202,6 +202,10 @@ export async function getProductionOrder(organizationId: string, id: string) {
   ]);
   if (order.error) throw new Error(order.error.message);
   if (lines.error) throw new Error(lines.error.message);
+  // Line costs: only returned to roles that may see cost (empty otherwise).
+  const lineCosts = await supabase.rpc('production_line_costs_visible', { p_order_id: id });
+  if (lineCosts.error) throw new Error(lineCosts.error.message);
+  const costOf = new Map(lineCosts.data.map((c) => [c.line_id, c]));
   if (costs.error) throw new Error(costs.error.message);
   if (!order.data) return null;
   const { data: extra } = await supabase
@@ -215,6 +219,8 @@ export async function getProductionOrder(organizationId: string, id: string) {
     order: { ...order.data, ...extra },
     lines: lines.data.map((l) => ({
       ...l,
+      unit_cost: costOf.get(l.id)?.unit_cost ?? null,
+      cost: costOf.get(l.id)?.cost ?? null,
       product: toPickerProduct(l.product as PickerProductRow),
     })),
     costs: costs.data,

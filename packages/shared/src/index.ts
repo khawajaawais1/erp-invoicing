@@ -12,3 +12,4 @@ export * from './import';
 export * from './schemas';
 export * from './words';
 export * from './fbr';
+export * from './logistics';

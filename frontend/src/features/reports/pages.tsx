@@ -3,6 +3,7 @@ import {
   BarChart3,
   Boxes,
   Factory,
+  Truck,
   FileSpreadsheet,
   Landmark,
   Receipt,
@@ -18,6 +19,7 @@ import { ReportFilters } from './components/report-filters';
 import { ReportTable } from './components/report-table';
 import { reportContext } from './context';
 import {
+  deliveriesReport,
   materialsConsumed,
   productionReport,
   salesTaxDetail,
@@ -113,6 +115,12 @@ const REPORTS = [
     icon: Factory,
     title: 'Production',
     text: 'What was made and what it cost, and which materials were used where.',
+  },
+  {
+    href: 'reports/deliveries',
+    icon: Truck,
+    title: 'Deliveries',
+    text: 'Per vehicle: trips, litres delivered, per-litre levy, expenses and km.',
   },
   {
     href: 'reports/withholding',
@@ -491,6 +499,26 @@ export async function ProductionReportPage({ orgSlug, sp }: { orgSlug: string; s
         from={c.range.from}
         to={c.range.to}
         exportHref={`/api/export/report?${qs({ org: c.org.id, name: view === 'materials' ? 'materials-consumed' : 'production', from: c.range.from, to: c.range.to })}`}
+      />
+      <ReportTable report={report} fmt={c.fmt} showCost={c.showCost} />
+      {report.note && <p className="mt-3 text-xs text-muted-foreground">{report.note}</p>}
+    </>
+  );
+}
+
+export async function DeliveriesReportPage({ orgSlug, sp }: { orgSlug: string; sp: SearchParams }) {
+  const c = await reportContext(orgSlug, sp);
+  const report = await deliveriesReport(c.org.id, c.range.from, c.range.to, c.org.slug);
+  const period = `${c.fmt.date(c.range.from)} – ${c.fmt.date(c.range.to)}`;
+  return (
+    <>
+      <PageHeader title="Deliveries report" description={period} />
+      <PrintHeader org={c.legalName} title={report.title} period={period} />
+      <ReportFilters
+        preset={c.range.preset}
+        from={c.range.from}
+        to={c.range.to}
+        exportHref={`/api/export/report?${qs({ org: c.org.id, name: 'deliveries', from: c.range.from, to: c.range.to })}`}
       />
       <ReportTable report={report} fmt={c.fmt} showCost={c.showCost} />
       {report.note && <p className="mt-3 text-xs text-muted-foreground">{report.note}</p>}

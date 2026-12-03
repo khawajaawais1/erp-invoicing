@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/shared/page-header';
 import { requireOrg } from '@/lib/auth';
+import { DeliveryBadge, TripStatusBadge } from '@/features/logistics/components/badges';
+import { tripsForInvoice } from '@/features/logistics/queries';
 import { orgFormat } from '@/lib/format';
 import { param, type SearchParams } from '@/lib/list';
 import { createClient } from '@/lib/supabase/server';
@@ -32,6 +34,7 @@ export async function InvoiceListPage({
   sp: SearchParams;
 }) {
   const { org, role } = await requireOrg(orgSlug);
+  if (section === 'purchases' && !can(role, 'purchases.view')) notFound();
   const cfg = SECTIONS[section];
   const t = param(sp, 'type');
   const kind = cfg.tabs.find((x) => x.key === t)?.key ?? cfg.kind;
@@ -293,6 +296,7 @@ export async function InvoiceDetailPage({
       .order('created_at', { ascending: false })
       .limit(10),
   ]);
+  const deliveries = kind === 'sale' && inv.status !== 'draft' ? await tripsForInvoice(inv.id) : [];
   const einv = settingsRes.data;
   const fbrTarget =
     (kind === 'sale' || kind === 'credit_note') &&
@@ -414,6 +418,29 @@ export async function InvoiceDetailPage({
               <div className="text-muted-foreground">Prices</div>
               <div>{inv.price_includes_tax ? 'Tax inclusive' : 'Tax exclusive'}</div>
             </div>
+            {deliveries.length > 0 && (
+              <div>
+                <div className="text-muted-foreground">Delivery</div>
+                {deliveries.map((t) => (
+                  <div key={t.trips.id} className="flex flex-wrap items-center gap-1">
+                    <Link
+                      className="font-mono text-primary hover:underline"
+                      href={`/${org.slug}/logistics/trips/${t.trips.id}`}
+                    >
+                      {t.trips.number}
+                    </Link>
+                    {t.trips.status === 'cancelled' ? (
+                      <TripStatusBadge status="cancelled" />
+                    ) : (
+                      <DeliveryBadge status={t.delivery_status} />
+                    )}
+                    {t.received_by && (
+                      <span className="text-xs text-muted-foreground">{t.received_by}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
             {inv.cancel_reason && (
               <div className="sm:col-span-2">
                 <div className="text-muted-foreground">Cancellation reason</div>

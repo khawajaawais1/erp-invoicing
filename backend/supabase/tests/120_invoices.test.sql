@@ -47,7 +47,7 @@ select lives_ok(format('select public.post_invoice(%L)', :'inv1'), 'sales posts 
 select results_eq(format('select status::text, number, fiscal_year from public.invoices where id = %L', :'inv1'),
   $$ values ('posted'::text, 'INV-2027-000001'::text, 2027) $$, 'posted with a gap-free number in fiscal year 2027 (July start)');
 select is((select qty from public.stock_levels where product_id = :'tol'), 600.000000::numeric, 'stock reduced by 400 L');
-select is((select unit_cost from public.invoice_lines where invoice_id = :'inv1'), 300.000000::numeric, 'line records the cost of goods sold');
+select is(tests.line_cost(:'inv1'), 300.000000::numeric, 'line records the cost of goods sold');
 select is((select party_snapshot ->> 'ntn' from public.invoices where id = :'inv1'), '1234567-1', 'buyer details are frozen on the invoice');
 select is((select count(*)::int from public.invoice_line_taxes where invoice_id = :'inv1' and code = 'ST' and amount = 25200), 1,
   'tax result is snapshotted per line');
@@ -106,7 +106,7 @@ select (public.save_invoice(jsonb_build_object('organizationId', :'org', 'kind',
   'lines', jsonb_build_array(jsonb_build_object('productId', :'tol', 'unitId', :'drum', 'qty', 10, 'rate', 64000))))).id as pur \gset
 select lives_ok(format('select public.post_invoice(%L)', :'pur'), 'inventory staff post a purchase');
 select is((select qty from public.stock_levels where product_id = :'tol'), 2900.000000::numeric, 'purchase adds 2,000 L');
-select is((select unit_cost from public.invoice_lines where invoice_id = :'pur'), 320.000000::numeric, 'purchase cost is the value excluding tax');
+select is(tests.line_cost(:'pur'), 320.000000::numeric, 'purchase cost is the value excluding tax');
 select throws_ok(format($$select public.post_invoice((public.save_invoice(jsonb_build_object('organizationId', %L, 'kind', 'purchase', 'partyId', %L,
   'warehouseId', %L, 'supplierReference', 'sup-77', 'lines', jsonb_build_array(jsonb_build_object('productId', %L, 'unitId', %L, 'qty', 1, 'rate', 1))))).id)$$,
   :'org', :'sup', :'wh', :'tol', :'l'), '23505', null, 'the same supplier invoice number cannot be entered twice');

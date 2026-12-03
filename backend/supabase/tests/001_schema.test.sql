@@ -39,7 +39,7 @@ select has_function('public', 'has_org_role', array['uuid', 'org_role[]'], 'has_
 
 select is(
   (select array_agg(public.org_role_rank(r) order by r) from unnest(enum_range(null::public.org_role)) r),
-  array[100, 80, 60, 40, 40, 10]::smallint[],
+  array[100, 80, 60, 50, 40, 40, 10]::smallint[],
   'role ranks match packages/shared ROLE_RANK'
 );
 

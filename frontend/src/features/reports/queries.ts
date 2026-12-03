@@ -336,6 +336,38 @@ export async function materialsConsumed(
   };
 }
 
+export async function deliveriesReport(
+  org: string,
+  from: string,
+  to: string,
+  slug: string,
+): Promise<ReportResult> {
+  const rows = await rpc<Record<string, string | number | null>>('report_deliveries', {
+    p_org_id: org,
+    p_from: from,
+    p_to: to,
+  });
+  return {
+    title: 'Deliveries by vehicle',
+    columns: [
+      { key: 'registration_no', label: 'Vehicle', kind: 'mono' },
+      { key: 'trips', label: 'Trips', kind: 'int', total: true },
+      { key: 'invoices', label: 'Delivered', kind: 'int', total: true },
+      { key: 'failed', label: 'Not delivered', kind: 'int', total: true },
+      { key: 'liters', label: 'Litres', kind: 'qty', total: true },
+      { key: 'kg', label: 'Kg', kind: 'qty', total: true },
+      { key: 'invoice_value', label: 'Invoice value', kind: 'money', total: true },
+      { key: 'per_unit_levy', label: 'Per-litre levy', kind: 'money', total: true },
+      { key: 'distance_km', label: 'Km', kind: 'qty', total: true },
+      { key: 'expenses', label: 'Expenses', kind: 'money', total: true, cost: true },
+      { key: 'expense_per_liter', label: 'Expense / litre', kind: 'money', cost: true },
+    ],
+    rows,
+    href: (r) => `/${slug}/logistics/trips?vehicle=${String(r.vehicle_id)}&status=completed`,
+    note: 'Completed trips dated in the period. Litres, value and levy count delivered invoices only; per-litre levy is every fixed-per-unit tax on them (e.g. petroleum levy).',
+  };
+}
+
 export async function canViewCost(org: string) {
   const supabase = await createClient();
   const { data } = await supabase.rpc('report_can_view_cost', { p_org_id: org });

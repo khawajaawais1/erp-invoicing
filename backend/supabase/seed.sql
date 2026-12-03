@@ -16,6 +16,7 @@ declare
     {"id":"00000000-0000-4000-a000-000000000005","email":"inventory@demo.test","name":"Usman Inventory"},
     {"id":"00000000-0000-4000-a000-000000000006","email":"viewer@demo.test","name":"Zara Viewer"},
     {"id":"00000000-0000-4000-a000-000000000007","email":"other@demo.test","name":"Other Tenant Owner"},
+    {"id":"00000000-0000-4000-a000-000000000008","email":"ops@demo.test","name":"Omar Operations"},
     {"id":"00000000-0000-4000-a000-000000000099","email":"superadmin@demo.test","name":"Platform Admin"}
   ]';
   v_u jsonb;
@@ -72,6 +73,7 @@ insert into public.organization_members (organization_id, user_id, role) values
   ('10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000004', 'sales'),
   ('10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000005', 'inventory'),
   ('10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000006', 'viewer'),
+  ('10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000008', 'operations'),
   ('10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000007', 'owner'),
   -- the demo owner also belongs to the second org, to exercise the org switcher
   ('10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'viewer')
@@ -81,7 +83,8 @@ update public.profiles set last_active_org_id = '10000000-0000-4000-a000-0000000
 where id in (
   '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002',
   '00000000-0000-4000-a000-000000000003', '00000000-0000-4000-a000-000000000004',
-  '00000000-0000-4000-a000-000000000005', '00000000-0000-4000-a000-000000000006'
+  '00000000-0000-4000-a000-000000000005', '00000000-0000-4000-a000-000000000006',
+  '00000000-0000-4000-a000-000000000008'
 );
 update public.profiles set last_active_org_id = '10000000-0000-4000-a000-000000000002'
 where id = '00000000-0000-4000-a000-000000000007';
@@ -175,6 +178,10 @@ begin
       'Abdul Rehman', '+92 321 3333333', null, '{"city":"Gujranwala","province":"PUNJAB","line1":"Main Road"}', 300000, 42000, 'receivable', '2026-07-01'),
     (v_org, 'C-004', 'Lahore Transport Co.', null, true, false, 'unregistered', null, null, null,
       'Farhan', '+92 333 4444444', null, '{"city":"Lahore","province":"PUNJAB","line1":"Main Road"}', null, 0, 'receivable', null),
+    (v_org, 'C-005', 'Model Town Fuel Station', null, true, false, 'unregistered', null, null, null,
+      'Kashif', '+92 300 7777777', null, '{"city":"Lahore","province":"PUNJAB","line1":"Model Town"}', null, 0, 'receivable', null),
+    (v_org, 'C-006', 'Sheikhupura Dyeing Mills', null, true, false, 'unregistered', null, null, null,
+      'Tariq', '+92 300 8888888', null, '{"city":"Sheikhupura","province":"PUNJAB","line1":"GT Road"}', null, 0, 'receivable', null),
     (v_org, 'S-001', 'Karachi Chemical Importers', null, false, true, 'registered', '4567890-3', '3277876100022', null,
       'Danish', '+92 21 5555555', 'sales@kci.test', '{"city":"Karachi","province":"SINDH","line1":"Main Road"}', null, 900000, 'payable', '2026-07-01'),
     (v_org, 'S-002', 'Pak Petroleum Distributors', null, false, true, 'registered', '5678901-4', null, null,
@@ -203,3 +210,10 @@ select o, t.id, 'fixed_per_unit', 70, u.id, date '2026-11-01', 'Illustrative lev
 from (select '10000000-0000-4000-a000-000000000001'::uuid as o) x
 join public.tax_types t on t.organization_id = x.o and t.code = 'PL'
 join public.units u on u.organization_id = x.o and u.code = 'L';
+
+-- Phase 5 demo fleet
+insert into public.vehicles (organization_id, registration_no, name, vehicle_type, ownership, capacity_liters, compartments, driver_name, driver_phone)
+values
+  ('10000000-0000-4000-a000-000000000001', 'LES-1234', 'Big tanker', 'tanker', 'own', 6000, 3, 'Aslam Khan', '+92 300 5555555'),
+  ('10000000-0000-4000-a000-000000000001', 'LHR-778', null, 'truck', 'hired', null, null, 'Naveed', null)
+on conflict (organization_id, registration_no) do nothing;

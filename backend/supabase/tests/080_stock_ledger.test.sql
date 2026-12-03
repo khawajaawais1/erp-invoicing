@@ -35,7 +35,7 @@ select is(public.weighted_average_cost(3, 10, 7, 20), 17.000000::numeric, 'WAC f
 -- Outflow is valued at the average and does not change it
 select lives_ok(format($$select public.adjust_stock(%L, %L, %L, -100, %L, 'Spillage')$$, :'org', :'tol', :'main', :'l'),
   'negative adjustment');
-select is((select unit_cost from public.stock_movements where product_id = :'tol' and qty = -100), 310.000000::numeric,
+select is((select unit_cost from public.stock_movement_list where product_id = :'tol' and qty = -100), 310.000000::numeric,
   'outflow is costed at the weighted average');
 
 -- Transfer 1 drum to the yard

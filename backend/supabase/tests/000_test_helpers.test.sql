@@ -58,6 +58,12 @@ returns uuid language sql set search_path = '' as $$
   values (p_org, p_user, p_role) returning id;
 $$;
 
+-- Read a value clients can no longer see (cost columns), as superuser.
+create or replace function tests.line_cost(p_invoice_id uuid)
+returns numeric language sql security definer set search_path = '' as $$
+  select unit_cost from public.invoice_lines where invoice_id = p_invoice_id order by line_no limit 1;
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select pass('test helpers installed');

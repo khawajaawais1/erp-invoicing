@@ -136,6 +136,7 @@ export const MODULE_GROUPS: ModuleGroup[] = [
         icon: 'purchases',
         phase: 4,
         keywords: ['debit note'],
+        capability: 'purchases.view',
       },
       {
         key: 'payments',
@@ -168,8 +169,27 @@ export const MODULE_GROUPS: ModuleGroup[] = [
       },
     ],
   },
-  // Logistics (vehicles, trips & deliveries) was Phase 5 — deferred by the owner on 2026-12-03.
-  // Re-add the group here when it is scheduled (see super.md §7).
+  {
+    label: 'Logistics',
+    items: [
+      {
+        key: 'trips',
+        path: 'logistics/trips',
+        label: 'Delivery trips',
+        icon: 'trips',
+        phase: 5,
+        keywords: ['delivery', 'dispatch', 'tanker', 'route', 'gate pass', 'trip sheet'],
+      },
+      {
+        key: 'vehicles',
+        path: 'logistics/vehicles',
+        label: 'Vehicles',
+        icon: 'vehicles',
+        phase: 5,
+        keywords: ['truck', 'tanker', 'driver', 'fleet'],
+      },
+    ],
+  },
   {
     label: 'Compliance',
     items: [

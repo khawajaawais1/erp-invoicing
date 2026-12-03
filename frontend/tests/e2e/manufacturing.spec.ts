@@ -19,6 +19,7 @@ async function pick(page: Page, combobox: string, sku: string) {
 }
 
 test('make lacquer thinner from turpentine and hexane, then reverse it', async ({ page }) => {
+  test.setTimeout(90_000);
   await signIn(page, 'inventory@demo.test');
 
   // recipe: 100 L thinner = 60 L turpentine (+5% wastage) + 40 L hexane

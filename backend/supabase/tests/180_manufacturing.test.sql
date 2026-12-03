@@ -66,7 +66,7 @@ select results_eq(format('select product_id, planned_qty, qty, qty_base from pub
   format($$values (%L::uuid, 4.200000::numeric, 4.200000::numeric, 4.200000::numeric), (%L::uuid, 2.000000, 2.000000, 2.000000),
     (%L::uuid, 20.000000, 20.000000, 20.000000)$$, :'a', :'b', :'bag'),
   'materials come from the recipe, scaled ×2 with wastage');
-select is((select extra_cost from public.production_orders where id = :'o1'), 160.0000::numeric, 'extra costs are totalled');
+select is((select extra_cost from public.production_order_list where id = :'o1'), 160.0000::numeric, 'extra costs are totalled');
 select is((select number from public.production_orders where id = :'o1'), null, 'drafts have no number');
 
 select lives_ok(format('select public.complete_production(%L)', :'o1'), 'complete the order');
@@ -78,9 +78,9 @@ select results_eq(format($$select product_id, qty from public.stock_levels where
     (%L::uuid, 80.000000::numeric), (%L::uuid, 20.000000::numeric)) v order by 1$$, :'a', :'b', :'bag', :'mix'),
   'materials left stock and the packs entered it');
 -- 4.2 × 200 + 2 × 400 + 20 × 10 = 1,840 materials + 160 extra = 2,000 → 100 per pack
-select results_eq(format('select material_cost, total_cost, unit_cost from public.production_orders where id = %L', :'o1'),
+select results_eq(format('select material_cost, total_cost, unit_cost from public.production_order_list where id = %L', :'o1'),
   $$values (1840.0000::numeric, 2000.0000::numeric, 100.000000::numeric)$$, 'cost = materials at average + extra costs');
-select is((select cost from public.production_order_lines where order_id = :'o1' and product_id = :'a'), 840.0000::numeric,
+select is((select c.cost from public.production_line_costs_visible(:'o1') c join public.production_order_lines l on l.id = c.line_id where l.product_id = :'a'), 840.0000::numeric,
   'each material line records its cost');
 select is((select avg_cost from public.product_costs where product_id = :'mix'), 100.000000::numeric,
   'the made product enters stock at its production cost');

@@ -379,6 +379,13 @@ export type Database = {
             foreignKeyName: 'einvoice_submissions_organization_id_invoice_id_fkey';
             columns: ['organization_id', 'invoice_id'];
             isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'einvoice_submissions_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
             referencedRelation: 'invoice_list';
             referencedColumns: ['organization_id', 'id'];
           },
@@ -558,6 +565,13 @@ export type Database = {
             foreignKeyName: 'invoice_emails_organization_id_invoice_id_fkey';
             columns: ['organization_id', 'invoice_id'];
             isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoice_emails_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
             referencedRelation: 'invoice_list';
             referencedColumns: ['organization_id', 'id'];
           },
@@ -627,6 +641,13 @@ export type Database = {
           treatment?: Database['public']['Enums']['tax_treatment'];
         };
         Relationships: [
+          {
+            foreignKeyName: 'invoice_line_taxes_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
           {
             foreignKeyName: 'invoice_line_taxes_organization_id_invoice_id_fkey';
             columns: ['organization_id', 'invoice_id'];
@@ -740,6 +761,13 @@ export type Database = {
           withheld_total?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: 'invoice_lines_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
           {
             foreignKeyName: 'invoice_lines_organization_id_invoice_id_fkey';
             columns: ['organization_id', 'invoice_id'];
@@ -909,6 +937,13 @@ export type Database = {
             foreignKeyName: 'invoices_organization_id_converted_from_id_fkey';
             columns: ['organization_id', 'converted_from_id'];
             isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_converted_from_id_fkey';
+            columns: ['organization_id', 'converted_from_id'];
+            isOneToOne: false;
             referencedRelation: 'invoice_list';
             referencedColumns: ['organization_id', 'id'];
           },
@@ -925,6 +960,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'organizations';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
+            columns: ['organization_id', 'original_invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
           },
           {
             foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
@@ -1220,6 +1262,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'organizations';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payment_allocations_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
           },
           {
             foreignKeyName: 'payment_allocations_organization_id_invoice_id_fkey';
@@ -2193,6 +2242,47 @@ export type Database = {
           },
         ];
       };
+      stock_movement_costs: {
+        Row: {
+          movement_id: string;
+          organization_id: string;
+          unit_cost: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          movement_id: string;
+          organization_id: string;
+          unit_cost?: number | null;
+        };
+        Update: {
+          movement_id?: string;
+          organization_id?: string;
+          unit_cost?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'stock_movement_costs_movement_id_fkey';
+            columns: ['movement_id'];
+            isOneToOne: true;
+            referencedRelation: 'stock_movement_list';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movement_costs_movement_id_fkey';
+            columns: ['movement_id'];
+            isOneToOne: true;
+            referencedRelation: 'stock_movements';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'stock_movement_costs_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       stock_movements: {
         Row: {
           created_at: string;
@@ -2427,6 +2517,266 @@ export type Database = {
           },
         ];
       };
+      trip_expenses: {
+        Row: {
+          amount: number;
+          category: string;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          line_no: number;
+          liters: number | null;
+          organization_id: string;
+          trip_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          category: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          line_no: number;
+          liters?: number | null;
+          organization_id: string;
+          trip_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          amount?: number;
+          category?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          line_no?: number;
+          liters?: number | null;
+          organization_id?: string;
+          trip_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trip_expenses_organization_id_trip_id_fkey';
+            columns: ['organization_id', 'trip_id'];
+            isOneToOne: false;
+            referencedRelation: 'trip_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_expenses_organization_id_trip_id_fkey';
+            columns: ['organization_id', 'trip_id'];
+            isOneToOne: false;
+            referencedRelation: 'trips';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      trip_stops: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          delivered_at: string | null;
+          delivery_status: Database['public']['Enums']['delivery_status'];
+          id: string;
+          invoice_id: string;
+          is_active: boolean;
+          note: string | null;
+          organization_id: string;
+          received_by: string | null;
+          stop_no: number;
+          trip_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          delivered_at?: string | null;
+          delivery_status?: Database['public']['Enums']['delivery_status'];
+          id?: string;
+          invoice_id: string;
+          is_active?: boolean;
+          note?: string | null;
+          organization_id: string;
+          received_by?: string | null;
+          stop_no: number;
+          trip_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          delivered_at?: string | null;
+          delivery_status?: Database['public']['Enums']['delivery_status'];
+          id?: string;
+          invoice_id?: string;
+          is_active?: boolean;
+          note?: string | null;
+          organization_id?: string;
+          received_by?: string | null;
+          stop_no?: number;
+          trip_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trip_stops_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_trip_id_fkey';
+            columns: ['organization_id', 'trip_id'];
+            isOneToOne: false;
+            referencedRelation: 'trip_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_trip_id_fkey';
+            columns: ['organization_id', 'trip_id'];
+            isOneToOne: false;
+            referencedRelation: 'trips';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      trips: {
+        Row: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          dispatched_at: string | null;
+          dispatched_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          notes: string | null;
+          number: string;
+          odometer_end: number | null;
+          odometer_start: number | null;
+          organization_id: string;
+          route: string | null;
+          status: Database['public']['Enums']['trip_status'];
+          trip_date: string;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_id: string;
+          warehouse_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dispatched_at?: string | null;
+          dispatched_by?: string | null;
+          driver_name?: string | null;
+          driver_phone?: string | null;
+          id?: string;
+          notes?: string | null;
+          number: string;
+          odometer_end?: number | null;
+          odometer_start?: number | null;
+          organization_id: string;
+          route?: string | null;
+          status?: Database['public']['Enums']['trip_status'];
+          trip_date: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          vehicle_id: string;
+          warehouse_id?: string | null;
+        };
+        Update: {
+          cancel_reason?: string | null;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          completed_at?: string | null;
+          completed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dispatched_at?: string | null;
+          dispatched_by?: string | null;
+          driver_name?: string | null;
+          driver_phone?: string | null;
+          id?: string;
+          notes?: string | null;
+          number?: string;
+          odometer_end?: number | null;
+          odometer_start?: number | null;
+          organization_id?: string;
+          route?: string | null;
+          status?: Database['public']['Enums']['trip_status'];
+          trip_date?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          vehicle_id?: string;
+          warehouse_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trips_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'trips_organization_id_vehicle_id_fkey';
+            columns: ['organization_id', 'vehicle_id'];
+            isOneToOne: false;
+            referencedRelation: 'vehicle_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trips_organization_id_vehicle_id_fkey';
+            columns: ['organization_id', 'vehicle_id'];
+            isOneToOne: false;
+            referencedRelation: 'vehicles';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trips_organization_id_warehouse_id_fkey';
+            columns: ['organization_id', 'warehouse_id'];
+            isOneToOne: false;
+            referencedRelation: 'warehouses';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       units: {
         Row: {
           archived_at: string | null;
@@ -2474,6 +2824,78 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'units_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      vehicles: {
+        Row: {
+          archived_at: string | null;
+          capacity_kg: number | null;
+          capacity_liters: number | null;
+          compartments: number | null;
+          created_at: string;
+          created_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          name: string | null;
+          notes: string | null;
+          organization_id: string;
+          owner_name: string | null;
+          ownership: string;
+          registration_no: string;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          capacity_kg?: number | null;
+          capacity_liters?: number | null;
+          compartments?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          driver_name?: string | null;
+          driver_phone?: string | null;
+          id?: string;
+          name?: string | null;
+          notes?: string | null;
+          organization_id: string;
+          owner_name?: string | null;
+          ownership?: string;
+          registration_no: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          vehicle_type?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          capacity_kg?: number | null;
+          capacity_liters?: number | null;
+          compartments?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          driver_name?: string | null;
+          driver_phone?: string | null;
+          id?: string;
+          name?: string | null;
+          notes?: string | null;
+          organization_id?: string;
+          owner_name?: string | null;
+          ownership?: string;
+          registration_no?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          vehicle_type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'vehicles_organization_id_fkey';
             columns: ['organization_id'];
             isOneToOne: false;
             referencedRelation: 'organizations';
@@ -2534,6 +2956,46 @@ export type Database = {
       };
     };
     Views: {
+      deliverable_invoice_list: {
+        Row: {
+          city: string | null;
+          doc_date: string;
+          grand_total: number;
+          id: string;
+          kg: number | null;
+          liters: number | null;
+          number: string | null;
+          organization_id: string;
+          party_id: string;
+          party_name: string | null;
+          status: Database['public']['Enums']['invoice_status'];
+          warehouse_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'invoices_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_party_id_fkey';
+            columns: ['organization_id', 'party_id'];
+            isOneToOne: false;
+            referencedRelation: 'parties';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_warehouse_id_fkey';
+            columns: ['organization_id', 'warehouse_id'];
+            isOneToOne: false;
+            referencedRelation: 'warehouses';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
       invoice_list: {
         Row: {
           amount_paid: number;
@@ -2576,6 +3038,13 @@ export type Database = {
             foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
             columns: ['organization_id', 'original_invoice_id'];
             isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'invoices_organization_id_original_invoice_id_fkey';
+            columns: ['organization_id', 'original_invoice_id'];
+            isOneToOne: false;
             referencedRelation: 'invoice_list';
             referencedColumns: ['organization_id', 'id'];
           },
@@ -2601,6 +3070,15 @@ export type Database = {
             referencedColumns: ['organization_id', 'id'];
           },
         ];
+      };
+      invoice_load: {
+        Row: {
+          invoice_id: string;
+          kg: number | null;
+          liters: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
       };
       payment_list: {
         Row: {
@@ -2716,7 +3194,7 @@ export type Database = {
           completed_at: string | null;
           created_at: string;
           doc_date: string;
-          extra_cost: number;
+          extra_cost: number | null;
           id: string;
           material_cost: number | null;
           materials: string | null;
@@ -2921,6 +3399,214 @@ export type Database = {
           },
         ];
       };
+      trip_list: {
+        Row: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          capacity_kg: number | null;
+          capacity_liters: number | null;
+          completed_at: string | null;
+          created_at: string;
+          customers: string | null;
+          delivered: number | null;
+          dispatched_at: string | null;
+          distance_km: number | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          expenses: number | null;
+          failed: number | null;
+          id: string;
+          invoice_value: number | null;
+          kg: number | null;
+          liters: number | null;
+          notes: string | null;
+          number: string;
+          odometer_end: number | null;
+          odometer_start: number | null;
+          organization_id: string;
+          registration_no: string | null;
+          route: string | null;
+          status: Database['public']['Enums']['trip_status'];
+          stops: number | null;
+          trip_date: string;
+          vehicle_id: string;
+          vehicle_type: string;
+          warehouse_id: string | null;
+          warehouse_name: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'trips_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'trips_organization_id_vehicle_id_fkey';
+            columns: ['organization_id', 'vehicle_id'];
+            isOneToOne: false;
+            referencedRelation: 'vehicle_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trips_organization_id_vehicle_id_fkey';
+            columns: ['organization_id', 'vehicle_id'];
+            isOneToOne: false;
+            referencedRelation: 'vehicles';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trips_organization_id_warehouse_id_fkey';
+            columns: ['organization_id', 'warehouse_id'];
+            isOneToOne: false;
+            referencedRelation: 'warehouses';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      trip_stop_list: {
+        Row: {
+          delivered_at: string | null;
+          delivery_status: Database['public']['Enums']['delivery_status'];
+          doc_date: string;
+          grand_total: number;
+          id: string;
+          invoice_id: string;
+          invoice_number: string | null;
+          is_active: boolean;
+          kg: number | null;
+          liters: number | null;
+          note: string | null;
+          organization_id: string;
+          party_address: string | null;
+          party_name: string | null;
+          party_phone: string | null;
+          received_by: string | null;
+          stop_no: number;
+          trip_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'trip_stops_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'deliverable_invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoice_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_invoice_id_fkey';
+            columns: ['organization_id', 'invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_trip_id_fkey';
+            columns: ['organization_id', 'trip_id'];
+            isOneToOne: false;
+            referencedRelation: 'trip_list';
+            referencedColumns: ['organization_id', 'id'];
+          },
+          {
+            foreignKeyName: 'trip_stops_organization_id_trip_id_fkey';
+            columns: ['organization_id', 'trip_id'];
+            isOneToOne: false;
+            referencedRelation: 'trips';
+            referencedColumns: ['organization_id', 'id'];
+          },
+        ];
+      };
+      vehicle_list: {
+        Row: {
+          archived_at: string | null;
+          capacity_kg: number | null;
+          capacity_liters: number | null;
+          compartments: number | null;
+          created_at: string;
+          created_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          last_trip_date: string | null;
+          name: string | null;
+          notes: string | null;
+          organization_id: string;
+          owner_name: string | null;
+          ownership: string;
+          registration_no: string;
+          trips_completed: number | null;
+          trips_open: number | null;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          capacity_kg?: number | null;
+          capacity_liters?: number | null;
+          compartments?: number | null;
+          created_at?: string | null;
+          created_by?: string | null;
+          driver_name?: string | null;
+          driver_phone?: string | null;
+          id?: string | null;
+          last_trip_date?: never;
+          name?: string | null;
+          notes?: string | null;
+          organization_id?: string | null;
+          owner_name?: string | null;
+          ownership?: string | null;
+          registration_no?: string | null;
+          trips_completed?: never;
+          trips_open?: never;
+          updated_at?: string | null;
+          updated_by?: string | null;
+          vehicle_type?: string | null;
+        };
+        Update: {
+          archived_at?: string | null;
+          capacity_kg?: number | null;
+          capacity_liters?: number | null;
+          compartments?: number | null;
+          created_at?: string | null;
+          created_by?: string | null;
+          driver_name?: string | null;
+          driver_phone?: string | null;
+          id?: string | null;
+          last_trip_date?: never;
+          name?: string | null;
+          notes?: string | null;
+          organization_id?: string | null;
+          owner_name?: string | null;
+          ownership?: string | null;
+          registration_no?: string | null;
+          trips_completed?: never;
+          trips_open?: never;
+          updated_at?: string | null;
+          updated_by?: string | null;
+          vehicle_type?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'vehicles_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Functions: {
       accept_invitation: {
@@ -2993,12 +3679,7 @@ export type Database = {
       };
       admin_assert: { Args: Record<PropertyKey, never>; Returns: undefined };
       admin_create_organization: {
-        Args: {
-          p_name: string;
-          p_owner_email: string;
-          p_plan_id?: string;
-          p_slug: string;
-        };
+        Args: { p_name: string; p_owner_email: string; p_plan_id?: string; p_slug: string };
         Returns: {
           address: NonNullable<Json>;
           allow_negative_stock: boolean;
@@ -3121,10 +3802,7 @@ export type Database = {
         };
       };
       admin_set_org_status: {
-        Args: {
-          p_org_id: string;
-          p_status: Database['public']['Enums']['org_status'];
-        };
+        Args: { p_org_id: string; p_status: Database['public']['Enums']['org_status'] };
         Returns: {
           address: NonNullable<Json>;
           allow_negative_stock: boolean;
@@ -3225,16 +3903,10 @@ export type Database = {
         Returns: number;
       };
       assert_invoice_role: {
-        Args: {
-          p_kind: Database['public']['Enums']['invoice_kind'];
-          p_org_id: string;
-        };
+        Args: { p_kind: Database['public']['Enums']['invoice_kind']; p_org_id: string };
         Returns: undefined;
       };
-      assert_period_open: {
-        Args: { p_date: string; p_org_id: string };
-        Returns: undefined;
-      };
+      assert_period_open: { Args: { p_date: string; p_org_id: string }; Returns: undefined };
       assert_stock_product: {
         Args: { p_org_id: string; p_product_id: string; p_what: string };
         Returns: {
@@ -3269,6 +3941,7 @@ export type Database = {
         };
       };
       assert_stock_role: { Args: { p_org_id: string }; Returns: undefined };
+      assert_trip_role: { Args: { p_org_id: string }; Returns: undefined };
       attach_tenant_triggers: {
         Args: { p_redact?: string[]; p_table: unknown };
         Returns: undefined;
@@ -3321,11 +3994,43 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      change_member_role: {
-        Args: {
-          p_member_id: string;
-          p_role: Database['public']['Enums']['org_role'];
+      cancel_trip: {
+        Args: { p_reason: string; p_trip_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          dispatched_at: string | null;
+          dispatched_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          notes: string | null;
+          number: string;
+          odometer_end: number | null;
+          odometer_start: number | null;
+          organization_id: string;
+          route: string | null;
+          status: Database['public']['Enums']['trip_status'];
+          trip_date: string;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_id: string;
+          warehouse_id: string | null;
         };
+        SetofOptions: {
+          from: '*';
+          to: 'trips';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      change_member_role: {
+        Args: { p_member_id: string; p_role: Database['public']['Enums']['org_role'] };
         Returns: {
           created_at: string;
           created_by: string | null;
@@ -3440,6 +4145,41 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'production_orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      complete_trip: {
+        Args: { p_odometer_end?: number; p_trip_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          dispatched_at: string | null;
+          dispatched_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          notes: string | null;
+          number: string;
+          odometer_end: number | null;
+          odometer_start: number | null;
+          organization_id: string;
+          route: string | null;
+          status: Database['public']['Enums']['trip_status'];
+          trip_date: string;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_id: string;
+          warehouse_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'trips';
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -3618,13 +4358,42 @@ export type Database = {
           sales: number;
         }[];
       };
-      delete_invoice_draft: {
-        Args: { p_invoice_id: string };
-        Returns: undefined;
-      };
-      delete_production_draft: {
-        Args: { p_order_id: string };
-        Returns: undefined;
+      delete_invoice_draft: { Args: { p_invoice_id: string }; Returns: undefined };
+      delete_production_draft: { Args: { p_order_id: string }; Returns: undefined };
+      dispatch_trip: {
+        Args: { p_odometer_start?: number; p_trip_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          dispatched_at: string | null;
+          dispatched_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          notes: string | null;
+          number: string;
+          odometer_end: number | null;
+          odometer_start: number | null;
+          organization_id: string;
+          route: string | null;
+          status: Database['public']['Enums']['trip_status'];
+          trip_date: string;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_id: string;
+          warehouse_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'trips';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       einvoice_token_status: {
         Args: { p_org_id: string };
@@ -3634,10 +4403,7 @@ export type Database = {
           updated_at: string;
         }[];
       };
-      fiscal_year_of: {
-        Args: { p_date: string; p_start_month: number };
-        Returns: number;
-      };
+      fiscal_year_of: { Args: { p_date: string; p_start_month: number }; Returns: number };
       get_invitation_preview: {
         Args: { p_token: string };
         Returns: {
@@ -3647,11 +4413,9 @@ export type Database = {
           role: Database['public']['Enums']['org_role'];
         }[];
       };
+      grant_select_except: { Args: { p_hidden: string[]; p_table: string }; Returns: undefined };
       has_org_role: {
-        Args: {
-          p_org_id: string;
-          p_roles: Database['public']['Enums']['org_role'][];
-        };
+        Args: { p_org_id: string; p_roles: Database['public']['Enums']['org_role'][] };
         Returns: boolean;
       };
       import_products: {
@@ -3694,16 +4458,10 @@ export type Database = {
         Returns: string;
       };
       is_org_member: {
-        Args: {
-          p_min_role?: Database['public']['Enums']['org_role'];
-          p_org_id: string;
-        };
+        Args: { p_min_role?: Database['public']['Enums']['org_role']; p_org_id: string };
         Returns: boolean;
       };
-      is_period_closed: {
-        Args: { p_date: string; p_org_id: string };
-        Returns: boolean;
-      };
+      is_period_closed: { Args: { p_date: string; p_org_id: string }; Returns: boolean };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       member_org_ids: {
         Args: { p_min_role?: Database['public']['Enums']['org_role'] };
@@ -3769,10 +4527,7 @@ export type Database = {
           user_id: string;
         }[];
       };
-      org_role_rank: {
-        Args: { p_role: Database['public']['Enums']['org_role'] };
-        Returns: number;
-      };
+      org_role_rank: { Args: { p_role: Database['public']['Enums']['org_role'] }; Returns: number };
       org_today: { Args: { p_org_id: string }; Returns: string };
       party_aging: {
         Args: {
@@ -3813,10 +4568,7 @@ export type Database = {
         Args: { p_direction: Database['public']['Enums']['payment_direction'] };
         Returns: string;
       };
-      period_figures: {
-        Args: { p_month: string; p_org_id: string };
-        Returns: Json;
-      };
+      period_figures: { Args: { p_month: string; p_org_id: string }; Returns: Json };
       period_overview: {
         Args: { p_months?: number; p_org_id: string };
         Returns: {
@@ -3896,10 +4648,7 @@ export type Database = {
         };
         Returns: Json;
       };
-      product_unit_factor: {
-        Args: { p_product_id: string; p_unit_id: string };
-        Returns: number;
-      };
+      product_unit_factor: { Args: { p_product_id: string; p_unit_id: string }; Returns: number };
       product_where_used: {
         Args: { p_product_id: string };
         Returns: {
@@ -3916,6 +4665,24 @@ export type Database = {
           version: number;
         }[];
       };
+      production_costs_visible: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          extra_cost: number;
+          material_cost: number;
+          order_id: string;
+          total_cost: number;
+          unit_cost: number;
+        }[];
+      };
+      production_line_costs_visible: {
+        Args: { p_order_id: string };
+        Returns: {
+          cost: number;
+          line_id: string;
+          unit_cost: number;
+        }[];
+      };
       recipe_scaled_qty: {
         Args: {
           p_line_qty: number;
@@ -3924,6 +4691,37 @@ export type Database = {
           p_wastage_pct: number;
         };
         Returns: number;
+      };
+      record_delivery: {
+        Args: {
+          p_invoice_id: string;
+          p_note?: string;
+          p_received_by?: string;
+          p_status: Database['public']['Enums']['delivery_status'];
+          p_trip_id: string;
+        };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          delivered_at: string | null;
+          delivery_status: Database['public']['Enums']['delivery_status'];
+          id: string;
+          invoice_id: string;
+          is_active: boolean;
+          note: string | null;
+          organization_id: string;
+          received_by: string | null;
+          stop_no: number;
+          trip_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'trip_stops';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       record_einvoice_result: {
         Args: {
@@ -4061,10 +4859,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      refresh_invoice_totals: {
-        Args: { p_invoice_id: string };
-        Returns: undefined;
-      };
+      refresh_invoice_totals: { Args: { p_invoice_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
       reopen_period: {
         Args: { p_month: string; p_org_id: string; p_reason: string };
@@ -4094,6 +4889,24 @@ export type Database = {
       };
       report_assert_member: { Args: { p_org_id: string }; Returns: undefined };
       report_can_view_cost: { Args: { p_org_id: string }; Returns: boolean };
+      report_deliveries: {
+        Args: { p_from: string; p_org_id: string; p_to: string };
+        Returns: {
+          distance_km: number;
+          expense_per_liter: number;
+          expenses: number;
+          failed: number;
+          invoice_value: number;
+          invoices: number;
+          kg: number;
+          liters: number;
+          per_unit_levy: number;
+          registration_no: string;
+          trips: number;
+          vehicle_id: string;
+          vehicle_type: string;
+        }[];
+      };
       report_materials_consumed: {
         Args: { p_from: string; p_org_id: string; p_to: string };
         Returns: {
@@ -4123,12 +4936,7 @@ export type Database = {
         }[];
       };
       report_sales_tax_detail: {
-        Args: {
-          p_from: string;
-          p_org_id: string;
-          p_side: string;
-          p_to: string;
-        };
+        Args: { p_from: string; p_org_id: string; p_side: string; p_to: string };
         Returns: {
           doc_date: string;
           fbr_invoice_number: string;
@@ -4179,12 +4987,7 @@ export type Database = {
         }[];
       };
       report_stock_movement: {
-        Args: {
-          p_from: string;
-          p_org_id: string;
-          p_to: string;
-          p_warehouse_id?: string;
-        };
+        Args: { p_from: string; p_org_id: string; p_to: string; p_warehouse_id?: string };
         Returns: {
           closing: number;
           closing_value: number;
@@ -4212,13 +5015,7 @@ export type Database = {
         }[];
       };
       report_trade: {
-        Args: {
-          p_from: string;
-          p_group: string;
-          p_org_id: string;
-          p_side: string;
-          p_to: string;
-        };
+        Args: { p_from: string; p_group: string; p_org_id: string; p_side: string; p_to: string };
         Returns: {
           cost: number;
           doc_count: number;
@@ -4235,12 +5032,7 @@ export type Database = {
         }[];
       };
       report_trade_lines: {
-        Args: {
-          p_from: string;
-          p_org_id: string;
-          p_side: string;
-          p_to: string;
-        };
+        Args: { p_from: string; p_org_id: string; p_side: string; p_to: string };
         Returns: {
           category_id: string;
           cost: number;
@@ -4346,18 +5138,12 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      revoke_invitation: {
-        Args: { p_invitation_id: string };
-        Returns: undefined;
-      };
+      revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       role_org_ids: {
         Args: { p_roles: Database['public']['Enums']['org_role'][] };
         Returns: string[];
       };
-      save_document_settings: {
-        Args: { p: Json; p_org_id: string };
-        Returns: Json;
-      };
+      save_document_settings: { Args: { p: Json; p_org_id: string }; Returns: Json };
       save_einvoice_settings: {
         Args: {
           p_auto_submit?: boolean;
@@ -4494,22 +5280,82 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      seed_default_taxes: {
-        Args: {
-          p_further_rate: number;
-          p_org_id: string;
-          p_sales_rate: number;
+      save_trip: {
+        Args: { p: Json };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          dispatched_at: string | null;
+          dispatched_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          notes: string | null;
+          number: string;
+          odometer_end: number | null;
+          odometer_start: number | null;
+          organization_id: string;
+          route: string | null;
+          status: Database['public']['Enums']['trip_status'];
+          trip_date: string;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_id: string;
+          warehouse_id: string | null;
         };
+        SetofOptions: {
+          from: '*';
+          to: 'trips';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      save_trip_expenses: {
+        Args: { p_expenses: Json; p_trip_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          dispatched_at: string | null;
+          dispatched_by: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
+          id: string;
+          notes: string | null;
+          number: string;
+          odometer_end: number | null;
+          odometer_start: number | null;
+          organization_id: string;
+          route: string | null;
+          status: Database['public']['Enums']['trip_status'];
+          trip_date: string;
+          updated_at: string;
+          updated_by: string | null;
+          vehicle_id: string;
+          warehouse_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'trips';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      seed_default_taxes: {
+        Args: { p_further_rate: number; p_org_id: string; p_sales_rate: number };
         Returns: undefined;
       };
-      seed_organization_defaults: {
-        Args: { p_org_id: string };
-        Returns: undefined;
-      };
-      set_active_organization: {
-        Args: { p_org_id: string };
-        Returns: undefined;
-      };
+      seed_organization_defaults: { Args: { p_org_id: string }; Returns: undefined };
+      set_active_organization: { Args: { p_org_id: string }; Returns: undefined };
       set_einvoice_token: {
         Args: { p_environment: string; p_org_id: string; p_token: string };
         Returns: undefined;
@@ -4600,12 +5446,7 @@ export type Database = {
         };
       };
       weighted_average_cost: {
-        Args: {
-          p_in_cost: number;
-          p_in_qty: number;
-          p_old_avg: number;
-          p_old_qty: number;
-        };
+        Args: { p_in_cost: number; p_in_qty: number; p_old_avg: number; p_old_qty: number };
         Returns: number;
       };
       write_invoice_line: {
@@ -4655,14 +5496,25 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      write_trip_expenses: {
+        Args: {
+          p: Json;
+          p_trip: Omit<
+            Database['public']['Tables']['trips']['Row'],
+            Database['public']['Tables']['trips']['ComputedFields']
+          >;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       audit_action: 'insert' | 'update' | 'delete';
       balance_direction: 'receivable' | 'payable';
+      delivery_status: 'pending' | 'delivered' | 'failed';
       invoice_kind: 'sale' | 'purchase' | 'quotation' | 'credit_note' | 'debit_note';
       invoice_status: 'draft' | 'posted' | 'partially_paid' | 'paid' | 'cancelled' | 'converted';
       member_status: 'active' | 'disabled';
-      org_role: 'owner' | 'admin' | 'accountant' | 'sales' | 'inventory' | 'viewer';
+      org_role: 'owner' | 'admin' | 'accountant' | 'operations' | 'sales' | 'inventory' | 'viewer';
       org_status: 'active' | 'suspended';
       party_tax_status: 'registered' | 'unregistered';
       payment_direction: 'receipt' | 'payment';
@@ -4685,6 +5537,7 @@ export type Database = {
       tax_category: 'standard' | 'reduced' | 'exempt' | 'zero_rated' | 'fixed_per_unit';
       tax_kind: 'percentage' | 'per_unit';
       tax_treatment: 'added' | 'withheld';
+      trip_status: 'planned' | 'dispatched' | 'completed' | 'cancelled';
       unit_dimension: 'count' | 'mass' | 'volume' | 'length' | 'area';
     };
     CompositeTypes: {
@@ -4707,9 +5560,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
@@ -4732,9 +5583,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
@@ -4756,9 +5605,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
@@ -4780,9 +5627,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -4796,9 +5641,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
@@ -4809,10 +5652,11 @@ export const Constants = {
     Enums: {
       audit_action: ['insert', 'update', 'delete'],
       balance_direction: ['receivable', 'payable'],
+      delivery_status: ['pending', 'delivered', 'failed'],
       invoice_kind: ['sale', 'purchase', 'quotation', 'credit_note', 'debit_note'],
       invoice_status: ['draft', 'posted', 'partially_paid', 'paid', 'cancelled', 'converted'],
       member_status: ['active', 'disabled'],
-      org_role: ['owner', 'admin', 'accountant', 'sales', 'inventory', 'viewer'],
+      org_role: ['owner', 'admin', 'accountant', 'operations', 'sales', 'inventory', 'viewer'],
       org_status: ['active', 'suspended'],
       party_tax_status: ['registered', 'unregistered'],
       payment_direction: ['receipt', 'payment'],
@@ -4836,6 +5680,7 @@ export const Constants = {
       tax_category: ['standard', 'reduced', 'exempt', 'zero_rated', 'fixed_per_unit'],
       tax_kind: ['percentage', 'per_unit'],
       tax_treatment: ['added', 'withheld'],
+      trip_status: ['planned', 'dispatched', 'completed', 'cancelled'],
       unit_dimension: ['count', 'mass', 'volume', 'length', 'area'],
     },
   },

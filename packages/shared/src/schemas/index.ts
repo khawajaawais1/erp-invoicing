@@ -7,3 +7,4 @@ export * from './tax';
 export * from './invoice';
 export * from './payment';
 export * from './manufacturing';
+export * from './logistics';

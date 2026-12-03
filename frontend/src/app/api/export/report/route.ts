@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { resolveRange } from '@/features/reports/period';
 import {
   canViewCost,
+  deliveriesReport,
   materialsConsumed,
   productionReport,
   salesTaxDetail,
@@ -82,6 +83,8 @@ export async function GET(request: NextRequest) {
     } else if (name === 'stock-slow') {
       const d = Number(q.get('days') ?? 90);
       report = await slowMoving(org, [30, 60, 90, 180, 365].includes(d) ? d : 90, o.slug);
+    } else if (name === 'deliveries') {
+      report = await deliveriesReport(org, range.from, range.to, o.slug);
     } else if (name === 'production') {
       report = await productionReport(org, range.from, range.to, o.slug);
     } else if (name === 'materials-consumed') {
