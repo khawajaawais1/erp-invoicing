@@ -314,6 +314,12 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
     needs `select public.grant_select_except(...)` again in that migration, or clients can't read it.
   - Still visible to all members: products' default `purchase_rate`, supplier payments and supplier balances.
 
+### Organization creation (0023)
+
+- Only owners create organizations: `can_create_organization()` = platform admin, or owns an org, or has no active
+  membership (a new customer signing up). Enforced by a BEFORE INSERT trigger on `organizations`, so every path obeys
+  it; mirrored by `canCreateOrganization()` in shared (menu item, command palette, `/onboarding`). Test `210_org_creation`.
+
 ### Phase 5 (built) — vehicles & delivery trips (0022)
 
 - `vehicles` (direct RLS writes for inventory/operations/admin; registration unique per org, citext; type, own/hired,
@@ -582,6 +588,7 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-03 | Chart colours = validated categorical slots 1–2 (`--series-1/2`), table view always available                          | CVD-safe in light and dark; orange is <3:1 in light, so a table view is required              |
 | 2026-12-03 | Manufacturing cost = materials at weighted average + extra costs; recipe edits after use make a new version            | Matches the existing stock costing; history of orders stays explainable                       |
 | 2026-12-03 | Production uses one warehouse for materials and output; shortages warn in the editor and block completion              | Owner-approved defaults; transfer stock first when materials sit elsewhere                    |
+| 2026-12-03 | Only owners (and brand-new sign-ups) can create organizations; admins and other staff cannot                           | Owner's call: staff must not spin up companies                                                |
 | 2026-12-03 | Operations role = inventory ∪ sales, sees cost; no payments/tax/closing/users/settings                                 | Owner wanted one role for day-to-day operations without admin powers                          |
 | 2026-12-03 | Cost (avg cost, movement cost, COGS, production cost, purchase documents) hidden from sales & viewer by RLS            | "Hidden on screen" was not enough; one Postgres role for all users rules out column grants    |
 | 2026-12-03 | Trips don't move stock; an invoice is on at most one active trip; failed deliveries are released                       | Stock already left on posting; keeps delivery tracking separate from accounting               |
@@ -602,9 +609,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **506 pgTAP
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **513 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **47 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **48 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -645,6 +652,11 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   Resend SMTP, data import for opening balances, WHT certificates report.
 
 ## 13. Changelog
+
+### Owners-only organization creation (2026-12-03)
+
+- 0023 trigger + `can_create_organization()`; UI hides "New organization" for staff and `/onboarding` explains why.
+  Test 210 (7), e2e +1. Fix: production editor no longer sets the quantity after the recipe loads (raced with typing).
 
 ### Phase 5 + Operations role + cost hiding (2026-12-03)
 

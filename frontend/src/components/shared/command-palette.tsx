@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Moon, Package, Plus, Search, Sun, UserRound } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { can } from '@erp/shared';
+import { can, canCreateOrganization } from '@erp/shared';
 import { Button } from '@/components/ui/button';
 import {
   CommandDialog,
@@ -179,14 +179,16 @@ export function CommandPalette() {
             </CommandGroup>
           )}
           <CommandGroup heading="Actions">
-            <CommandItem
-              value="new organization create"
-              onSelect={() => {
-                go('/onboarding');
-              }}
-            >
-              <Plus /> New organization
-            </CommandItem>
+            {canCreateOrganization(orgs.map((o) => o.role)) && (
+              <CommandItem
+                value="new organization create"
+                onSelect={() => {
+                  go('/onboarding');
+                }}
+              >
+                <Plus /> New organization
+              </CommandItem>
+            )}
             <CommandItem
               value="toggle theme dark light"
               onSelect={() => {

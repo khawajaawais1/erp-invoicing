@@ -32,7 +32,7 @@ select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
-       'accept_invitation', 'adjust_stock', 'cancel_trip', 'complete_production', 'complete_trip', 'delete_production_draft',
+       'accept_invitation', 'adjust_stock', 'can_create_organization', 'cancel_trip', 'complete_production', 'complete_trip', 'delete_production_draft',
        'dispatch_trip', 'record_delivery', 'report_deliveries', 'save_trip', 'save_trip_expenses', 'admin_create_organization', 'admin_list_plans', 'admin_save_plan',
        'admin_set_org_plan', 'admin_set_org_status', 'admin_tenants', 'allocate_payment', 'cancel_invoice',
        'change_member_role', 'close_period', 'convert_quotation', 'create_invitation', 'create_organization',

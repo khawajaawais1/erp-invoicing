@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { Check, ChevronsUpDown, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { ROLE_LABELS } from '@erp/shared';
+import { canCreateOrganization, ROLE_LABELS } from '@erp/shared';
 import { switchOrganization } from '@/features/organizations/actions';
 import { Button } from '@/components/ui/button';
 import {
@@ -66,14 +66,18 @@ export function OrgSwitcher() {
             {o.slug === org.slug && <Check className="text-primary" />}
           </DropdownMenuItem>
         ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() => {
-            router.push('/onboarding');
-          }}
-        >
-          <Plus /> New organization
-        </DropdownMenuItem>
+        {canCreateOrganization(orgs.map((o) => o.role)) && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => {
+                router.push('/onboarding');
+              }}
+            >
+              <Plus /> New organization
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -95,7 +95,15 @@ export function ProductionEditor({
     initial.warehouseId || warehouses.find((w) => w.is_default)?.id || warehouses[0]?.id || '',
   );
   const [docDate, setDocDate] = React.useState(initial.docDate);
-  const [outputQty, setOutputQty] = React.useState(initial.outputQty);
+  // Default quantity = one batch of the chosen recipe, set synchronously (never after the
+  // async recipe load, which could race with what the user is typing).
+  const batchOf = (id: string) => {
+    const r = recipes.find((x) => x.id === id);
+    return r?.output_qty ? String(r.output_qty) : '';
+  };
+  const [outputQty, setOutputQty] = React.useState(
+    initial.outputQty || (initial.id ? '' : batchOf(initial.recipeId)),
+  );
   const [outputUnitId, setOutputUnitId] = React.useState(initial.outputUnitId);
   const [notes, setNotes] = React.useState(initial.notes);
   const [lines, setLines] = React.useState<Line[]>(() =>
@@ -290,7 +298,7 @@ export function ProductionEditor({
               id="po-recipe"
               value={recipeId}
               onChange={(e) => {
-                setOutputQty('');
+                setOutputQty(batchOf(e.target.value));
                 setRecipeId(e.target.value);
               }}
             >

@@ -99,6 +99,15 @@ export function can(role: OrgRole | null | undefined, capability: Capability): b
   return (CAPABILITIES[capability] as readonly OrgRole[]).includes(role);
 }
 
+/**
+ * May a user with these memberships create a new organization? Owners can, and so can a
+ * new sign-up with no organization; staff (admin and below) cannot.
+ * Mirrors `public.can_create_organization()` (platform admins are also allowed there).
+ */
+export function canCreateOrganization(roles: readonly OrgRole[]): boolean {
+  return roles.length === 0 || roles.includes('owner');
+}
+
 /** Roles a member with `actor` role may assign to others (cannot grant above yourself). */
 export function assignableRoles(actor: OrgRole): OrgRole[] {
   if (actor === 'owner') return [...ORG_ROLES];

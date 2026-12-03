@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignableRoles, can, hasAnyRole, hasMinRole } from '../src/roles';
+import { assignableRoles, can, canCreateOrganization, hasAnyRole, hasMinRole } from '../src/roles';
 
 describe('roles', () => {
   it('ranks hierarchical roles', () => {
@@ -57,5 +57,15 @@ describe('operations role', () => {
     expect(can('sales', 'purchases.view')).toBe(false);
     expect(can('viewer', 'purchases.view')).toBe(false);
     expect(can('operations', 'purchases.view')).toBe(true);
+  });
+});
+
+describe('canCreateOrganization', () => {
+  it('lets owners and brand-new users create organizations, not staff', () => {
+    expect(canCreateOrganization([])).toBe(true);
+    expect(canCreateOrganization(['owner'])).toBe(true);
+    expect(canCreateOrganization(['admin', 'owner'])).toBe(true);
+    expect(canCreateOrganization(['admin'])).toBe(false);
+    expect(canCreateOrganization(['operations', 'viewer'])).toBe(false);
   });
 });
