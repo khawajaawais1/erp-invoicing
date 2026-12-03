@@ -25,7 +25,30 @@ export async function fileResponse(
   }
   const wb = new ExcelJS.Workbook();
   wb.created = new Date();
-  const ws = wb.addWorksheet(baseName.slice(0, 31));
+  addSheet(wb, baseName, headers, rows);
+  const buf = await wb.xlsx.writeBuffer();
+  return new Response(buf, {
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': disposition,
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+export interface Sheet {
+  name: string;
+  headers: readonly string[];
+  rows: readonly (readonly Cell[])[];
+}
+
+function addSheet(
+  wb: ExcelJS.Workbook,
+  name: string,
+  headers: readonly string[],
+  rows: readonly (readonly Cell[])[],
+) {
+  const ws = wb.addWorksheet(name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));
   ws.addRow([...headers]);
   ws.getRow(1).font = { bold: true };
   ws.views = [{ state: 'frozen', ySplit: 1 }];
@@ -46,11 +69,21 @@ export async function fileResponse(
       Math.max(10, h.length + 2, ...rows.slice(0, 200).map((r) => String(r[i] ?? '').length + 2)),
     );
   });
+}
+
+/** One .xlsx with several sheets (e.g. the monthly records pack). */
+export async function workbookResponse(
+  fileName: string,
+  sheets: readonly Sheet[],
+): Promise<Response> {
+  const wb = new ExcelJS.Workbook();
+  wb.created = new Date();
+  for (const sh of sheets) addSheet(wb, sh.name, sh.headers, sh.rows);
   const buf = await wb.xlsx.writeBuffer();
   return new Response(buf, {
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': disposition,
+      'Content-Disposition': `attachment; filename="${fileName}.xlsx"`,
       'Cache-Control': 'no-store',
     },
   });

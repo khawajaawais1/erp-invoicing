@@ -11,6 +11,7 @@ import { param, type SearchParams } from '@/lib/list';
 import { createClient } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils';
 import type { PartyOption } from '@/features/parties/components/party-picker';
+import { documentSettings } from '@/features/organizations/document-settings';
 import { SECTIONS, sectionOf, type InvoiceSection } from './config';
 import { DocumentActions } from './components/document-actions';
 import { ShareActions } from './components/share-actions';
@@ -122,7 +123,12 @@ export async function InvoiceNewPage({
   const { org, role } = await requireOrg(orgSlug);
   const cfg = SECTIONS[section];
   if (!can(role, INVOICE_CAPABILITY[cfg.kind])) notFound();
-  const warehouses = await warehouseOptions(org.id);
+  const supabase = await createClient();
+  const [warehouses, { data: orgRow }] = await Promise.all([
+    warehouseOptions(org.id),
+    supabase.from('organizations').select('settings').eq('id', org.id).single(),
+  ]);
+  const docs = documentSettings(orgRow?.settings);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: org.timezone }).format(new Date());
   return (
     <>
@@ -137,8 +143,13 @@ export async function InvoiceNewPage({
           dueDate: '',
           priceIncludesTax: false,
           supplierReference: '',
-          notes: '',
-          terms: '',
+          notes: cfg.kind === 'sale' ? (docs.saleNotes ?? '') : '',
+          terms:
+            cfg.kind === 'sale'
+              ? (docs.saleTerms ?? '')
+              : cfg.kind === 'quotation'
+                ? (docs.quotationTerms ?? '')
+                : '',
           lines: [],
         }}
       />

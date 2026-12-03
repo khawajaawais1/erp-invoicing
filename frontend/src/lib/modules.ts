@@ -41,7 +41,7 @@ export interface ModuleGroup {
   items: ModuleDef[];
 }
 
-export const CURRENT_PHASE = 6;
+export const CURRENT_PHASE = 7;
 
 export const MODULE_GROUPS: ModuleGroup[] = [
   {
@@ -204,6 +204,14 @@ export const MODULE_GROUPS: ModuleGroup[] = [
         icon: 'members',
         phase: 1,
         keywords: ['invite', 'team'],
+      },
+      {
+        key: 'documents',
+        path: 'settings/documents',
+        label: 'Documents',
+        icon: 'sales',
+        phase: 7,
+        keywords: ['terms', 'bank details', 'footer', 'invoice template'],
       },
       {
         key: 'fbr',

@@ -14,6 +14,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   aging: 'Aging',
   movements: 'Movements',
   fbr: 'FBR e-invoicing',
+  documents: 'Documents',
   sales: 'Sales',
   purchases: 'Purchases',
   'sales-tax': 'Sales tax',

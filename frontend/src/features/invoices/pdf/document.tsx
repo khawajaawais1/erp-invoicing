@@ -228,6 +228,12 @@ export function InvoicePdf({
                 <Text>{inv.terms}</Text>
               </View>
             )}
+            {d.org.bankDetails && isSaleSide && inv.kind !== 'credit_note' && (
+              <View style={{ marginTop: 8 }}>
+                <Text style={s.label}>Bank details</Text>
+                <Text>{d.org.bankDetails}</Text>
+              </View>
+            )}
           </View>
           <View style={{ width: 200 }}>
             <View style={s.between}>
@@ -298,7 +304,7 @@ export function InvoicePdf({
             { position: 'absolute', bottom: 18, left: 32, right: 32, textAlign: 'center' },
           ]}
           render={({ pageNumber, totalPages }) =>
-            `This is a computer-generated document.   Page ${String(pageNumber)} of ${String(totalPages)}`
+            `${d.org.footer ? `${d.org.footer.replace(/\s*\n\s*/g, ' · ')}   ` : ''}This is a computer-generated document.   Page ${String(pageNumber)} of ${String(totalPages)}`
           }
           fixed
         />

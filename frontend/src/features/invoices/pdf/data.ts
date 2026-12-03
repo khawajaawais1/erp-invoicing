@@ -1,6 +1,7 @@
 import 'server-only';
 import { amountInWords, dec, PROVINCE_LABELS, type Province } from '@erp/shared';
 import { createClient } from '@/lib/supabase/server';
+import { documentSettings } from '@/features/organizations/document-settings';
 import { getInvoice } from '../queries';
 
 type Addr = {
@@ -24,7 +25,7 @@ export async function loadInvoicePrintData(organizationId: string, id: string) {
     supabase
       .from('organizations')
       .select(
-        'id, name, legal_name, ntn, strn, address, logo_path, currency_code, locale, timezone',
+        'id, name, legal_name, ntn, strn, address, logo_path, currency_code, locale, timezone, settings',
       )
       .eq('id', organizationId)
       .single(),
@@ -78,6 +79,8 @@ export async function loadInvoicePrintData(organizationId: string, id: string) {
       phone: oa.phone ?? null,
       email: oa.email ?? null,
       logo,
+      footer: documentSettings(org.settings).footer,
+      bankDetails: documentSettings(org.settings).bankDetails,
       currency: org.currency_code,
       locale: org.locale,
       timezone: org.timezone,

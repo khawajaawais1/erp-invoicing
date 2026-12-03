@@ -3,6 +3,69 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      accounting_periods: {
+        Row: {
+          closed_at: string | null;
+          closed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          notes: string | null;
+          organization_id: string;
+          period_month: string;
+          reopen_reason: string | null;
+          reopened_at: string | null;
+          reopened_by: string | null;
+          snapshot: Json | null;
+          status: Database['public']['Enums']['period_status'];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          closed_at?: string | null;
+          closed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          notes?: string | null;
+          organization_id: string;
+          period_month: string;
+          reopen_reason?: string | null;
+          reopened_at?: string | null;
+          reopened_by?: string | null;
+          snapshot?: Json | null;
+          status?: Database['public']['Enums']['period_status'];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          closed_at?: string | null;
+          closed_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          notes?: string | null;
+          organization_id?: string;
+          period_month?: string;
+          reopen_reason?: string | null;
+          reopened_at?: string | null;
+          reopened_by?: string | null;
+          snapshot?: Json | null;
+          status?: Database['public']['Enums']['period_status'];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'accounting_periods_organization_id_fkey';
+            columns: ['organization_id'];
+            isOneToOne: false;
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: Database['public']['Enums']['audit_action'];
@@ -2348,6 +2411,187 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_assert: { Args: Record<PropertyKey, never>; Returns: undefined };
+      admin_create_organization: {
+        Args: { p_name: string; p_owner_email: string; p_plan_id?: string; p_slug: string };
+        Returns: {
+          address: NonNullable<Json>;
+          allow_negative_stock: boolean;
+          created_at: string;
+          created_by: string | null;
+          currency_code: string;
+          deleted_at: string | null;
+          fiscal_year_start_month: number;
+          id: string;
+          invoice_prefix: string;
+          legal_name: string | null;
+          locale: string;
+          logo_path: string | null;
+          name: string;
+          ntn: string | null;
+          onboarding_completed: boolean;
+          plan_id: string;
+          settings: NonNullable<Json>;
+          slug: string;
+          status: Database['public']['Enums']['org_status'];
+          strn: string | null;
+          timezone: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'organizations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_list_plans: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_default: boolean;
+          max_invoices_per_month: number;
+          max_products: number;
+          max_storage_mb: number;
+          max_users: number;
+          name: string;
+          updated_at: string;
+          updated_by: string | null;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'plans';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      admin_save_plan: {
+        Args: {
+          p_code: string;
+          p_id?: string;
+          p_is_default?: boolean;
+          p_max_invoices_per_month: number;
+          p_max_products: number;
+          p_max_storage_mb: number;
+          p_max_users: number;
+          p_name: string;
+        };
+        Returns: {
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_default: boolean;
+          max_invoices_per_month: number;
+          max_products: number;
+          max_storage_mb: number;
+          max_users: number;
+          name: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'plans';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_set_org_plan: {
+        Args: { p_org_id: string; p_plan_id: string };
+        Returns: {
+          address: NonNullable<Json>;
+          allow_negative_stock: boolean;
+          created_at: string;
+          created_by: string | null;
+          currency_code: string;
+          deleted_at: string | null;
+          fiscal_year_start_month: number;
+          id: string;
+          invoice_prefix: string;
+          legal_name: string | null;
+          locale: string;
+          logo_path: string | null;
+          name: string;
+          ntn: string | null;
+          onboarding_completed: boolean;
+          plan_id: string;
+          settings: NonNullable<Json>;
+          slug: string;
+          status: Database['public']['Enums']['org_status'];
+          strn: string | null;
+          timezone: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'organizations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_set_org_status: {
+        Args: { p_org_id: string; p_status: Database['public']['Enums']['org_status'] };
+        Returns: {
+          address: NonNullable<Json>;
+          allow_negative_stock: boolean;
+          created_at: string;
+          created_by: string | null;
+          currency_code: string;
+          deleted_at: string | null;
+          fiscal_year_start_month: number;
+          id: string;
+          invoice_prefix: string;
+          legal_name: string | null;
+          locale: string;
+          logo_path: string | null;
+          name: string;
+          ntn: string | null;
+          onboarding_completed: boolean;
+          plan_id: string;
+          settings: NonNullable<Json>;
+          slug: string;
+          status: Database['public']['Enums']['org_status'];
+          strn: string | null;
+          timezone: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'organizations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_tenants: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: string;
+          invoices_this_month: number;
+          last_activity: string;
+          max_invoices_per_month: number;
+          max_products: number;
+          max_storage_mb: number;
+          max_users: number;
+          members: number;
+          name: string;
+          owner_email: string;
+          plan_code: string;
+          plan_id: string;
+          plan_name: string;
+          products: number;
+          slug: string;
+          status: Database['public']['Enums']['org_status'];
+          storage_mb: number;
+        }[];
+      };
       allocate_payment: {
         Args: { p_allocations: Json; p_payment_id: string };
         Returns: {
@@ -2396,6 +2640,7 @@ export type Database = {
         Args: { p_kind: Database['public']['Enums']['invoice_kind']; p_org_id: string };
         Returns: undefined;
       };
+      assert_period_open: { Args: { p_date: string; p_org_id: string }; Returns: undefined };
       assert_stock_role: { Args: { p_org_id: string }; Returns: undefined };
       attach_tenant_triggers: {
         Args: { p_redact?: string[]; p_table: unknown };
@@ -2501,6 +2746,32 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'tax_rules';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      close_period: {
+        Args: { p_month: string; p_notes?: string; p_org_id: string };
+        Returns: {
+          closed_at: string | null;
+          closed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          notes: string | null;
+          organization_id: string;
+          period_month: string;
+          reopen_reason: string | null;
+          reopened_at: string | null;
+          reopened_by: string | null;
+          snapshot: Json | null;
+          status: Database['public']['Enums']['period_status'];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'accounting_periods';
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -2745,6 +3016,7 @@ export type Database = {
         Args: { p_min_role?: Database['public']['Enums']['org_role']; p_org_id: string };
         Returns: boolean;
       };
+      is_period_closed: { Args: { p_date: string; p_org_id: string }; Returns: boolean };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       my_organizations: {
         Args: Record<PropertyKey, never>;
@@ -2764,6 +3036,34 @@ export type Database = {
       next_document_number: {
         Args: { p_doc_date: string; p_doc_type: string; p_org_id: string };
         Returns: string;
+      };
+      org_activity: {
+        Args: {
+          p_action?: Database['public']['Enums']['audit_action'];
+          p_actor?: string;
+          p_from?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_org_id: string;
+          p_search?: string;
+          p_table?: string;
+          p_to?: string;
+        };
+        Returns: {
+          action: Database['public']['Enums']['audit_action'];
+          actor_email: string;
+          actor_id: string;
+          actor_name: string;
+          after: Json;
+          at: string;
+          before: Json;
+          changed_columns: string[];
+          id: number;
+          label: string;
+          row_id: string;
+          table_name: string;
+          total: number;
+        }[];
       };
       org_member_directory: {
         Args: { p_org_id: string };
@@ -2818,6 +3118,23 @@ export type Database = {
       payment_doc_type: {
         Args: { p_direction: Database['public']['Enums']['payment_direction'] };
         Returns: string;
+      };
+      period_figures: { Args: { p_month: string; p_org_id: string }; Returns: Json };
+      period_overview: {
+        Args: { p_months?: number; p_org_id: string };
+        Returns: {
+          can_close: boolean;
+          closed_at: string;
+          closed_by_name: string;
+          figures: Json;
+          notes: string;
+          period_month: string;
+          reopen_reason: string;
+          reopened_at: string;
+          reopened_by_name: string;
+          snapshot: Json;
+          status: string;
+        }[];
       };
       post_invoice: {
         Args: { p_invoice_id: string };
@@ -3020,6 +3337,32 @@ export type Database = {
       };
       refresh_invoice_totals: { Args: { p_invoice_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
+      reopen_period: {
+        Args: { p_month: string; p_org_id: string; p_reason: string };
+        Returns: {
+          closed_at: string | null;
+          closed_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          notes: string | null;
+          organization_id: string;
+          period_month: string;
+          reopen_reason: string | null;
+          reopened_at: string | null;
+          reopened_by: string | null;
+          snapshot: Json | null;
+          status: Database['public']['Enums']['period_status'];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'accounting_periods';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       report_assert_member: { Args: { p_org_id: string }; Returns: undefined };
       report_can_view_cost: { Args: { p_org_id: string }; Returns: boolean };
       report_sales_tax_detail: {
@@ -3188,6 +3531,7 @@ export type Database = {
         }[];
       };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      save_document_settings: { Args: { p: Json; p_org_id: string }; Returns: Json };
       save_einvoice_settings: {
         Args: {
           p_auto_submit?: boolean;
@@ -3395,6 +3739,7 @@ export type Database = {
       payment_direction: 'receipt' | 'payment';
       payment_method: 'cash' | 'bank_transfer' | 'cheque' | 'online' | 'card' | 'other';
       payment_status: 'posted' | 'void';
+      period_status: 'open' | 'closed';
       stock_movement_type:
         | 'opening'
         | 'adjustment'
@@ -3531,6 +3876,7 @@ export const Constants = {
       payment_direction: ['receipt', 'payment'],
       payment_method: ['cash', 'bank_transfer', 'cheque', 'online', 'card', 'other'],
       payment_status: ['posted', 'void'],
+      period_status: ['open', 'closed'],
       stock_movement_type: [
         'opening',
         'adjustment',

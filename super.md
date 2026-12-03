@@ -3,7 +3,7 @@
 > Single source of truth for anyone (human or AI) picking up this project.
 > Update at the end of every phase and after every significant change.
 
-**Last updated:** 2026-12-02 · **Current phase:** 6 — Reports & dashboard ✅ (awaiting confirmation) · Phase 5 deferred · Phase 7 next
+**Last updated:** 2026-12-03 · **Current phase:** 7 — Monthly closing, activity, settings, platform admin ✅ (awaiting confirmation) · Phase 5 deferred · Phase 8 next
 
 ---
 
@@ -239,6 +239,22 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
   from the ledger (moving average). **Cost/profit/stock value come back NULL unless the role can see cost**
   (owner/admin/accountant/inventory) — enforced in SQL, not just the UI.
 
+### Phase 7 (built) — closing, activity, settings, admin (0016)
+
+- `accounting_periods` (one row per month once closed; `status` closed|open, closed/reopened by+at, reason, notes,
+  `snapshot` jsonb of the month's figures at closing). `close_period` (owner/admin; only after the month has ended),
+  `reopen_period` (reason required), `period_overview` (live figures per month + status), `period_figures` (internal).
+- **Lock** (`assert_period_open` → `P0010`, "<Month YYYY> is closed…"), enforced by triggers so every path is covered:
+  invoices draft→posted (not quotations), every `stock_movements` insert (`a_` prefix → runs before the ledger trigger),
+  payments insert and posted→void. Drafts can be edited/re-dated; credit notes are dated today so returns still work;
+  allocations aren't dated and stay allowed.
+- `org_activity` (owner/admin or platform admin): audit log with actor name/email, readable label, field diff, date
+  filters in the org time zone, entity/user/action/search filters, paging. `stock_levels`/`product_costs` hidden (derived).
+- `save_document_settings` → `organizations.settings.documents` (saleTerms, quotationTerms, saleNotes, bankDetails, footer).
+- Platform admin RPCs (all re-check `is_platform_admin()`): `admin_tenants` (usage vs limits incl. storage MB from
+  `storage.objects.metadata.size`), `admin_set_org_status`, `admin_set_org_plan`, `admin_save_plan` (exactly one
+  default), `admin_create_organization` (owner must already have an account), `admin_list_plans`.
+
 ### Full domain (later phases, planned)
 
 ```mermaid
@@ -319,8 +335,16 @@ with the fixtures or the generated test is stale.
 | 4B  | Payments & allocations, statements & aging, PDF, email, FBR sandbox adapter                            | ✅     |
 | 5   | Vehicles: master, trips/deliveries, per-liter tax — **deferred by owner (2026-12-03), only if needed** | ⏸️     |
 | 6   | Reports & dashboard                                                                                    | ⏳     |
-| 7   | Monthly closing, audit UI, settings, super-admin panel                                                 | ⏳     |
+| 7   | Monthly closing, audit UI, settings, super-admin panel                                                 | ✅     |
 | 8   | Hardening: e2e, performance, security review, seed, docs                                               | ⏳     |
+
+Phase 7 features: Monthly records (every month since first activity: live figures, status, who closed/reopened and why,
+"figures differ from snapshot" warning, close/reopen dialogs for owner/admin with a drafts warning, Excel pack per month:
+summary, sales-tax detail for sales and purchases, sales by customer, purchases by supplier, receipts & payments, stock at
+month end); Activity (owners/admins: who changed what with before/after, people and times shown readably, links to the
+record); Settings → Documents (terms, notes, bank details, footer → pre-filled on new invoices/quotations and printed on
+PDFs); Platform admin `/admin` (tenants with usage bars, change plan, suspend/reactivate with confirmation, create a tenant
+for an existing user, edit plans).
 
 Phase 6 features: dashboard (period presets; KPIs: sales, gross profit*, purchases, cash received, receivables with
 overdue, payables, stock value*, low stock; 12-month sales vs purchases chart with hover tooltip and table view; recent
@@ -464,6 +488,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-02 | FBR: sales credit note → FBR "Debit Note" with the original FBR number; purchases not reported                         | DI API v1.12 has only Sale Invoice / Debit Note; buyers don't report purchases                |
 | 2026-12-02 | FBR token readable only with the service role; results recorded only by the server                                     | Tokens never reach the browser; FBR stamps can't be forged                                    |
 | 2026-12-02 | Levies (e.g. petroleum levy) not sent to FBR; ST/FT/FED/ET mapped by tax code                                          | DI payload covers sales tax fields only                                                       |
+| 2026-12-03 | Period lock via triggers on invoices / stock_movements / payments (P0010)                                              | Covers every write path (RPCs, imports, future code) without editing each function            |
+| 2026-12-03 | Closing allowed only after the month ends; reopening needs a reason; snapshot kept                                     | Matches return filing; audit trail of why the books changed                                   |
+| 2026-12-03 | Platform admin creates tenants only for existing accounts                                                              | No orphan orgs; owner signs up first, then gets the org                                       |
 | 2026-12-03 | Report SQL hides cost/profit for sales & viewer roles                                                                  | Owner-approved default; enforced in the database, not only the UI                             |
 | 2026-12-03 | Report filters navigate with a full page load                                                                          | Soft navigation occasionally dropped a filter change under load; reports are server-rendered  |
 | 2026-12-03 | Chart colours = validated categorical slots 1–2 (`--series-1/2`), table view always available                          | CVD-safe in light and dark; orange is <3:1 in light, so a table view is required              |
@@ -484,9 +511,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **358 pgTAP
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **394 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **34 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **38 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -513,9 +540,19 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 - Sign-in limiter: `AUTH_RATE_LIMIT_MULTIPLIER` (server env, default 1) relaxes it for e2e runs; never set it in production.
 - Watch: `use-url-state` (data-table filters) still uses soft navigation; report filters were switched to full loads after
   an intermittent dropped navigation. If a list filter ever "doesn't apply", apply the same change there.
-- **Next:** Phase 7 — monthly closing (period lock + snapshot), audit-log UI, settings, super-admin panel.
+- Platform admins see tenants but can't open a tenant's data unless they are a member (by design); support access would be
+  a separate, audited feature.
+- **Next:** Phase 8 — hardening: security review (RLS sweep, headers/CSP, rate limits, secrets), performance (indexes,
+  query plans on large data), accessibility pass, backups/restore drill, error monitoring, final docs.
 
 ## 13. Changelog
+
+### Phase 7 — Monthly closing, activity, document settings, platform admin (2026-12-03)
+
+- Database: 0016 periods + lock triggers + snapshot, `org_activity`, document settings, platform-admin RPCs. 36 new
+  assertions. Test stub `storage.objects.metadata`.
+- Frontend: `/periods` (+ Excel pack `/api/periods/pack`), `/activity`, `/settings/documents`, `/admin`; invoice editor
+  defaults and PDF bank details/footer from document settings; `workbookResponse` (multi-sheet xlsx). 4 new Playwright specs.
 
 ### Phase 6 — Reports & dashboard (2026-12-03)
 
