@@ -6,7 +6,10 @@ import { pdfFileName, renderInvoicePdf } from '@/features/invoices/pdf/render';
 
 export const runtime = 'nodejs';
 
-/** GET /api/invoices/:id/pdf?org=<uuid>[&download=1] — rendered as the signed-in user (RLS). */
+/**
+ * GET /api/invoices/:id/pdf?org=<uuid>[&format=a4|receipt|stickers][&per=unit][&download=1]
+ * Rendered as the signed-in user (RLS).
+ */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const org = request.nextUrl.searchParams.get('org') ?? '';
@@ -20,12 +23,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const d = await loadInvoicePrintData(org, id);
     if (!d) return new Response('Not found', { status: 404 });
-    const pdf = await renderInvoicePdf(d);
+    const f = request.nextUrl.searchParams.get('format');
+    const format = f === 'receipt' || f === 'stickers' ? f : 'a4';
+    const pdf = await renderInvoicePdf(d, format, {
+      perUnit: request.nextUrl.searchParams.get('per') === 'unit',
+    });
     const disposition = request.nextUrl.searchParams.get('download') ? 'attachment' : 'inline';
     return new Response(new Uint8Array(pdf), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `${disposition}; filename="${pdfFileName(d)}"`,
+        'Content-Disposition': `${disposition}; filename="${pdfFileName(d, format)}"`,
         'Cache-Control': 'private, no-store',
       },
     });

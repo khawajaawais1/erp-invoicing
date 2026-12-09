@@ -1,3 +1,5 @@
+import type { LabelSize, ReceiptWidth } from '@erp/shared';
+
 /** Document defaults stored at organizations.settings.documents (plain module). */
 export interface DocumentSettings {
   saleTerms: string | null;
@@ -5,6 +7,8 @@ export interface DocumentSettings {
   saleNotes: string | null;
   footer: string | null;
   bankDetails: string | null;
+  receiptWidth: ReceiptWidth;
+  labelSize: LabelSize;
 }
 
 export function documentSettings(settings: unknown): DocumentSettings {
@@ -20,5 +24,7 @@ export function documentSettings(settings: unknown): DocumentSettings {
     saleNotes: s('saleNotes'),
     footer: s('footer'),
     bankDetails: s('bankDetails'),
+    receiptWidth: d.receiptWidth === '58' ? '58' : '80',
+    labelSize: d.labelSize === '38x25' || d.labelSize === '60x40' ? d.labelSize : '50x25',
   };
 }

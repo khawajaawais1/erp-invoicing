@@ -7,7 +7,9 @@ export async function getTaxSetup(organizationId: string) {
   const [types, rules] = await Promise.all([
     supabase
       .from('tax_types')
-      .select('id, code, name, kind, treatment, applies_to, sort_order, is_active, description')
+      .select(
+        'id, code, name, kind, treatment, applies_to, sort_order, is_active, in_base, description',
+      )
       .eq('organization_id', organizationId)
       .order('sort_order')
       .order('code'),

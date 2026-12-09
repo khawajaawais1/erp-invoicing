@@ -81,6 +81,8 @@ export async function loadInvoicePrintData(organizationId: string, id: string) {
       logo,
       footer: documentSettings(org.settings).footer,
       bankDetails: documentSettings(org.settings).bankDetails,
+      receiptWidth: documentSettings(org.settings).receiptWidth,
+      labelSize: documentSettings(org.settings).labelSize,
       currency: org.currency_code,
       locale: org.locale,
       timezone: org.timezone,

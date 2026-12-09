@@ -67,15 +67,38 @@
       "kind": "percentage",
       "treatment": "withheld",
       "rate": "1"
+    },
+    "FED17": {
+      "code": "FED",
+      "name": "Federal Excise Duty",
+      "kind": "percentage",
+      "treatment": "added",
+      "rate": "17",
+      "inBase": true
+    },
+    "FEDKG5": {
+      "code": "FED",
+      "name": "Federal Excise Duty",
+      "kind": "per_unit",
+      "treatment": "added",
+      "amountPerUnit": "5",
+      "ruleQtyFactor": "1",
+      "inBase": true
     }
   },
   "cases": [
     {
       "name": "exclusive, sales tax 18%",
-      "input": { "qty": "10", "rate": "350", "taxes": ["ST18"] },
+      "input": {
+        "qty": "10",
+        "rate": "350",
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "3500.00",
-        "taxes": { "ST": "630.00" },
+        "taxes": {
+          "ST": "630.00"
+        },
         "totalAdded": "630.00",
         "totalWithheld": "0.00",
         "lineTotal": "4130.00"
@@ -83,10 +106,17 @@
     },
     {
       "name": "exclusive, ST + further tax (unregistered buyer)",
-      "input": { "qty": "10", "rate": "350", "taxes": ["ST18", "FT4"] },
+      "input": {
+        "qty": "10",
+        "rate": "350",
+        "taxes": ["ST18", "FT4"]
+      },
       "expected": {
         "value": "3500.00",
-        "taxes": { "ST": "630.00", "FT": "140.00" },
+        "taxes": {
+          "ST": "630.00",
+          "FT": "140.00"
+        },
         "totalAdded": "770.00",
         "totalWithheld": "0.00",
         "lineTotal": "4270.00"
@@ -94,11 +124,18 @@
     },
     {
       "name": "sold in drums (factor 200)",
-      "input": { "qty": "2", "factor": "200", "rate": "70000", "taxes": ["ST18"] },
+      "input": {
+        "qty": "2",
+        "factor": "200",
+        "rate": "70000",
+        "taxes": ["ST18"]
+      },
       "expected": {
         "qtyBase": "400",
         "value": "140000.00",
-        "taxes": { "ST": "25200.00" },
+        "taxes": {
+          "ST": "25200.00"
+        },
         "totalAdded": "25200.00",
         "totalWithheld": "0.00",
         "lineTotal": "165200.00"
@@ -106,10 +143,17 @@
     },
     {
       "name": "discount amount",
-      "input": { "qty": "3", "rate": "333.33", "discount": "50", "taxes": ["ST18"] },
+      "input": {
+        "qty": "3",
+        "rate": "333.33",
+        "discount": "50",
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "949.99",
-        "taxes": { "ST": "171.00" },
+        "taxes": {
+          "ST": "171.00"
+        },
         "totalAdded": "171.00",
         "totalWithheld": "0.00",
         "lineTotal": "1120.99"
@@ -117,10 +161,16 @@
     },
     {
       "name": "half-up rounding 0.045 -> 0.05",
-      "input": { "qty": "1", "rate": "0.25", "taxes": ["ST18"] },
+      "input": {
+        "qty": "1",
+        "rate": "0.25",
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "0.25",
-        "taxes": { "ST": "0.05" },
+        "taxes": {
+          "ST": "0.05"
+        },
         "totalAdded": "0.05",
         "totalWithheld": "0.00",
         "lineTotal": "0.30"
@@ -128,10 +178,16 @@
     },
     {
       "name": "exempt item",
-      "input": { "qty": "5", "rate": "100", "taxes": ["STX"] },
+      "input": {
+        "qty": "5",
+        "rate": "100",
+        "taxes": ["STX"]
+      },
       "expected": {
         "value": "500.00",
-        "taxes": { "ST": "0.00" },
+        "taxes": {
+          "ST": "0.00"
+        },
         "totalAdded": "0.00",
         "totalWithheld": "0.00",
         "lineTotal": "500.00"
@@ -139,10 +195,16 @@
     },
     {
       "name": "zero-rated item",
-      "input": { "qty": "5", "rate": "100", "taxes": ["ST0"] },
+      "input": {
+        "qty": "5",
+        "rate": "100",
+        "taxes": ["ST0"]
+      },
       "expected": {
         "value": "500.00",
-        "taxes": { "ST": "0.00" },
+        "taxes": {
+          "ST": "0.00"
+        },
         "totalAdded": "0.00",
         "totalWithheld": "0.00",
         "lineTotal": "500.00"
@@ -150,10 +212,17 @@
     },
     {
       "name": "per-liter levy + ST (kerosene)",
-      "input": { "qty": "1000", "rate": "255", "taxes": ["ST18", "PL60"] },
+      "input": {
+        "qty": "1000",
+        "rate": "255",
+        "taxes": ["ST18", "PL60"]
+      },
       "expected": {
         "value": "255000.00",
-        "taxes": { "ST": "45900.00", "PL": "60000.00" },
+        "taxes": {
+          "ST": "45900.00",
+          "PL": "60000.00"
+        },
         "totalAdded": "105900.00",
         "totalWithheld": "0.00",
         "lineTotal": "360900.00"
@@ -161,11 +230,19 @@
     },
     {
       "name": "per-liter levy, sold in drums",
-      "input": { "qty": "3", "factor": "200", "rate": "50000", "taxes": ["ST18", "PL12_5"] },
+      "input": {
+        "qty": "3",
+        "factor": "200",
+        "rate": "50000",
+        "taxes": ["ST18", "PL12_5"]
+      },
       "expected": {
         "qtyBase": "600",
         "value": "150000.00",
-        "taxes": { "ST": "27000.00", "PL": "7500.00" },
+        "taxes": {
+          "ST": "27000.00",
+          "PL": "7500.00"
+        },
         "totalAdded": "34500.00",
         "totalWithheld": "0.00",
         "lineTotal": "184500.00"
@@ -173,10 +250,16 @@
     },
     {
       "name": "levy per gallon on a liter product",
-      "input": { "qty": "1000", "rate": "250", "taxes": ["PLGAL"] },
+      "input": {
+        "qty": "1000",
+        "rate": "250",
+        "taxes": ["PLGAL"]
+      },
       "expected": {
         "value": "250000.00",
-        "taxes": { "PL": "26417.20" },
+        "taxes": {
+          "PL": "26417.20"
+        },
         "totalAdded": "26417.20",
         "totalWithheld": "0.00",
         "lineTotal": "276417.20"
@@ -184,10 +267,17 @@
     },
     {
       "name": "inclusive, exact",
-      "input": { "qty": "1", "rate": "118", "inclusive": true, "taxes": ["ST18"] },
+      "input": {
+        "qty": "1",
+        "rate": "118",
+        "inclusive": true,
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "100.00",
-        "taxes": { "ST": "18.00" },
+        "taxes": {
+          "ST": "18.00"
+        },
         "totalAdded": "18.00",
         "totalWithheld": "0.00",
         "lineTotal": "118.00"
@@ -195,10 +285,17 @@
     },
     {
       "name": "inclusive, rounding residual moved into value",
-      "input": { "qty": "1", "rate": "100", "inclusive": true, "taxes": ["ST18"] },
+      "input": {
+        "qty": "1",
+        "rate": "100",
+        "inclusive": true,
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "84.74",
-        "taxes": { "ST": "15.26" },
+        "taxes": {
+          "ST": "15.26"
+        },
         "totalAdded": "15.26",
         "totalWithheld": "0.00",
         "lineTotal": "100.00"
@@ -206,10 +303,19 @@
     },
     {
       "name": "inclusive with ST, FT and per-liter levy",
-      "input": { "qty": "10", "rate": "400", "inclusive": true, "taxes": ["ST18", "FT4", "PL10"] },
+      "input": {
+        "qty": "10",
+        "rate": "400",
+        "inclusive": true,
+        "taxes": ["ST18", "FT4", "PL10"]
+      },
       "expected": {
         "value": "3196.72",
-        "taxes": { "ST": "575.41", "FT": "127.87", "PL": "100.00" },
+        "taxes": {
+          "ST": "575.41",
+          "FT": "127.87",
+          "PL": "100.00"
+        },
         "totalAdded": "803.28",
         "totalWithheld": "0.00",
         "lineTotal": "4000.00"
@@ -217,10 +323,17 @@
     },
     {
       "name": "withholding is shown, not added",
-      "input": { "qty": "10", "rate": "100", "taxes": ["ST18", "WHT1"] },
+      "input": {
+        "qty": "10",
+        "rate": "100",
+        "taxes": ["ST18", "WHT1"]
+      },
       "expected": {
         "value": "1000.00",
-        "taxes": { "ST": "180.00", "WHT": "10.00" },
+        "taxes": {
+          "ST": "180.00",
+          "WHT": "10.00"
+        },
         "totalAdded": "180.00",
         "totalWithheld": "10.00",
         "lineTotal": "1180.00"
@@ -228,10 +341,18 @@
     },
     {
       "name": "inclusive ignores withheld taxes",
-      "input": { "qty": "1", "rate": "118", "inclusive": true, "taxes": ["ST18", "WHT1"] },
+      "input": {
+        "qty": "1",
+        "rate": "118",
+        "inclusive": true,
+        "taxes": ["ST18", "WHT1"]
+      },
       "expected": {
         "value": "100.00",
-        "taxes": { "ST": "18.00", "WHT": "1.00" },
+        "taxes": {
+          "ST": "18.00",
+          "WHT": "1.00"
+        },
         "totalAdded": "18.00",
         "totalWithheld": "1.00",
         "lineTotal": "118.00"
@@ -239,10 +360,16 @@
     },
     {
       "name": "return (negative qty)",
-      "input": { "qty": "-2", "rate": "350", "taxes": ["ST18"] },
+      "input": {
+        "qty": "-2",
+        "rate": "350",
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "-700.00",
-        "taxes": { "ST": "-126.00" },
+        "taxes": {
+          "ST": "-126.00"
+        },
         "totalAdded": "-126.00",
         "totalWithheld": "0.00",
         "lineTotal": "-826.00"
@@ -250,10 +377,16 @@
     },
     {
       "name": "negative half-up rounds away from zero",
-      "input": { "qty": "-1", "rate": "0.25", "taxes": ["ST18"] },
+      "input": {
+        "qty": "-1",
+        "rate": "0.25",
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "-0.25",
-        "taxes": { "ST": "-0.05" },
+        "taxes": {
+          "ST": "-0.05"
+        },
         "totalAdded": "-0.05",
         "totalWithheld": "0.00",
         "lineTotal": "-0.30"
@@ -261,10 +394,16 @@
     },
     {
       "name": "fractional kg quantity",
-      "input": { "qty": "2.5", "rate": "165", "taxes": ["ST18"] },
+      "input": {
+        "qty": "2.5",
+        "rate": "165",
+        "taxes": ["ST18"]
+      },
       "expected": {
         "value": "412.50",
-        "taxes": { "ST": "74.25" },
+        "taxes": {
+          "ST": "74.25"
+        },
         "totalAdded": "74.25",
         "totalWithheld": "0.00",
         "lineTotal": "486.75"
@@ -272,13 +411,110 @@
     },
     {
       "name": "no taxes",
-      "input": { "qty": "4", "rate": "12.345", "taxes": [] },
+      "input": {
+        "qty": "4",
+        "rate": "12.345",
+        "taxes": []
+      },
       "expected": {
         "value": "49.38",
         "taxes": {},
         "totalAdded": "0.00",
         "totalWithheld": "0.00",
         "lineTotal": "49.38"
+      }
+    },
+    {
+      "name": "FED 17% then sales tax on value + FED",
+      "input": {
+        "qty": "10",
+        "rate": "100",
+        "taxes": ["FED17", "ST18"]
+      },
+      "expected": {
+        "value": "1000.00",
+        "taxes": {
+          "FED": "170.00",
+          "ST": "210.60"
+        },
+        "totalAdded": "380.60",
+        "totalWithheld": "0.00",
+        "lineTotal": "1380.60"
+      }
+    },
+    {
+      "name": "FED in base for both sales tax and further tax",
+      "input": {
+        "qty": "10",
+        "rate": "100",
+        "taxes": ["FED17", "ST18", "FT4"]
+      },
+      "expected": {
+        "value": "1000.00",
+        "taxes": {
+          "FED": "170.00",
+          "ST": "210.60",
+          "FT": "46.80"
+        },
+        "totalAdded": "427.40",
+        "totalWithheld": "0.00",
+        "lineTotal": "1427.40"
+      }
+    },
+    {
+      "name": "Inclusive price with FED compounding (exact)",
+      "input": {
+        "qty": "1",
+        "rate": "1380.60",
+        "inclusive": true,
+        "taxes": ["FED17", "ST18"]
+      },
+      "expected": {
+        "value": "1000.00",
+        "taxes": {
+          "FED": "170.00",
+          "ST": "210.60"
+        },
+        "totalAdded": "380.60",
+        "totalWithheld": "0.00",
+        "lineTotal": "1380.60"
+      }
+    },
+    {
+      "name": "Inclusive price with FED compounding (rounding residual)",
+      "input": {
+        "qty": "1",
+        "rate": "1000",
+        "inclusive": true,
+        "taxes": ["FED17", "ST18"]
+      },
+      "expected": {
+        "value": "724.33",
+        "taxes": {
+          "FED": "123.13",
+          "ST": "152.54"
+        },
+        "totalAdded": "275.67",
+        "totalWithheld": "0.00",
+        "lineTotal": "1000.00"
+      }
+    },
+    {
+      "name": "Per-kg FED added to the sales tax base",
+      "input": {
+        "qty": "100",
+        "rate": "50",
+        "taxes": ["FEDKG5", "ST18"]
+      },
+      "expected": {
+        "value": "5000.00",
+        "taxes": {
+          "FED": "500.00",
+          "ST": "990.00"
+        },
+        "totalAdded": "1490.00",
+        "totalWithheld": "0.00",
+        "lineTotal": "6490.00"
       }
     }
   ]

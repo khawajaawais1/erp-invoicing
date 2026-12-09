@@ -1,11 +1,19 @@
 'use client';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Download, FileText, Landmark, Mail } from 'lucide-react';
+import { ChevronDown, Download, FileText, Landmark, Mail, Printer } from 'lucide-react';
 import { toast } from 'sonner';
 import { FBR_SCENARIOS } from '@erp/shared';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Dialog,
   DialogContent,
@@ -94,6 +102,37 @@ export function ShareActions({
           <Download />
         </a>
       </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">
+            <Printer /> Print <ChevronDown className="opacity-60" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuLabel>Print as</DropdownMenuLabel>
+          <DropdownMenuItem asChild>
+            <a href={pdf} target="_blank" rel="noopener">
+              A4 invoice
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href={`${pdf}&format=receipt`} target="_blank" rel="noopener">
+              Receipt (thermal printer)
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <a href={`${pdf}&format=stickers`} target="_blank" rel="noopener">
+              Price stickers: one per item
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href={`${pdf}&format=stickers&per=unit`} target="_blank" rel="noopener">
+              Price stickers: one per unit sold
+            </a>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {canSend && !isDraft && (
         <Button
           variant="outline"

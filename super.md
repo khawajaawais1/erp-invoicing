@@ -314,6 +314,17 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
     needs `select public.grant_select_except(...)` again in that migration, or clients can't read it.
   - Still visible to all members: products' default `purchase_rate`, supplier payments and supplier balances.
 
+### Tax on tax (0024) and print formats (0025)
+
+- `tax_types.in_base`: the tax is added to the taxable value of every later tax (by sort order). Used for FED:
+  sales tax (and further tax) = rate × (value + FED). `compute_tax_line` / `computeTaxLine` solve inclusive prices as
+  target = A × value + B along the chain; parity fixtures +5 cases. `write_invoice_line`, `invoice_line_tax_specs`
+  and `preview_line_tax` pass `inBase`. Tax type form: "Charge the taxes after it on value + this tax". Test 220.
+- Print: `/api/invoices/:id/pdf?format=a4|receipt|stickers[&per=unit]`. Receipt = thermal 80/58 mm roll (one page,
+  height estimated), stickers = one label per page (50×25, 38×25, 60×40 mm) with item, tax-inclusive unit price
+  (`stickersFor` in shared, ≤ 500 labels) and SKU. Width/size live in `settings.documents` (`receiptWidth`,
+  `labelSize`, validated in `save_document_settings`). Invoice page: Print menu.
+
 ### Organization creation (0023)
 
 - Only owners create organizations: `can_create_organization()` = platform admin, or owns an org, or has no active
@@ -588,6 +599,8 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 | 2026-12-03 | Chart colours = validated categorical slots 1–2 (`--series-1/2`), table view always available                          | CVD-safe in light and dark; orange is <3:1 in light, so a table view is required              |
 | 2026-12-03 | Manufacturing cost = materials at weighted average + extra costs; recipe edits after use make a new version            | Matches the existing stock costing; history of orders stays explainable                       |
 | 2026-12-03 | Production uses one warehouse for materials and output; shortages warn in the editor and block completion              | Owner-approved defaults; transfer stock first when materials sit elsewhere                    |
+| 2026-12-09 | FED via a FED tax type with product rules; later taxes on value + FED via `in_base`                                    | Owner: sales tax applies to value incl. FED; FED on two products only                         |
+| 2026-12-09 | Three print formats (A4, thermal receipt, price stickers) from one data loader, sizes in document settings             | Retail counter + labelling needs without a separate POS                                       |
 | 2026-12-03 | Only owners (and brand-new sign-ups) can create organizations; admins and other staff cannot                           | Owner's call: staff must not spin up companies                                                |
 | 2026-12-03 | Operations role = inventory ∪ sales, sees cost; no payments/tax/closing/users/settings                                 | Owner wanted one role for day-to-day operations without admin powers                          |
 | 2026-12-03 | Cost (avg cost, movement cost, COGS, production cost, purchase documents) hidden from sales & viewer by RLS            | "Hidden on screen" was not enough; one Postgres role for all users rules out column grants    |
@@ -609,9 +622,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 - **Deploying a phase:** run `supabase db push --remote` (from `backend/`) **before** the new frontend goes live.
   Phase 4A adds migration 0012 (invoices); 4B adds 0013 (payments) and 0014 (FBR + email log). Older frontends keep working.
-- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **513 pgTAP
+- **Verification environment:** no Docker here, so `supabase start` was not used. Migrations, seed and **544 pgTAP
   assertions** ran on Postgres 16 with the Docker-less stub and on top of the real Supabase Auth (GoTrue v2.199) schema;
-  **48 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
+  **49 Playwright specs** ran against the production build talking to real GoTrue + PostgREST 13. Not exercised end-to-end:
   Supabase Storage (logo/product images), real email delivery. CI runs everything on the real stack.
 - `frontend/src/types/database.ts` was generated from that stack; regenerate with `pnpm db:types` (now Prettier-formatted).
 - PostgREST returns `numeric` as JSON numbers: reads beyond ~15 significant digits lose precision. All money math happens in
@@ -652,6 +665,11 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   Resend SMTP, data import for opening balances, WHT certificates report.
 
 ## 13. Changelog
+
+### FED tax on tax + print formats (2026-12-09)
+
+- 0024 `in_base` + compounding engine (SQL + shared, parity), 0025 receipt/sticker settings. Receipt and sticker PDFs,
+  Print menu, settings fields. Tests: 220 (6), parity +5 cases, shared +3 print/+5 tax, e2e `printing.spec.ts`.
 
 ### Owners-only organization creation (2026-12-03)
 

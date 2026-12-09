@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { renderToBuffer } from '@react-pdf/renderer';
 import QRCode from 'qrcode';
+import type { PrintFormat } from '@erp/shared';
 import { InvoicePdf } from './document';
+import { ReceiptPdf } from './receipt';
+import { StickersPdf } from './stickers';
 import type { InvoicePrintData } from './data';
 
 let fbrLogoCache: string | null | undefined;
@@ -19,7 +22,13 @@ async function fbrLogo(): Promise<string | null> {
   return fbrLogoCache;
 }
 
-export async function renderInvoicePdf(d: InvoicePrintData): Promise<Buffer> {
+export async function renderInvoicePdf(
+  d: InvoicePrintData,
+  format: PrintFormat = 'a4',
+  opts: { perUnit?: boolean } = {},
+): Promise<Buffer> {
+  if (format === 'stickers')
+    return renderToBuffer(StickersPdf({ d, perUnit: opts.perUnit ?? false }));
   // FBR: QR version 2 (25×25) carrying the FBR invoice number, printed at 1 inch.
   const qrText = d.invoice.fbrNumber
     ? d.invoice.fbrNumber
@@ -35,9 +44,18 @@ export async function renderInvoicePdf(d: InvoicePrintData): Promise<Buffer> {
     width: 300,
     ...(d.invoice.fbrNumber && qrText.length <= 26 ? { version: 2 } : {}),
   });
-  return renderToBuffer(InvoicePdf({ d, qr, fbrLogo: await fbrLogo() }));
+  const logo = await fbrLogo();
+  return renderToBuffer(
+    format === 'receipt'
+      ? ReceiptPdf({ d, qr, fbrLogo: logo })
+      : InvoicePdf({ d, qr, fbrLogo: logo }),
+  );
 }
 
-export function pdfFileName(d: InvoicePrintData) {
-  return `${(d.invoice.number ?? `draft-${d.invoice.id.slice(0, 8)}`).replace(/[^A-Za-z0-9-]/g, '_')}.pdf`;
+export function pdfFileName(d: InvoicePrintData, format: PrintFormat = 'a4') {
+  const base = (d.invoice.number ?? `draft-${d.invoice.id.slice(0, 8)}`).replace(
+    /[^A-Za-z0-9-]/g,
+    '_',
+  );
+  return `${base}${format === 'a4' ? '' : `-${format}`}.pdf`;
 }

@@ -13,3 +13,4 @@ export * from './schemas';
 export * from './words';
 export * from './fbr';
 export * from './logistics';
+export * from './print';

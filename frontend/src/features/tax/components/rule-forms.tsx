@@ -80,6 +80,7 @@ export function TaxTypeForm({ row, onDone }: { row: TaxTypeRow | null; onDone: (
     appliesTo: row?.applies_to ?? 'both',
     sortOrder: row?.sort_order ?? 100,
     isActive: row?.is_active ?? true,
+    inBase: row?.in_base ?? false,
     description: row?.description ?? '',
   });
   const set = <K extends keyof TaxTypeInput>(k: K, val: TaxTypeInput[K]) => {
@@ -206,6 +207,27 @@ export function TaxTypeForm({ row, onDone }: { row: TaxTypeRow | null; onDone: (
           }}
         />
         Active (inactive types are ignored on new documents)
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 accent-primary"
+          checked={v.inBase ?? false}
+          disabled={v.treatment !== 'added'}
+          onChange={(e) => {
+            set('inBase', e.target.checked);
+          }}
+        />
+        <span>
+          Charge the taxes after it on value + this tax
+          <span className="block text-xs text-muted-foreground">
+            For FED: sales tax and further tax are worked out on the value including FED. Give this
+            tax a lower &ldquo;Order on invoices&rdquo; than sales tax (e.g. 5; sales tax is 10).
+          </span>
+          {f.err('inBase') && (
+            <span className="block text-xs text-destructive">{f.err('inBase')}</span>
+          )}
+        </span>
       </label>
       <DialogFooter>
         <SubmitButton pending={f.pending}>Save</SubmitButton>

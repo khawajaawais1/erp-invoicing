@@ -22,22 +22,29 @@ const optionalDate = z
   .optional()
   .transform((v) => v || undefined);
 
-export const taxTypeSchema = z.object({
-  organizationId: uuid,
-  id: optionalUuid,
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9_]{1,12}$/, '1–12 letters, digits or _'),
-  name: requiredText(80),
-  kind: z.enum(TAX_KINDS),
-  treatment: z.enum(TAX_TREATMENTS).default('added'),
-  appliesTo: z.enum(TAX_APPLIES_TO).default('both'),
-  sortOrder: z.coerce.number().int().min(0).max(999).default(100),
-  isActive: z.boolean().default(true),
-  description: optionalText(500),
-});
+export const taxTypeSchema = z
+  .object({
+    organizationId: uuid,
+    id: optionalUuid,
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9_]{1,12}$/, '1–12 letters, digits or _'),
+    name: requiredText(80),
+    kind: z.enum(TAX_KINDS),
+    treatment: z.enum(TAX_TREATMENTS).default('added'),
+    appliesTo: z.enum(TAX_APPLIES_TO).default('both'),
+    sortOrder: z.coerce.number().int().min(0).max(999).default(100),
+    isActive: z.boolean().default(true),
+    /** Later taxes are charged on value + this tax (e.g. sales tax on value incl. FED). */
+    inBase: z.boolean().default(false),
+    description: optionalText(500),
+  })
+  .refine((d) => !d.inBase || d.treatment === 'added', {
+    path: ['inBase'],
+    error: 'Only a tax added to the invoice can be part of the base of other taxes',
+  });
 export type TaxTypeInput = z.input<typeof taxTypeSchema>;
 
 export const taxRuleSchema = z

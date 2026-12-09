@@ -2465,6 +2465,7 @@ export type Database = {
           created_by: string | null;
           description: string | null;
           id: string;
+          in_base: boolean;
           is_active: boolean;
           kind: Database['public']['Enums']['tax_kind'];
           name: string;
@@ -2482,6 +2483,7 @@ export type Database = {
           created_by?: string | null;
           description?: string | null;
           id?: string;
+          in_base?: boolean;
           is_active?: boolean;
           kind: Database['public']['Enums']['tax_kind'];
           name: string;
@@ -2498,6 +2500,7 @@ export type Database = {
           created_by?: string | null;
           description?: string | null;
           id?: string;
+          in_base?: boolean;
           is_active?: boolean;
           kind?: Database['public']['Enums']['tax_kind'];
           name?: string;
@@ -3946,6 +3949,7 @@ export type Database = {
         Args: { p_redact?: string[]; p_table: unknown };
         Returns: undefined;
       };
+      can_create_organization: { Args: Record<PropertyKey, never>; Returns: boolean };
       cancel_invoice: {
         Args: { p_invoice_id: string; p_reason: string };
         Returns: {

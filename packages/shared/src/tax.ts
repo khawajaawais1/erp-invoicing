@@ -15,7 +15,10 @@ import type { TaxKind, TaxTreatment } from './constants';
  *                value + added taxes = target exactly.
  *  - % tax     = round2(value × rate / 100)
  *  - per-unit  = round2(qtyBase × ruleQtyFactor × amountPerUnit)
- *  - withheld taxes are computed (on value) but not added to the line total.
+ *  - withheld taxes are computed (on the taxable value) but not added to the line total.
+ *  - a tax with `inBase` (e.g. FED) is added to the taxable value of every LATER tax in the
+ *    list (taxes come ordered by sort order): ST = round2((value + FED) × 18%).
+ *    Inclusive prices solve value from target = A × value + B for the compounded chain.
  *  - every rounding is HALF-UP (away from zero) to 2 dp.
  */
 export interface TaxSpec {
@@ -28,6 +31,8 @@ export interface TaxSpec {
   /** Converts BASE units into the per-unit tax's unit (1 when the same unit). */
   ruleQtyFactor?: DecimalInput | null;
   isExempt?: boolean;
+  /** Later taxes are charged on value + this tax (tax on tax, e.g. sales tax on value incl. FED). */
+  inBase?: boolean;
 }
 
 export interface TaxLineInput {
@@ -81,44 +86,62 @@ export function computeTaxLine(input: TaxLineInput): TaxLineResult {
 
   let value = target;
   if (inclusive) {
-    let fixed = dec(0);
-    let pct = dec(0);
+    // target = A × value + B, built along the chain (later % taxes see earlier in-base taxes).
+    let a = dec(1);
+    let b = dec(0);
+    let ca = dec(1); // taxable base = ca × value + cb
+    let cb = dec(0);
     for (const t of input.taxes) {
       if (t.isExempt || t.treatment === 'withheld') continue;
-      if (t.kind === 'per_unit')
-        fixed = fixed.plus(
-          r2(qtyBase.times(opt(t.ruleQtyFactor) ?? 1).times(opt(t.amountPerUnit) ?? 0)),
-        );
-      else pct = pct.plus(opt(t.rate) ?? 0);
+      if (t.kind === 'per_unit') {
+        const k = r2(qtyBase.times(opt(t.ruleQtyFactor) ?? 1).times(opt(t.amountPerUnit) ?? 0));
+        b = b.plus(k);
+        if (t.inBase) cb = cb.plus(k);
+      } else {
+        const r = (opt(t.rate) ?? dec(0)).div(100);
+        const da = ca.times(r);
+        const db = cb.times(r);
+        a = a.plus(da);
+        b = b.plus(db);
+        if (t.inBase) {
+          ca = ca.plus(da);
+          cb = cb.plus(db);
+        }
+      }
     }
-    value = r2(target.minus(fixed).div(pct.div(100).plus(1)));
+    value = r2(target.minus(b).div(a));
   }
 
   let added = dec(0);
   let withheld = dec(0);
+  let extra = dec(0); // in-base taxes so far
   const taxes = input.taxes.map((t) => {
     let base: DecimalValue;
     let amount: DecimalValue;
+    const before = extra;
     if (t.isExempt) {
       amount = dec(0);
-      base = t.kind === 'per_unit' ? dec(0) : value;
+      base = t.kind === 'per_unit' ? dec(0) : value.plus(extra);
     } else if (t.kind === 'per_unit') {
       base = perUnitBase(t);
       amount = r2(base.times(opt(t.amountPerUnit) ?? 0));
     } else {
-      base = value;
-      amount = r2(value.times(opt(t.rate) ?? 0).div(100));
+      base = value.plus(extra);
+      amount = r2(base.times(opt(t.rate) ?? 0).div(100));
     }
     if (t.treatment === 'withheld') withheld = withheld.plus(amount);
-    else added = added.plus(amount);
-    return { t, base, amount };
+    else {
+      added = added.plus(amount);
+      if (t.inBase && !t.isExempt) extra = extra.plus(amount);
+    }
+    return { t, base, amount, before };
   });
 
   if (inclusive) {
     const residual = target.minus(value.plus(added));
     if (!residual.isZero()) {
       value = value.plus(residual);
-      for (const x of taxes) if (x.t.kind === 'percentage') x.base = value;
+      for (const x of taxes) if (x.t.kind === 'percentage') x.base = value.plus(x.before);
     }
   }
 

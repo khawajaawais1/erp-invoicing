@@ -79,6 +79,7 @@ export const saveTaxType = orgAction(
       applies_to: d.appliesTo,
       sort_order: d.sortOrder,
       is_active: d.isActive,
+      in_base: d.inBase,
       description: d.description ?? null,
     };
     // kind is fixed after creation (existing rules depend on it)
