@@ -314,6 +314,22 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
     needs `select public.grant_select_except(...)` again in that migration, or clients can't read it.
   - Still visible to all members: products' default `purchase_rate`, supplier payments and supplier balances.
 
+### Owner delete (0026)
+
+- `delete_record(org, kind, id)` — owner only (`canDeleteEntries` in shared). Kinds: invoice (any kind/status),
+  payment, production, trip, stock_movement (opening/adjustment/transfer/import only; document movements go with their
+  document), product, party, vehicle, recipe, warehouse (master data only while unreferenced → 23503 message).
+- Undo first, then delete: document movements removed and `rebuild_product_stock` replays the product's ledger
+  (created_at, id) to rebuild `product_costs` (qty, average) and `stock_levels`; costs already booked on past sales are
+  not rewritten. Allocations released (payment stays as an unallocated advance); a credit/debit note gives back
+  `credited_total` and un-cancels its original; an invoice's own notes are deleted with it.
+- Refused: closed month (P0010), FBR-reported invoice, invoice on a planned/dispatched trip, stock left below zero
+  without `allow_negative_stock` (P0013). Guards (`tg_invoices_guard`, `tg_payments_guard`,
+  `tg_production_orders_guard`, `tg_stock_movements_immutable`) let deletes through only under `erp.deleting = on`,
+  which only `delete_record` sets. Row deletes are in the audit log. UI: `OwnerDeleteButton` (renders for owners only)
+  on invoice, payment, production, trip, product, customer/supplier, recipe pages, vehicles and stock-ledger rows.
+  Test 230 (38), e2e `owner-delete.spec.ts`.
+
 ### Tax on tax (0024) and print formats (0025)
 
 - `tax_types.in_base`: the tax is added to the taxable value of every later tax (by sort order). Used for FED:
@@ -665,6 +681,12 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
   Resend SMTP, data import for opening balances, WHT certificates report.
 
 ## 13. Changelog
+
+### Owner delete + PDF fix (2026-12-11)
+
+- 0026 owner delete of any entry with stock/payment/return undo. Tests: 230 (38), shared +2, e2e +2.
+- PDFs on Vercel: `outputFileTracingIncludes` adds pdfkit's standard fonts (missed by file tracing → "Cannot load
+  the standard font Helvetica"); `outputFileTracingRoot` set to the monorepo root.
 
 ### FED tax on tax + print formats (2026-12-09)
 

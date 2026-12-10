@@ -4364,6 +4364,11 @@ export type Database = {
       };
       delete_invoice_draft: { Args: { p_invoice_id: string }; Returns: undefined };
       delete_production_draft: { Args: { p_order_id: string }; Returns: undefined };
+      delete_record: {
+        Args: { p_id: string; p_kind: string; p_org_id: string };
+        Returns: undefined;
+      };
+      delete_stock_movements: { Args: { p_ids: string[] }; Returns: undefined };
       dispatch_trip: {
         Args: { p_odometer_start?: number; p_trip_id: string };
         Returns: {
@@ -4533,6 +4538,7 @@ export type Database = {
       };
       org_role_rank: { Args: { p_role: Database['public']['Enums']['org_role'] }; Returns: number };
       org_today: { Args: { p_org_id: string }; Returns: string };
+      owner_delete_invoice: { Args: { p_id: string }; Returns: undefined };
       party_aging: {
         Args: {
           p_as_of?: string;
@@ -4687,6 +4693,7 @@ export type Database = {
           unit_cost: number;
         }[];
       };
+      rebuild_product_stock: { Args: { p_product_id: string }; Returns: undefined };
       recipe_scaled_qty: {
         Args: {
           p_line_qty: number;

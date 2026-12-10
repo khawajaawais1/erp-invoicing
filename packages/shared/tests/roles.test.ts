@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { assignableRoles, can, canCreateOrganization, hasAnyRole, hasMinRole } from '../src/roles';
+import {
+  assignableRoles,
+  can,
+  canCreateOrganization,
+  canDeleteEntries,
+  hasAnyRole,
+  hasMinRole,
+} from '../src/roles';
+import { deleteRecordSchema } from '../src/schemas';
 
 describe('roles', () => {
   it('ranks hierarchical roles', () => {
@@ -67,5 +75,23 @@ describe('canCreateOrganization', () => {
     expect(canCreateOrganization(['admin', 'owner'])).toBe(true);
     expect(canCreateOrganization(['admin'])).toBe(false);
     expect(canCreateOrganization(['operations', 'viewer'])).toBe(false);
+  });
+});
+
+describe('canDeleteEntries', () => {
+  it('is for the owner only', () => {
+    expect(canDeleteEntries('owner')).toBe(true);
+    for (const r of ['admin', 'accountant', 'operations', 'sales', 'inventory', 'viewer'] as const)
+      expect(canDeleteEntries(r)).toBe(false);
+    expect(canDeleteEntries(null)).toBe(false);
+  });
+
+  it('accepts only known entry types', () => {
+    const base = {
+      organizationId: '10000000-0000-4000-a000-000000000001',
+      id: '10000000-0000-4000-a000-000000000002',
+    };
+    expect(deleteRecordSchema.safeParse({ ...base, kind: 'invoice' }).success).toBe(true);
+    expect(deleteRecordSchema.safeParse({ ...base, kind: 'organization' }).success).toBe(false);
   });
 });

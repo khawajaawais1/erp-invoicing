@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import type { PartyOption } from '@/features/parties/components/party-picker';
 import { InvoiceStatusBadge } from '@/features/invoices/components/status-badge';
 import { AgingTable } from './components/aging-table';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import { PaymentActions } from './components/payment-actions';
 import { PaymentForm } from './components/payment-form';
 import { PaymentsTable } from './components/payments-table';
@@ -162,7 +163,7 @@ export async function PaymentDetailPage({ orgSlug, id }: { orgSlug: string; id: 
         }
       />
       {can(role, 'payments.write') && (
-        <div className="mb-6">
+        <div className="mb-6 flex flex-wrap gap-2">
           <PaymentActions
             id={p.id}
             number={p.number}
@@ -171,6 +172,7 @@ export async function PaymentDetailPage({ orgSlug, id }: { orgSlug: string; id: 
             unallocated={unallocated}
             isVoid={isVoid}
           />
+          <OwnerDeleteButton kind="payment" id={p.id} label={p.number} redirectTo="payments" />
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">

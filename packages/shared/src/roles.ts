@@ -108,6 +108,11 @@ export function canCreateOrganization(roles: readonly OrgRole[]): boolean {
   return roles.length === 0 || roles.includes('owner');
 }
 
+/** Only the owner may delete entries outright (posted documents included). */
+export function canDeleteEntries(role: OrgRole | null | undefined): boolean {
+  return role === 'owner';
+}
+
 /** Roles a member with `actor` role may assign to others (cannot grant above yourself). */
 export function assignableRoles(actor: OrgRole): OrgRole[] {
   if (actor === 'owner') return [...ORG_ROLES];

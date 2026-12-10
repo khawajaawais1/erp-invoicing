@@ -1,12 +1,13 @@
 'use client';
 import type { ColumnDef } from '@tanstack/react-table';
-import { MOVEMENT_LABELS, MOVEMENT_TYPES, type MovementType } from '@erp/shared';
+import { canDeleteEntries, MOVEMENT_LABELS, MOVEMENT_TYPES, type MovementType } from '@erp/shared';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { DataTable, type ColumnMeta } from '@/components/data-table/data-table';
 import { ExportMenu, SearchFilter, SelectFilter } from '@/components/data-table/toolbar';
 import { useUrlState } from '@/components/data-table/use-url-state';
 import { useCan, useOrg, useOrgFormat } from '@/components/shared/org-context';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 
 export interface MovementRow {
   id: string;
@@ -22,6 +23,8 @@ export interface MovementRow {
   value: number;
   reason: string | null;
   created_by_name: string | null;
+  /** Set when the movement belongs to a document (invoice, production order). */
+  reference_id?: string | null;
 }
 
 function DateRange() {
@@ -151,6 +154,26 @@ export function MovementsTable({
       meta: { label: 'Recorded by', hidden: true },
       cell: ({ row }) => row.original.created_by_name ?? '—',
     },
+    ...(canDeleteEntries(org.role)
+      ? ([
+          {
+            id: 'delete',
+            header: () => <span className="sr-only">Delete</span>,
+            enableHiding: false,
+            meta: { align: 'right', label: 'Delete' },
+            // Movements of documents are deleted with their document.
+            cell: ({ row: { original: r } }) =>
+              r.reference_id ? null : (
+                <OwnerDeleteButton
+                  kind="stock_movement"
+                  id={r.id}
+                  label={`${MOVEMENT_LABELS[r.movement_type as MovementType]} of ${r.product_name}`}
+                  compact
+                />
+              ),
+          },
+        ] satisfies ColumnDef<MovementRow>[])
+      : []),
   ];
   return (
     <DataTable

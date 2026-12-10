@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/shared/form-field';
 import { useOrg, useOrgFormat } from '@/components/shared/org-context';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import {
   cancelInvoice,
   convertQuotation,
@@ -196,6 +197,14 @@ export function DocumentActions({
             <Ban /> Cancel invoice
           </Button>
         </>
+      )}
+      {status !== 'draft' && (
+        <OwnerDeleteButton
+          kind="invoice"
+          id={id}
+          label={number ?? label}
+          redirectTo={`${section}${isNote ? `?type=${kind}` : ''}`}
+        />
       )}
 
       <AlertDialog

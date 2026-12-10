@@ -25,7 +25,7 @@ export default async function MovementsPage({
     <>
       <PageHeader
         title="Stock ledger"
-        description="Every stock movement, newest first. Movements are permanent; corrections are new movements."
+        description="Every stock movement, newest first. Correct a mistake with a new movement; the owner can also delete opening stock, adjustments and transfers."
       />
       <MovementsTable
         rows={rows as MovementRow[]}

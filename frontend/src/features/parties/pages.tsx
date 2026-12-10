@@ -10,6 +10,7 @@ import { partyStatement } from '@/features/payments/queries';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import { PageHeader } from '@/components/shared/page-header';
 import { requireOrg } from '@/lib/auth';
 import { param, type SearchParams } from '@/lib/list';
@@ -155,7 +156,12 @@ export async function PartyDetailPage({
         ]
           .filter(Boolean)
           .join(' · ')}
-        actions={p.archived_at ? <Badge variant="outline">Archived</Badge> : undefined}
+        actions={
+          <span className="flex items-center gap-2">
+            {p.archived_at && <Badge variant="outline">Archived</Badge>}
+            <OwnerDeleteButton kind="party" id={p.id} label={p.name} redirectTo={kind} />
+          </span>
+        }
       />
       <nav aria-label="Party sections" className="mb-4 flex gap-1 border-b">
         {(

@@ -22,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { EmptyState } from '@/components/shared/empty-state';
 import { FormField } from '@/components/shared/form-field';
 import { useOrg, useOrgFormat } from '@/components/shared/org-context';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import { saveVehicle, setVehicleArchived } from '../actions';
 
 export interface VehicleItem {
@@ -257,6 +258,12 @@ export function VehiclesManager({
                           >
                             {v.archived_at ? <ArchiveRestore /> : <Archive />}
                           </Button>
+                          <OwnerDeleteButton
+                            kind="vehicle"
+                            id={v.id}
+                            label={v.registration_no}
+                            compact
+                          />
                         </span>
                       </td>
                     )}

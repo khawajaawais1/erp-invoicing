@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/shared/empty-state';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import { PageHeader } from '@/components/shared/page-header';
 import { requireOrg } from '@/lib/auth';
 import { orgFormat } from '@/lib/format';
@@ -587,8 +588,14 @@ export async function RecipeDetailPage({ orgSlug, id }: { orgSlug: string; id: s
       <div className="grid gap-6">
         {canWrite ? (
           <>
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
               <RecipeActiveToggle id={r.id} active={r.isActive} />
+              <OwnerDeleteButton
+                kind="recipe"
+                id={r.id}
+                label={`Recipe v${String(r.version)} of ${r.product.name}`}
+                redirectTo="manufacturing/recipes"
+              />
             </div>
             <RecipeEditor
               key={r.id}

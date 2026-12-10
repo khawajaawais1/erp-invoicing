@@ -27,6 +27,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/shared/form-field';
 import { useOrg } from '@/components/shared/org-context';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import {
   completeProduction,
   deleteProductionDraft,
@@ -75,7 +76,15 @@ export function ProductionActions({
     setDlg(d);
   };
 
-  if (status === 'reversed') return null;
+  const ownerDelete = status !== 'draft' && (
+    <OwnerDeleteButton
+      kind="production"
+      id={id}
+      label={number ?? 'this production order'}
+      redirectTo="manufacturing"
+    />
+  );
+  if (status === 'reversed') return <div className="flex flex-wrap gap-2">{ownerDelete}</div>;
   return (
     <div className="flex flex-wrap gap-2">
       {status === 'draft' ? (
@@ -111,6 +120,7 @@ export function ProductionActions({
           <Undo2 /> Reverse
         </Button>
       )}
+      {ownerDelete}
 
       <AlertDialog
         open={dlg === 'complete' || dlg === 'delete'}

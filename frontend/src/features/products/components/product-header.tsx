@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { UPLOAD_LIMITS } from '@erp/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import { useCan, useOrg } from '@/components/shared/org-context';
 import { setProductArchived, uploadProductImage } from '../actions';
 
@@ -118,6 +119,7 @@ export function ProductHeader({
           )}
         </Button>
       )}
+      <OwnerDeleteButton kind="product" id={id} label={name} redirectTo="products" />
     </div>
   );
 }

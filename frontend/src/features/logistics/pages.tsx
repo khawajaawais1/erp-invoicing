@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/shared/empty-state';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import { PageHeader } from '@/components/shared/page-header';
 import { requireOrg } from '@/lib/auth';
 import { orgFormat } from '@/lib/format';
@@ -272,7 +273,7 @@ export async function TripDetailPage({ orgSlug, id }: { orgSlug: string; id: str
         description={`${t.registration_no} · ${fmt.date(t.trip_date)}`}
         actions={<TripStatusBadge status={t.status} />}
       />
-      <div className="mb-6">
+      <div className="mb-6 flex flex-wrap gap-2">
         <TripActions
           id={id}
           number={t.number}
@@ -282,6 +283,7 @@ export async function TripDetailPage({ orgSlug, id }: { orgSlug: string; id: str
           showCost={showCost}
           expenses={d.expenses}
         />
+        <OwnerDeleteButton kind="trip" id={id} label={t.number} redirectTo="logistics/trips" />
       </div>
       <p className="mb-4 hidden text-lg font-semibold print:block">
         {org.name} · Trip sheet {t.number}
