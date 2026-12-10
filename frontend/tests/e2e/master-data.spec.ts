@@ -38,7 +38,8 @@ test('inventory user creates a product with drum packaging and opening stock', a
   await page.getByLabel('Quantity').fill('2');
   await page.getByRole('combobox', { name: 'Unit', exact: true }).selectOption('drum');
   await expect(page.getByText('= 360 L')).toBeVisible();
-  await page.getByLabel(/Cost per drum/).fill('72000');
+  // filled in from the purchase rate (400 per L × 180 L)
+  await expect(page.getByLabel(/Cost per drum/)).toHaveValue('72000');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('360 L on hand')).toBeVisible();
   await expect(page.getByText(/average cost .*400\.00 per L/)).toBeVisible();

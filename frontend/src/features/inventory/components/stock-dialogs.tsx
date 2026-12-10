@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeftRight, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
-import { dec, formatQty, toBaseQty } from '@erp/shared';
+import { dec, formatQty, suggestedUnitCost, toBaseQty } from '@erp/shared';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -86,6 +86,8 @@ export function StockDialog({
   const [toWarehouseId, setToWarehouseId] = React.useState('');
   const [qty, setQty] = React.useState('');
   const [cost, setCost] = React.useState('');
+  // Opening stock: suggest the product's purchase rate until the user types a cost.
+  const [costTouched, setCostTouched] = React.useState(false);
   const [reason, setReason] = React.useState('');
   const [date, setDate] = React.useState(today());
   const [error, setError] = React.useState<string | null>(null);
@@ -103,10 +105,17 @@ export function StockDialog({
     );
   }, [product, mode]);
 
+  React.useEffect(() => {
+    if (mode !== 'opening' || costTouched) return;
+    const u = product?.units.find((x) => x.unitId === unitId);
+    setCost(product && u ? suggestedUnitCost(product.purchaseRate, u.factor) : '');
+  }, [product, unitId, mode, costTouched]);
+
   const reset = () => {
     setProduct(presetProduct ?? null);
     setQty('');
     setCost('');
+    setCostTouched(false);
     setReason('');
     setDate(today());
     setError(null);
@@ -307,7 +316,7 @@ export function StockDialog({
               hint={
                 mode === 'adjust'
                   ? 'Only for increases. Leave empty to use the current average cost.'
-                  : 'What you paid, excluding sales tax.'
+                  : 'What you paid, excluding sales tax. Filled in from the product’s purchase rate; change it if the actual cost was different.'
               }
               error={err('unitCost')}
             >
@@ -317,6 +326,7 @@ export function StockDialog({
                 value={cost}
                 onChange={(e) => {
                   setCost(e.target.value);
+                  setCostTouched(true);
                 }}
               />
             </FormField>

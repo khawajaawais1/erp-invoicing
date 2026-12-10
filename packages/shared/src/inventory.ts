@@ -48,3 +48,17 @@ export function formatQty(value: DecimalInput, locale = 'en-PK', unit?: string):
   );
   return unit ? `${text} ${unit}` : text;
 }
+
+/**
+ * Cost to suggest for opening stock: the product's purchase rate (per base unit) times
+ * the chosen unit's size, e.g. 300 per L → 60,000 per 200 L drum. Empty when no rate is set.
+ */
+export function suggestedUnitCost(
+  purchaseRatePerBase: DecimalInput | null | undefined,
+  unitFactor: DecimalInput,
+): string {
+  if (purchaseRatePerBase === null || purchaseRatePerBase === undefined) return '';
+  const rate = dec(purchaseRatePerBase);
+  if (rate.lte(0)) return '';
+  return rate.times(dec(unitFactor)).toDecimalPlaces(4).toString();
+}

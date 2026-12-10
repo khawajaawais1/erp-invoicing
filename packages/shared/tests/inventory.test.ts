@@ -38,3 +38,14 @@ describe('unit conversion', () => {
     expect(formatQty('0.1', 'en-US')).toBe('0.1');
   });
 });
+
+describe('suggestedUnitCost', () => {
+  it('scales the purchase rate to the chosen unit', async () => {
+    const { suggestedUnitCost } = await import('../src/inventory');
+    expect(suggestedUnitCost(300, 1)).toBe('300');
+    expect(suggestedUnitCost('300', 200)).toBe('60000');
+    expect(suggestedUnitCost('12.345678', 1)).toBe('12.3457');
+    expect(suggestedUnitCost(0, 200)).toBe('');
+    expect(suggestedUnitCost(null, 1)).toBe('');
+  });
+});

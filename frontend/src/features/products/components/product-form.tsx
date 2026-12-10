@@ -215,7 +215,7 @@ export function ProductForm({
               <FormField
                 id="purchaseRate"
                 label="Purchase rate"
-                hint="Default buying price"
+                hint="Optional. Fills in purchases and opening stock"
                 error={e('purchaseRate')}
               >
                 <Input
@@ -224,14 +224,24 @@ export function ProductForm({
                   {...form.register('purchaseRate')}
                 />
               </FormField>
-              <FormField id="saleRate" label="Sale rate" error={e('saleRate')}>
+              <FormField
+                id="saleRate"
+                label="Sale rate"
+                hint="Optional. Fills in sales invoices"
+                error={e('saleRate')}
+              >
                 <Input
                   inputMode="decimal"
                   {...fieldAria('saleRate', e('saleRate'))}
                   {...form.register('saleRate')}
                 />
               </FormField>
-              <FormField id="retailPrice" label="Retail price" error={e('retailPrice')}>
+              <FormField
+                id="retailPrice"
+                label="Retail price"
+                hint="Optional. For your reference (MRP)"
+                error={e('retailPrice')}
+              >
                 <Input
                   inputMode="decimal"
                   {...fieldAria('retailPrice', e('retailPrice'))}
