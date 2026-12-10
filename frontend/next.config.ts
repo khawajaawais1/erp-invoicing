@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
@@ -18,6 +19,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@erp/shared'],
   serverExternalPackages: ['@react-pdf/renderer'],
+  // pnpm monorepo: trace dependencies from the repository root.
+  outputFileTracingRoot: path.join(__dirname, '..'),
+  // pdfkit loads its standard fonts (Helvetica…) with a dynamic require that file tracing
+  // can't see; without these files every PDF fails on Vercel ("Cannot load the standard
+  // font Helvetica"). '/**' covers the PDF route and the server actions that email PDFs.
+  outputFileTracingIncludes: {
+    '/**': ['../node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**'],
+  },
   experimental: {
     serverActions: { bodySizeLimit: '2mb' },
   },

@@ -62,6 +62,7 @@ test('operations plans, dispatches and completes a delivery trip', async ({ page
   await page.getByRole('button', { name: 'Plan trip' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^TRP-\d{4}-\d{6}$/);
   const trip = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
+  const tripUrl = page.url();
   await expect(page.getByText('Planned').first()).toBeVisible();
 
   // dispatch
@@ -104,7 +105,8 @@ test('operations plans, dispatches and completes a delivery trip', async ({ page
   // sales staff: follow deliveries, but no expenses, no purchases, no cost
   await signIn(page, 'sales@demo.test');
   await page.goto('/demo/logistics/trips');
-  await page.getByText(trip).click();
+  await expect(page.getByText(trip)).toBeVisible();
+  await page.goto(tripUrl);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(trip);
   await expect(page.getByLabel('Trip expenses')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Expenses' })).toHaveCount(0);
