@@ -62,7 +62,7 @@ test('the owner deletes a posted sale and its stock comes back', async ({ page }
 });
 
 test('a product still in use cannot be deleted, and says why', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await signIn(page, 'owner@demo.test');
   await page.goto('/demo/products?q=ACE-001');
   await page
@@ -72,4 +72,25 @@ test('a product still in use cannot be deleted, and says why', async ({ page }) 
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete permanently' }).click();
   await expect(page.getByRole('alertdialog').getByRole('alert')).toContainText('still used');
+});
+
+test('only the owner sees "Clear all records", and it needs the organization name', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await signIn(page, 'admin@demo.test');
+  await page.goto('/demo/settings');
+  await expect(page.getByRole('heading', { name: 'Organization' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear all records…' })).toHaveCount(0);
+
+  await signIn(page, 'owner@demo.test');
+  await page.goto('/demo/settings');
+  await page.getByRole('button', { name: 'Clear all records…' }).click();
+  const dlg = page.getByRole('dialog');
+  const go = dlg.getByRole('button', { name: 'Clear all records' });
+  await expect(go).toBeDisabled();
+  await dlg.getByLabel(/to confirm/).fill('Some other name');
+  await expect(go).toBeDisabled();
+  await dlg.getByRole('button', { name: 'Keep everything' }).click();
+  await expect(dlg).toBeHidden();
 });

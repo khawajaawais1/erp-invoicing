@@ -5088,6 +5088,10 @@ export type Database = {
           withheld: number;
         }[];
       };
+      reset_organization_data: {
+        Args: { p_confirm_name: string; p_include_master?: boolean; p_org_id: string };
+        Returns: Json;
+      };
       resolve_tax_rules: {
         Args: {
           p_buyer_status: Database['public']['Enums']['party_tax_status'];

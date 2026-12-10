@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/shared/page-header';
+import { ClearRecordsCard } from '@/features/owner-delete/clear-records-card';
 import { OrgSettingsForm } from '@/features/organizations/components/org-settings-form';
 import { getOrganization, getSignedAssetUrl } from '@/features/organizations/queries';
 import { requireOrg } from '@/lib/auth';
@@ -61,6 +62,7 @@ export default async function OrgSettingsPage({
             invoicePrefix: row.invoice_prefix,
           }}
         />
+        <ClearRecordsCard />
       </div>
     </>
   );

@@ -21,3 +21,10 @@ export const deleteRecordSchema = z.object({
   kind: z.enum(DELETABLE_KINDS),
   id: uuid,
 });
+
+/** Owner clears every record of the organization (fresh start). */
+export const resetOrganizationSchema = z.object({
+  organizationId: uuid,
+  confirmName: z.string().trim().min(1, 'Type the organization name'),
+  includeMaster: z.boolean().default(false),
+});

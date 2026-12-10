@@ -330,6 +330,15 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
   on invoice, payment, production, trip, product, customer/supplier, recipe pages, vehicles and stock-ledger rows.
   Test 230 (38), e2e `owner-delete.spec.ts`.
 
+### Clear all records (0027)
+
+- `reset_organization_data(org, confirmName, includeMaster)` — owner only, name typed to confirm (case-insensitive).
+  Deletes trips, payments, invoices (notes first), production orders, stock movements/levels, zeroes product_costs,
+  closed months and document_sequences (numbers restart). `includeMaster` also deletes recipes, vehicles, products,
+  parties. Keeps org/settings/members/warehouses/units/categories/brands/HS codes/taxes/FBR settings/audit log.
+  Refused once any invoice was reported to FBR. One audit row (`records_cleared`). UI: Settings → "Clear all
+  records". Test 240 (14), e2e in `owner-delete.spec.ts`.
+
 ### Tax on tax (0024) and print formats (0025)
 
 - `tax_types.in_base`: the tax is added to the taxable value of every later tax (by sort order). Used for FED:
@@ -684,6 +693,7 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 ### Owner delete + PDF fix (2026-12-11)
 
+- 0027 owner "Clear all records" (fresh start; optional master data). Test 240 (14).
 - 0026 owner delete of any entry with stock/payment/return undo. Tests: 230 (38), shared +2, e2e +2.
 - PDFs on Vercel: `outputFileTracingIncludes` adds pdfkit's standard fonts (missed by file tracing → "Cannot load
   the standard font Helvetica"); `outputFileTracingRoot` set to the monorepo root.
