@@ -35,7 +35,7 @@ test('receipt from an invoice: partial payment, statement, aging, void', async (
   await page.getByRole('link', { name: 'Record receipt' }).click();
   await expect(page.getByLabel('Amount received')).toHaveValue('4484.00');
   await expect(page.getByLabel(`Allocate to ${inv}`)).toHaveValue('4484.00');
-  await page.getByLabel('Amount received').fill('3000');
+  await page.getByLabel('Amount received').fill('3,000');
   await page.getByLabel(`Allocate to ${inv}`).fill('3000');
   await page.getByLabel('Method').selectOption('cheque');
   await page.getByLabel('Cheque no.').fill('CHQ-5501');

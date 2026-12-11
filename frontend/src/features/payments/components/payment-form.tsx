@@ -182,7 +182,7 @@ export function PaymentForm({
               className="text-right"
               value={amount}
               onChange={(e) => {
-                setAmount(e.target.value);
+                setAmount(e.target.value.replace(/[,\s]/g, ''));
               }}
             />
           </FormField>
@@ -198,7 +198,7 @@ export function PaymentForm({
               className="text-right"
               value={withheld}
               onChange={(e) => {
-                setWithheld(e.target.value);
+                setWithheld(e.target.value.replace(/[,\s]/g, ''));
               }}
             />
           </FormField>
@@ -287,7 +287,10 @@ export function PaymentForm({
                           aria-invalid={over || (v !== '' && !isMoney(v))}
                           value={v}
                           onChange={(e) => {
-                            setAlloc((a) => ({ ...a, [i.id]: e.target.value }));
+                            setAlloc((a) => ({
+                              ...a,
+                              [i.id]: e.target.value.replace(/[,\s]/g, ''),
+                            }));
                           }}
                         />
                       </td>
