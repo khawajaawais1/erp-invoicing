@@ -330,6 +330,14 @@ org-id lock); RLS select = `is_org_member`, writes = `has_org_role(org, '{…}')
   on invoice, payment, production, trip, product, customer/supplier, recipe pages, vehicles and stock-ledger rows.
   Test 230 (38), e2e `owner-delete.spec.ts`.
 
+### Tax on the gross value (0028)
+
+- `tax_types.on_gross` (percentage only): charged on value + ALL taxes before it, e.g. advance income tax
+  (236G/H) a petroleum supplier collects at 0.5% of the value incl. sales tax. Changes no other tax's base.
+  `compute_tax_line` / `computeTaxLine` track a gross accumulator (and G = ga×value+gb in the inclusive
+  solver); specs carry `onGross`. Fixtures +3 (parity 27 cases), test 250 (6). Tax-type form: checkbox sets
+  order 20; ticking in-base now sets order 5 (it must precede sales tax).
+
 ### Clear all records (0027)
 
 - `reset_organization_data(org, confirmName, includeMaster)` — owner only, name typed to confirm (case-insensitive).
@@ -693,6 +701,7 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 ### Owner delete + PDF fix (2026-12-11)
 
+- 0028 tax on the gross value (`on_gross`) for advance income tax collected by suppliers. Test 250 (6).
 - 0027 owner "Clear all records" (fresh start; optional master data). Test 240 (14).
 - 0026 owner delete of any entry with stock/payment/return undo. Tests: 230 (38), shared +2, e2e +2.
 - PDFs on Vercel: `outputFileTracingIncludes` adds pdfkit's standard fonts (missed by file tracing → "Cannot load

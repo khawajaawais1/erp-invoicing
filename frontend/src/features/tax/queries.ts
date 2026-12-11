@@ -8,7 +8,7 @@ export async function getTaxSetup(organizationId: string) {
     supabase
       .from('tax_types')
       .select(
-        'id, code, name, kind, treatment, applies_to, sort_order, is_active, in_base, description',
+        'id, code, name, kind, treatment, applies_to, sort_order, is_active, in_base, on_gross, description',
       )
       .eq('organization_id', organizationId)
       .order('sort_order')

@@ -84,6 +84,14 @@
       "amountPerUnit": "5",
       "ruleQtyFactor": "1",
       "inBase": true
+    },
+    "AIT05": {
+      "code": "AIT",
+      "name": "Advance Income Tax",
+      "kind": "percentage",
+      "treatment": "added",
+      "rate": "0.5",
+      "onGross": true
     }
   },
   "cases": [
@@ -515,6 +523,62 @@
         "totalAdded": "1490.00",
         "totalWithheld": "0.00",
         "lineTotal": "6490.00"
+      }
+    },
+    {
+      "name": "Advance income tax 0.5% on value incl. sales tax (petroleum supplier)",
+      "input": {
+        "qty": "1",
+        "rate": "4928793.12",
+        "taxes": ["ST18", "AIT05"]
+      },
+      "expected": {
+        "value": "4928793.12",
+        "taxes": {
+          "ST": "887182.76",
+          "AIT": "29079.88"
+        },
+        "totalAdded": "916262.64",
+        "totalWithheld": "0.00",
+        "lineTotal": "5845055.76"
+      }
+    },
+    {
+      "name": "On-gross tax sees FED and sales tax",
+      "input": {
+        "qty": "100",
+        "rate": "50",
+        "taxes": ["FEDKG5", "ST18", "AIT05"]
+      },
+      "expected": {
+        "value": "5000.00",
+        "taxes": {
+          "FED": "500.00",
+          "ST": "990.00",
+          "AIT": "32.45"
+        },
+        "totalAdded": "1522.45",
+        "totalWithheld": "0.00",
+        "lineTotal": "6522.45"
+      }
+    },
+    {
+      "name": "Inclusive price with an on-gross tax",
+      "input": {
+        "qty": "1",
+        "rate": "1000",
+        "inclusive": true,
+        "taxes": ["ST18", "AIT05"]
+      },
+      "expected": {
+        "value": "843.24",
+        "taxes": {
+          "ST": "151.78",
+          "AIT": "4.98"
+        },
+        "totalAdded": "156.76",
+        "totalWithheld": "0.00",
+        "lineTotal": "1000.00"
       }
     }
   ]

@@ -39,11 +39,17 @@ export const taxTypeSchema = z
     isActive: z.boolean().default(true),
     /** Later taxes are charged on value + this tax (e.g. sales tax on value incl. FED). */
     inBase: z.boolean().default(false),
+    /** Charged on value + every tax before it (e.g. 0.5% advance income tax on value incl. sales tax). */
+    onGross: z.boolean().default(false),
     description: optionalText(500),
   })
   .refine((d) => !d.inBase || d.treatment === 'added', {
     path: ['inBase'],
     error: 'Only a tax added to the invoice can be part of the base of other taxes',
+  })
+  .refine((d) => !d.onGross || d.kind === 'percentage', {
+    path: ['onGross'],
+    error: 'Only a percentage tax can be charged on the value including other taxes',
   });
 export type TaxTypeInput = z.input<typeof taxTypeSchema>;
 

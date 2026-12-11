@@ -81,6 +81,7 @@ export function TaxTypeForm({ row, onDone }: { row: TaxTypeRow | null; onDone: (
     sortOrder: row?.sort_order ?? 100,
     isActive: row?.is_active ?? true,
     inBase: row?.in_base ?? false,
+    onGross: row?.on_gross ?? false,
     description: row?.description ?? '',
   });
   const set = <K extends keyof TaxTypeInput>(k: K, val: TaxTypeInput[K]) => {
@@ -216,6 +217,8 @@ export function TaxTypeForm({ row, onDone }: { row: TaxTypeRow | null; onDone: (
           disabled={v.treatment !== 'added'}
           onChange={(e) => {
             set('inBase', e.target.checked);
+            // it must come before sales tax (order 10) to be in its base
+            if (e.target.checked && Number(v.sortOrder ?? 100) >= 10) set('sortOrder', 5);
           }}
         />
         <span>
@@ -226,6 +229,30 @@ export function TaxTypeForm({ row, onDone }: { row: TaxTypeRow | null; onDone: (
           </span>
           {f.err('inBase') && (
             <span className="block text-xs text-destructive">{f.err('inBase')}</span>
+          )}
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 accent-primary"
+          checked={v.onGross ?? false}
+          disabled={v.kind !== 'percentage'}
+          onChange={(e) => {
+            set('onGross', e.target.checked);
+            // it must come after sales tax (order 10) to include it
+            if (e.target.checked && Number(v.sortOrder ?? 100) <= 10) set('sortOrder', 20);
+          }}
+        />
+        <span>
+          Charge this tax on the value including the taxes before it
+          <span className="block text-xs text-muted-foreground">
+            For advance income tax (WHT) a supplier collects, e.g. 0.5% of the value including sales
+            tax: enter the rate as 0.5. Give this tax a higher &ldquo;Order on invoices&rdquo; than
+            sales tax (e.g. 20; sales tax is 10).
+          </span>
+          {f.err('onGross') && (
+            <span className="block text-xs text-destructive">{f.err('onGross')}</span>
           )}
         </span>
       </label>

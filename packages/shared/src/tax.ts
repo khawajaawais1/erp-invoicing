@@ -19,6 +19,8 @@ import type { TaxKind, TaxTreatment } from './constants';
  *  - a tax with `inBase` (e.g. FED) is added to the taxable value of every LATER tax in the
  *    list (taxes come ordered by sort order): ST = round2((value + FED) × 18%).
  *    Inclusive prices solve value from target = A × value + B for the compounded chain.
+ *  - a % tax with `onGross` is charged on value + ALL taxes before it (e.g. 0.5% advance
+ *    income tax on the value including sales tax); it changes no other tax's base.
  *  - every rounding is HALF-UP (away from zero) to 2 dp.
  */
 export interface TaxSpec {
@@ -33,6 +35,8 @@ export interface TaxSpec {
   isExempt?: boolean;
   /** Later taxes are charged on value + this tax (tax on tax, e.g. sales tax on value incl. FED). */
   inBase?: boolean;
+  /** This % tax is charged on value + every tax before it (e.g. WHT 0.5% of value incl. sales tax). */
+  onGross?: boolean;
 }
 
 export interface TaxLineInput {
@@ -91,18 +95,23 @@ export function computeTaxLine(input: TaxLineInput): TaxLineResult {
     let b = dec(0);
     let ca = dec(1); // taxable base = ca × value + cb
     let cb = dec(0);
+    let ga = dec(1); // value + all taxes so far = ga × value + gb
+    let gb = dec(0);
     for (const t of input.taxes) {
       if (t.isExempt || t.treatment === 'withheld') continue;
       if (t.kind === 'per_unit') {
         const k = r2(qtyBase.times(opt(t.ruleQtyFactor) ?? 1).times(opt(t.amountPerUnit) ?? 0));
         b = b.plus(k);
+        gb = gb.plus(k);
         if (t.inBase) cb = cb.plus(k);
       } else {
         const r = (opt(t.rate) ?? dec(0)).div(100);
-        const da = ca.times(r);
-        const db = cb.times(r);
+        const da = (t.onGross ? ga : ca).times(r);
+        const db = (t.onGross ? gb : cb).times(r);
         a = a.plus(da);
         b = b.plus(db);
+        ga = ga.plus(da);
+        gb = gb.plus(db);
         if (t.inBase) {
           ca = ca.plus(da);
           cb = cb.plus(db);
@@ -115,24 +124,28 @@ export function computeTaxLine(input: TaxLineInput): TaxLineResult {
   let added = dec(0);
   let withheld = dec(0);
   let extra = dec(0); // in-base taxes so far
+  let gross = dec(0); // all added taxes so far
   const taxes = input.taxes.map((t) => {
     let base: DecimalValue;
     let amount: DecimalValue;
-    const before = extra;
+    const before = t.onGross ? gross : extra;
     if (t.isExempt) {
       amount = dec(0);
-      base = t.kind === 'per_unit' ? dec(0) : value.plus(extra);
+      base = t.kind === 'per_unit' ? dec(0) : value.plus(before);
     } else if (t.kind === 'per_unit') {
       base = perUnitBase(t);
       amount = r2(base.times(opt(t.amountPerUnit) ?? 0));
     } else {
-      base = value.plus(extra);
+      base = value.plus(before);
       amount = r2(base.times(opt(t.rate) ?? 0).div(100));
     }
     if (t.treatment === 'withheld') withheld = withheld.plus(amount);
     else {
       added = added.plus(amount);
-      if (t.inBase && !t.isExempt) extra = extra.plus(amount);
+      if (!t.isExempt) {
+        gross = gross.plus(amount);
+        if (t.inBase) extra = extra.plus(amount);
+      }
     }
     return { t, base, amount, before };
   });

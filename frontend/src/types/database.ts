@@ -2469,6 +2469,7 @@ export type Database = {
           is_active: boolean;
           kind: Database['public']['Enums']['tax_kind'];
           name: string;
+          on_gross: boolean;
           organization_id: string;
           sort_order: number;
           treatment: Database['public']['Enums']['tax_treatment'];
@@ -2487,6 +2488,7 @@ export type Database = {
           is_active?: boolean;
           kind: Database['public']['Enums']['tax_kind'];
           name: string;
+          on_gross?: boolean;
           organization_id: string;
           sort_order?: number;
           treatment?: Database['public']['Enums']['tax_treatment'];
@@ -2504,6 +2506,7 @@ export type Database = {
           is_active?: boolean;
           kind?: Database['public']['Enums']['tax_kind'];
           name?: string;
+          on_gross?: boolean;
           organization_id?: string;
           sort_order?: number;
           treatment?: Database['public']['Enums']['tax_treatment'];
