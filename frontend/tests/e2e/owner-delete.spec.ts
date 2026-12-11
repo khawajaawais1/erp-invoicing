@@ -94,3 +94,29 @@ test('only the owner sees "Clear all records", and it needs the organization nam
   await dlg.getByRole('button', { name: 'Keep everything' }).click();
   await expect(dlg).toBeHidden();
 });
+
+test('the owner deletes an invoice straight from the list', async ({ page }) => {
+  test.setTimeout(90_000);
+  await signIn(page, 'owner@demo.test');
+  await page.goto('/demo/purchases/new');
+  await page.getByRole('combobox', { name: 'Supplier' }).click();
+  await page.getByPlaceholder('Search name, code or NTN…').fill('Karachi Chemical');
+  await page.getByRole('option').filter({ hasText: 'Karachi Chemical' }).click();
+  await page.getByLabel('Supplier invoice no.').fill('DEL-TEST-1');
+  await page.getByRole('combobox', { name: 'Line 1 product' }).click();
+  await page.getByPlaceholder('Search name, SKU or barcode…').fill('XYL-001');
+  await page.getByRole('option').filter({ hasText: 'XYL-001' }).click();
+  await page.getByLabel('Line 1 quantity').fill('1');
+  await page.getByLabel('Line 1 rate').fill('100');
+  await page.getByRole('button', { name: 'Save & post' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Post' }).click();
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText(/^PUR-/);
+  const number = (await heading.innerText()).trim();
+
+  await page.goto(`/demo/purchases?q=${encodeURIComponent(number)}`);
+  await page.getByRole('button', { name: `Delete ${number}` }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByText(`${number} deleted`)).toBeVisible();
+  await expect(page.getByRole('link', { name: number })).toHaveCount(0);
+});

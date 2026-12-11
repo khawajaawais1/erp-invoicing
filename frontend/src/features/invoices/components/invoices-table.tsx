@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import type { ColumnDef } from '@tanstack/react-table';
 import { FileText, Plus } from 'lucide-react';
-import type { InvoiceKind, InvoiceStatus } from '@erp/shared';
+import { canDeleteEntries, type InvoiceKind, type InvoiceStatus } from '@erp/shared';
 import { Button } from '@/components/ui/button';
 import { DataTable, type ColumnMeta } from '@/components/data-table/data-table';
 import { ExportMenu, SearchFilter, SelectFilter } from '@/components/data-table/toolbar';
 import { EmptyState } from '@/components/shared/empty-state';
 import { useOrg, useOrgFormat } from '@/components/shared/org-context';
+import { OwnerDeleteButton } from '@/components/shared/owner-delete-button';
 import { SECTIONS, type InvoiceSection } from '../config';
 import { InvoiceStatusBadge } from './status-badge';
 
@@ -120,6 +121,25 @@ export function InvoicesTable({
             header: 'Balance',
             meta: { sortKey: 'balance', align: 'right', label: 'Balance' },
             cell: ({ row }) => fmt.amount(row.original.balance),
+          },
+        ] satisfies ColumnDef<InvoiceRow>[])
+      : []),
+    ...(canDeleteEntries(org.role)
+      ? ([
+          {
+            id: 'delete',
+            header: () => <span className="sr-only">Delete</span>,
+            enableHiding: false,
+            meta: { align: 'right', label: 'Delete' },
+            cell: ({ row: { original: r } }) =>
+              r.id ? (
+                <OwnerDeleteButton
+                  kind="invoice"
+                  id={r.id}
+                  label={r.number ?? 'this draft'}
+                  compact
+                />
+              ) : null,
           },
         ] satisfies ColumnDef<InvoiceRow>[])
       : []),
