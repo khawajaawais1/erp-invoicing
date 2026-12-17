@@ -14,6 +14,8 @@ export const env = createEnv({
     /** Test/proxy overrides; leave unset in production. */
     RESEND_API_URL: z.url().optional(),
     FBR_API_BASE_URL: z.url().optional(),
+    /** Static-IP proxy for FBR calls (set by the Fixie Vercel integration). */
+    FIXIE_URL: z.url().optional(),
     AUTH_RATE_LIMIT_MULTIPLIER: z.coerce.number().int().min(1).max(100).default(1),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   },
@@ -28,6 +30,7 @@ export const env = createEnv({
     EMAIL_FROM: process.env.EMAIL_FROM,
     RESEND_API_URL: process.env.RESEND_API_URL,
     FBR_API_BASE_URL: process.env.FBR_API_BASE_URL,
+    FIXIE_URL: process.env.FIXIE_URL,
     AUTH_RATE_LIMIT_MULTIPLIER: process.env.AUTH_RATE_LIMIT_MULTIPLIER,
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,

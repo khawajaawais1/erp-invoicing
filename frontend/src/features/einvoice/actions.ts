@@ -1,7 +1,9 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { orgAction, unwrap } from '@/lib/safe-action';
+import { outgoingIp, viaStaticIp } from '@/lib/einvoice/egress';
+import { ActionError, orgAction, unwrap } from '@/lib/safe-action';
+import { appError } from '@erp/shared';
 
 export const saveEinvoiceSettings = orgAction(
   { name: 'einvoice.settings', capability: 'settings.manage' },
@@ -45,5 +47,20 @@ export const setEinvoiceToken = orgAction(
     );
     revalidatePath('/[orgSlug]/settings/fbr', 'page');
     return { ok: true as const };
+  },
+);
+
+/** Shows the IP address FBR will see, to compare with the PRAL whitelist. */
+export const checkFbrOutgoingIp = orgAction(
+  { name: 'einvoice.ip', capability: 'settings.manage' },
+  z.object({ organizationId: z.uuid() }),
+  async () => {
+    try {
+      return { ip: await outgoingIp(), staticIp: viaStaticIp() };
+    } catch (e) {
+      throw new ActionError(
+        appError('INTERNAL', e instanceof Error ? e.message : 'Could not check the IP address'),
+      );
+    }
   },
 );

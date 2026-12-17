@@ -548,17 +548,18 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 
 ## 9. Environment variables (names only)
 
-| Name                                   | Where                  | Notes                                               |
-| -------------------------------------- | ---------------------- | --------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | frontend               | Supabase API URL                                    |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | frontend               | publishable (`sb_publishable_…`) or legacy anon key |
-| `NEXT_PUBLIC_SITE_URL`                 | frontend               | public app URL for email redirects                  |
-| `SUPABASE_SERVICE_ROLE_KEY`            | frontend (server only) | invitation emails; FBR token read + FBR result log  |
-| `RESEND_API_KEY`                       | frontend (server only) | invoice emails (Resend free tier)                   |
-| `EMAIL_FROM`                           | frontend (server only) | sender, domain verified in Resend                   |
-| `RESEND_API_URL`, `FBR_API_BASE_URL`   | tests only             | point at `tests/e2e/mock-services.mjs`              |
-| `SKIP_ENV_VALIDATION`                  | CI only                | build without secrets                               |
-| `SUPABASE_DB_URL`                      | GitHub secret          | nightly backup workflow                             |
+| Name                                   | Where                  | Notes                                                                             |
+| -------------------------------------- | ---------------------- | --------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | frontend               | Supabase API URL                                                                  |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | frontend               | publishable (`sb_publishable_…`) or legacy anon key                               |
+| `NEXT_PUBLIC_SITE_URL`                 | frontend               | public app URL for email redirects                                                |
+| `SUPABASE_SERVICE_ROLE_KEY`            | frontend (server only) | invitation emails; FBR token read + FBR result log                                |
+| `RESEND_API_KEY`                       | frontend (server only) | invoice emails (Resend free tier)                                                 |
+| `EMAIL_FROM`                           | frontend (server only) | sender, domain verified in Resend                                                 |
+| `FIXIE_URL`                            | frontend (server only) | static-IP proxy for FBR calls (Fixie Vercel integration); PRAL whitelists its IPs |
+| `RESEND_API_URL`, `FBR_API_BASE_URL`   | tests only             | point at `tests/e2e/mock-services.mjs`                                            |
+| `SKIP_ENV_VALIDATION`                  | CI only                | build without secrets                                                             |
+| `SUPABASE_DB_URL`                      | GitHub secret          | nightly backup workflow                                                           |
 
 ## 10. Commands
 
@@ -671,7 +672,9 @@ remove, leave, revoke invitation), profile + password change, platform-admin gat
 - **FBR go-live checklist:** register as a DI user in IRIS, get the sandbox token, set org NTN/province/address, give every
   product an HS code (with the FBR UoM on the HS code if it isn't KG/Litre/units), set customer provinces, pass the sandbox
   scenarios FBR assigns, then save the production token and switch Environment to Production. PRAL may require the
-  server IP to be whitelisted; Vercel uses changing IPs, so confirm with PRAL (a static-IP proxy may be needed).
+  server IP to be whitelisted: FBR calls go through Fixie (`FIXIE_URL`, undici ProxyAgent in `lib/einvoice/egress.ts`);
+  register Fixie's two IPs in IRIS → Digital Invoicing → API Integration → IP Whitelisting. Settings → FBR has
+  "Check outgoing IP". Integration mode chosen: API Integration with PRAL as (free) licensed integrator.
 - The FBR DI logo must be the official image from FBR's technical document: save it as `frontend/public/fbr-di-logo.png`
   and it prints next to the QR. QR encodes the FBR invoice number (version 2, 1 inch).
 - Existing organizations entered "Province" as free text before 4B: re-select it in Settings → Organization.

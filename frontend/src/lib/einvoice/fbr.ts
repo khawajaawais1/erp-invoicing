@@ -7,6 +7,7 @@ import {
   type FbrInvoiceInput,
 } from '@erp/shared';
 import { env } from '@/lib/env';
+import { fbrFetch } from './egress';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { ServerSupabase } from '@/lib/supabase/server';
 
@@ -186,7 +187,7 @@ export async function submitToFbr(opts: {
     const url = env.FBR_API_BASE_URL
       ? `${env.FBR_API_BASE_URL}/${FBR_URLS[environment][action].split('/').pop() ?? ''}`
       : FBR_URLS[environment][action];
-    const res = await fetch(url, {
+    const res = await fbrFetch(url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${cred.token}`,
@@ -223,6 +224,7 @@ export async function submitToFbr(opts: {
       }
     }
   } catch (e) {
+    console.error('FBR request failed', e instanceof Error ? (e.cause ?? e.message) : e);
     status = 'error';
     errors = [
       e instanceof Error && e.name === 'TimeoutError'

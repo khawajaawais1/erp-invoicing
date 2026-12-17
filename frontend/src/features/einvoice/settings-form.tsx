@@ -10,6 +10,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { FormField } from '@/components/shared/form-field';
 import { useOrg } from '@/components/shared/org-context';
 import { saveEinvoiceSettings, setEinvoiceToken } from './actions';
+import { OutgoingIpCard } from './outgoing-ip-card';
 
 type Env = 'sandbox' | 'production';
 
@@ -167,6 +168,7 @@ export function EinvoiceSettingsForm({
           ))}
         </CardContent>
       </Card>
+      <OutgoingIpCard />
     </div>
   );
 }

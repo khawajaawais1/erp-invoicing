@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@erp/shared'],
-  serverExternalPackages: ['@react-pdf/renderer'],
+  serverExternalPackages: ['@react-pdf/renderer', 'undici'],
   // pnpm monorepo: trace dependencies from the repository root.
   outputFileTracingRoot: path.join(__dirname, '..'),
   // pdfkit loads its standard fonts (Helvetica…) with a dynamic require that file tracing
